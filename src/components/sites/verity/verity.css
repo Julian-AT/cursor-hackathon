@@ -1,0 +1,64 @@
+[data-reveal] {
+  transition:
+    opacity var(--rv-duration) var(--rv-ease) var(--rv-delay),
+    transform var(--rv-duration) var(--rv-ease) var(--rv-delay);
+}
+
+[data-reveal="hidden"] {
+  opacity: 0.001;
+  transform: translate(var(--rv-x), var(--rv-y)) scale(var(--rv-scale));
+}
+
+[data-reveal="shown"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    transition: none;
+  }
+
+  [data-reveal="hidden"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.v-border {
+  position: relative;
+}
+
+.v-border::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--v-border-color, rgba(255, 255, 255, 0.06));
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.v-roll {
+  display: flex;
+  flex-direction: column;
+  height: 22.5px;
+  overflow: hidden;
+}
+
+.v-roll > span {
+  display: block;
+  flex: none;
+  line-height: 22.5px;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .v-roll > span {
+  transform: translateY(-100%);
+}
+
+.v-noise {
+  background-image: url("/sites/verity/images/6mcf62RlDfRfU61Yg5vb2pefpi4.png");
+  background-repeat: repeat;
+  background-position: center top;
+  background-size: 160px auto;
+}
