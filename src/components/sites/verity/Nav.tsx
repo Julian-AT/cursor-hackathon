@@ -15,7 +15,8 @@ export function Nav() {
   const close = () => setOpen(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-[#0a0a0a] px-5">
+    <header className="fixed inset-x-0 top-0 z-50 bg-v-bg px-5">
+      <div aria-hidden="true" className="v-noise pointer-events-none absolute inset-0 opacity-5" />
       <div className="relative mx-auto flex h-[52px] max-w-[1300px] items-center justify-between">
         <Logo />
 
