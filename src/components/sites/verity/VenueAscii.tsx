@@ -3,16 +3,15 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
+const RAMP = " .:-=+*#%@";
 const FPS = 30;
 const REVEAL_FADE_MS = 300;
 const POINTER_RADIUS = 12;
-/** Four flat tone bands, darkest first; each band is one glyph so surfaces read as solid planes. */
-const BAND_GLYPHS = [".", ":", "=", "#"] as const;
-const BAND_WEIGHTS = [0.3, 0.45, 0.7, 0.95] as const;
-const BAND_QUANTILES = [25, 50, 75] as const;
-const EDGE_WEIGHT = 0.95;
-/** Minimum change in the smoothed band field (in bands per cell) for a boundary to get a line glyph. */
-const EDGE_MIN_SLOPE = 0.25;
+/** Light glyphs on a dark page: bright surfaces become dense ink, dark glass stays empty and reads as bands. */
+const MIN_TONE = 0.12;
+/** Dark surfaces (black cladding, glass) get a faint fill so solid volumes keep their silhouette. */
+const DARK_FILL = ".";
+const DARK_FILL_WEIGHT = 0.28;
 
 interface Cell {
   glyph: string;
@@ -46,31 +45,9 @@ const percentile = (values: number[], p: number) => {
   return sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
 };
 
-function boxBlur(src: Float32Array, cols: number, rows: number): Float32Array {
-  const out = new Float32Array(src.length);
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      let sum = 0;
-      let n = 0;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          const yy = y + dy;
-          const xx = x + dx;
-          if (yy < 0 || yy >= rows || xx < 0 || xx >= cols) continue;
-          sum += src[yy * cols + xx];
-          n++;
-        }
-      }
-      out[y * cols + x] = sum / n;
-    }
-  }
-  return out;
-}
-
 /**
- * Converts the photo (sky already transparent, pre-smoothed with a median filter) into a character grid:
- * brightness is quantised into four flat bands with one glyph each, and only the cells on the bright side of
- * a band boundary get a directional line glyph (- / | \\), so outlines stay single and straight.
+ * Converts the photo into a character grid: sky is dropped, strong edges become
+ * directional glyphs (- / | \) and the rest maps darkness onto a density ramp.
  */
 function buildGrid(
   img: HTMLImageElement,
@@ -82,7 +59,8 @@ function buildGrid(
   anchorX: number,
   anchorY: number,
 ): Grid {
-  const fontSize = width >= 1200 ? 10 : width >= 810 ? 9 : 8;
+  /** Smallest sizes that still render distinct glyph shapes on retina screens. */
+  const fontSize = width >= 810 ? 6 : 5;
   ctx.font = `${fontSize}px ${fontFamily}`;
   const charW = ctx.measureText("M").width;
   const cellH = Math.round(fontSize * 1.25);
@@ -97,61 +75,67 @@ function buildGrid(
   sctx.imageSmoothingQuality = "high";
   const targetAspect = (cols * charW) / (rows * cellH);
   const imgAspect = img.naturalWidth / img.naturalHeight;
+  let imgTop = 0;
+  let imgRows = rows;
   if (fit === "cover") {
     const sw = imgAspect > targetAspect ? img.naturalHeight * targetAspect : img.naturalWidth;
     const sh = imgAspect > targetAspect ? img.naturalHeight : img.naturalWidth / targetAspect;
     sctx.drawImage(img, (img.naturalWidth - sw) * anchorX, (img.naturalHeight - sh) * anchorY, sw, sh, 0, 0, cols, rows);
   } else {
     const dw = imgAspect > targetAspect ? cols : (rows * cellH * imgAspect) / charW;
-    const dh = imgAspect > targetAspect ? (cols * charW) / imgAspect / cellH : rows;
-    sctx.drawImage(img, (cols - dw) / 2, rows - dh, dw, dh);
+    imgRows = imgAspect > targetAspect ? (cols * charW) / imgAspect / cellH : rows;
+    imgTop = rows - imgRows;
+    sctx.drawImage(img, (cols - dw) / 2, imgTop, dw, imgRows);
   }
   const { data } = sctx.getImageData(0, 0, cols, rows);
 
-  const size = cols * rows;
-  const lum = new Float32Array(size);
-  const solid: number[] = [];
-  for (let i = 0; i < size; i++) {
-    lum[i] = (0.2126 * data[i * 4] + 0.7152 * data[i * 4 + 1] + 0.0722 * data[i * 4 + 2]) / 255;
-    if (data[i * 4 + 3] >= 128) solid.push(lum[i]);
-  }
-  const cuts = BAND_QUANTILES.map((q) => percentile(solid, q));
-
-  const raw = new Int8Array(size);
-  for (let i = 0; i < size; i++) {
-    raw[i] = data[i * 4 + 3] < 128 ? -1 : cuts.filter((c) => lum[i] >= c).length;
-  }
-  const band = Int8Array.from(raw);
-  for (let y = 0; y < rows; y++) {
-    for (let x = 1; x < cols - 1; x++) {
-      const i = y * cols + x;
-      const trio = [raw[i - 1], raw[i], raw[i + 1]];
-      if (trio.some((v) => v < 0)) continue;
-      band[i] = trio.sort((p, q) => p - q)[1];
-    }
+  const lum = new Float32Array(cols * rows);
+  const ground = new Uint8Array(cols * rows);
+  const inImage = new Uint8Array(cols * rows);
+  for (let i = 0; i < cols * rows; i++) {
+    const r = data[i * 4];
+    const g = data[i * 4 + 1];
+    const b = data[i * 4 + 2];
+    const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const y = (Math.floor(i / cols) - imgTop) / imgRows;
+    const outside = data[i * 4 + 3] < 128;
+    inImage[i] = outside ? 0 : 1;
+    const sky = outside || (b - r > 22 && b > 110) || (l > 215 && y < 0.5 && Math.abs(r - b) < 35);
+    lum[i] = l;
+    ground[i] = sky ? 0 : 1;
   }
 
-  const field = boxBlur(boxBlur(Float32Array.from(band, (v) => (v < 0 ? -1.5 : v)), cols, rows), cols, rows);
-  const at = (x: number, y: number) => field[Math.min(rows - 1, Math.max(0, y)) * cols + Math.min(cols - 1, Math.max(0, x))];
-
-  const cells: (Cell | null)[] = new Array(size).fill(null);
+  const solid = [...lum].filter((_, i) => ground[i]);
+  const lo = percentile(solid, 3);
+  const hi = percentile(solid, 97);
+  const lumAt = (x: number, y: number, fallback: number) => {
+    const j = Math.min(rows - 1, Math.max(0, y)) * cols + Math.min(cols - 1, Math.max(0, x));
+    return inImage[j] ? lum[j] : fallback;
+  };
+  const grads: number[] = [];
+  const gxs = new Float32Array(cols * rows);
+  const gys = new Float32Array(cols * rows);
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       const i = y * cols + x;
-      const v = band[i];
-      if (v < 0) continue;
-      const lowerNeighbour =
-        (y > 0 && band[i - cols] < v) ||
-        (y < rows - 1 && band[i + cols] < v) ||
-        (x > 0 && band[i - 1] < v) ||
-        (x < cols - 1 && band[i + 1] < v);
-      const gx = (at(x + 1, y) - at(x - 1, y)) / 2;
-      const gy = (at(x, y + 1) - at(x, y - 1)) / 2;
-      const isEdge = lowerNeighbour && Math.hypot(gx, gy) > EDGE_MIN_SLOPE;
+      gxs[i] = (lumAt(x + 1, y, lum[i]) - lumAt(x - 1, y, lum[i])) / 2;
+      gys[i] = (lumAt(x, y + 1, lum[i]) - lumAt(x, y - 1, lum[i])) / 2;
+      if (ground[i]) grads.push(Math.hypot(gxs[i], gys[i]));
+    }
+  }
+  const edgeThreshold = percentile(grads, 90);
+
+  const cells: (Cell | null)[] = new Array(cols * rows).fill(null);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const i = y * cols + x;
+      if (!ground[i]) continue;
+      const tone = Math.min(1, Math.max(0, (lum[i] - lo) / Math.max(1, hi - lo))) ** 1.3;
+      const isEdge = Math.hypot(gxs[i], gys[i]) > edgeThreshold;
+      const dark = !isEdge && tone < MIN_TONE;
+      const glyph = isEdge ? edgeGlyph(gxs[i], gys[i]) : dark ? DARK_FILL : RAMP[Math.max(1, Math.round(tone * (RAMP.length - 1)))];
       const revealAt = 150 + (x / cols) * 1100 + (y / rows) * 250 + Math.random() * 450;
-      cells[i] = isEdge
-        ? { glyph: edgeGlyph(gx, gy), weight: EDGE_WEIGHT, revealAt }
-        : { glyph: BAND_GLYPHS[v], weight: BAND_WEIGHTS[v], revealAt };
+      cells[i] = { glyph, weight: isEdge ? 0.95 : dark ? DARK_FILL_WEIGHT : 0.35 + tone * 0.65, revealAt };
     }
   }
   return { cols, rows, charW, cellH, fontSize, cells };
