@@ -9,6 +9,9 @@ const REVEAL_FADE_MS = 300;
 const POINTER_RADIUS = 12;
 /** Light glyphs on a dark page: bright surfaces become dense ink, dark glass stays empty and reads as bands. */
 const MIN_TONE = 0.12;
+/** Dark surfaces (black cladding, glass) get a faint fill so solid volumes keep their silhouette. */
+const DARK_FILL = ".";
+const DARK_FILL_WEIGHT = 0.28;
 
 interface Cell {
   glyph: string;
@@ -131,10 +134,10 @@ function buildGrid(
       if (!ground[i]) continue;
       const tone = Math.min(1, Math.max(0, (lum[i] - lo) / Math.max(1, hi - lo))) ** 1.3;
       const isEdge = Math.hypot(gxs[i], gys[i]) > edgeThreshold;
-      if (!isEdge && tone < MIN_TONE) continue;
-      const glyph = isEdge ? edgeGlyph(gxs[i], gys[i]) : RAMP[Math.max(1, Math.round(tone * (RAMP.length - 1)))];
+      const dark = !isEdge && tone < MIN_TONE;
+      const glyph = isEdge ? edgeGlyph(gxs[i], gys[i]) : dark ? DARK_FILL : RAMP[Math.max(1, Math.round(tone * (RAMP.length - 1)))];
       const revealAt = 150 + (x / cols) * 1100 + (y / rows) * 250 + Math.random() * 450;
-      cells[i] = { glyph, weight: isEdge ? 0.9 : 0.3 + tone * 0.65, revealAt };
+      cells[i] = { glyph, weight: isEdge ? 0.9 : dark ? DARK_FILL_WEIGHT : 0.3 + tone * 0.65, revealAt };
     }
   }
   return { cols, rows, charW, cellH, fontSize, cells };
