@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { HeroBackground } from "./HeroBackground";
 import { LUMA_URL } from "./links";
-import { LogoMark } from "./Logo";
 import { Reveal } from "./Reveal";
 
 /** Banner height: the photo's natural height at full width, so nothing is cropped unless the screen is wider than 2.2:1. */
@@ -20,18 +19,31 @@ export function Hero() {
       style={{ "--banner-h-wide": BANNER_HEIGHT } as CSSProperties}
     >
       <HeroBackground />
-      <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center px-4">
+      <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center px-4 pb-[16svh] tab:pb-[22svh]">
         <Reveal onMount y={12} delay={0.4} className="flex w-full max-w-[420px] flex-col items-center text-center">
-          <h1 className="flex h-[39px] items-center gap-3 text-[28px] leading-none font-medium tracking-[-0.01em] text-white uppercase">
-            <LogoMark className="size-8 p-1.5 [&_svg]:size-5" />
-            Cursor Hackathon
+          <h1 className="h-12 tab:h-16">
+            <span className="sr-only">Cursor (Grok Build) Hackathon Vienna</span>
+            {/* cursor.com's lockup animation is black on white; a 95% invert turns the white into the page background (#0d0d0d). */}
+            <video
+              aria-hidden="true"
+              autoPlay
+              loop
+              muted
+              playsInline
+              width={816}
+              height={120}
+              className="block h-12 w-auto invert-[0.95] tab:h-16"
+            >
+              <source src="/hackathon/grok-build-lockup.webm" type="video/webm" />
+              <source src="/hackathon/grok-build-lockup.mp4" type="video/mp4" />
+            </video>
           </h1>
           <div className="mt-4 text-base leading-6 tracking-[0.08px] text-white/60">
-            <p className="text-white">300 builders. One day. Agents that work.</p>
+            <p className="text-white">Hackathon Vienna. 300 builders, one day.</p>
             <p>
-              Friday, December 18 at the
+              Agents that work. Friday, December 18
               <br />
-              WU Library &amp; Learning Center, Vienna.
+              at the WU Library &amp; Learning Center.
             </p>
           </div>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
