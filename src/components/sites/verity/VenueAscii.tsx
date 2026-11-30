@@ -4,9 +4,8 @@ import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 const RAMP = " .:-=+*#%@";
-const SCRAMBLE = "!<>-_\\/[]{}=+*^?#%@";
 const FPS = 30;
-const SCAN_PERIOD_MS = 7000;
+const REVEAL_FADE_MS = 300;
 const POINTER_RADIUS = 12;
 /** Lighter cells stay empty so the white facade reads as bands, not texture. */
 const MIN_TONE = 0.12;
@@ -54,6 +53,7 @@ function buildGrid(
   ctx: CanvasRenderingContext2D,
   fontFamily: string,
   fit: Fit,
+  anchorY: number,
 ): Grid {
   const targetCols = Math.max(80, Math.min(420, Math.round(width / 4.4)));
   const probeSize = 100;
@@ -78,7 +78,7 @@ function buildGrid(
   if (fit === "cover") {
     const sw = imgAspect > targetAspect ? img.naturalHeight * targetAspect : img.naturalWidth;
     const sh = imgAspect > targetAspect ? img.naturalHeight : img.naturalWidth / targetAspect;
-    sctx.drawImage(img, (img.naturalWidth - sw) / 2, img.naturalHeight - sh, sw, sh, 0, 0, cols, rows);
+    sctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) * anchorY, sw, sh, 0, 0, cols, rows);
   } else {
     const dw = imgAspect > targetAspect ? cols : (rows * cellH * imgAspect) / charW;
     imgRows = imgAspect > targetAspect ? (cols * charW) / imgAspect / cellH : rows;
@@ -148,13 +148,24 @@ export interface VenueAsciiProps {
   accent: string;
   /** Without it the component fills its positioned parent and crops the photo to cover. */
   aspectRatio?: number;
-  /** `cover` crops the photo to fill the box (bottom-anchored); `contain` shows all of it, bottom-centred. */
+  /** `cover` crops the photo to fill the box; `contain` shows all of it, bottom-centred. */
   fit?: Fit;
+  /** For `cover`: which part of the photo stays visible vertically, 0 = top, 1 = bottom. */
+  anchorY?: number;
   className?: string;
 }
 
 /** Animated ASCII rendering of a photo (cover-fit, anchored to the bottom edge). */
-export function VenueAscii({ src, label, color, accent, aspectRatio, fit = "cover", className }: VenueAsciiProps) {
+export function VenueAscii({
+  src,
+  label,
+  color,
+  accent,
+  aspectRatio,
+  fit = "cover",
+  anchorY = 1,
+  className,
+}: VenueAsciiProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -176,7 +187,6 @@ export function VenueAscii({ src, label, color, accent, aspectRatio, fit = "cove
     let visible = true;
     let disposed = false;
     const pointer = { x: -1e3, y: -1e3 };
-    const flickers = new Map<number, { glyph: string; until: number }>();
 
     const layout = () => {
       if (!img.complete || !img.naturalWidth) return;
@@ -186,69 +196,55 @@ export function VenueAscii({ src, label, color, accent, aspectRatio, fit = "cove
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit);
+      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorY);
     };
 
     const draw = (now: number) => {
-      if (!grid) return;
+      if (!grid) return false;
       const t = reduceMotion ? Number.POSITIVE_INFINITY : now - start;
       const { cols, rows, charW, cellH, fontSize, cells } = grid;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.font = `${fontSize}px ${getComputedStyle(canvas).fontFamily}`;
       ctx.textBaseline = "top";
 
-      const scan = reduceMotion ? -1e3 : ((now % SCAN_PERIOD_MS) / SCAN_PERIOD_MS) * (cols + rows) * 1.3 - rows * 0.3;
-      if (!reduceMotion && Math.random() < 0.35) {
-        const idx = Math.floor(Math.random() * cells.length);
-        if (cells[idx]) flickers.set(idx, { glyph: SCRAMBLE[Math.floor(Math.random() * SCRAMBLE.length)], until: now + 180 });
-      }
-
-      const accentCells: [string, number, number, number][] = [];
+      let revealing = false;
+      const highlighted: [string, number, number, number][] = [];
       ctx.fillStyle = color;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
-          const i = y * cols + x;
-          const cell = cells[i];
-          if (!cell || t < cell.revealAt) continue;
+          const cell = cells[y * cols + x];
+          if (!cell) continue;
+          if (t < cell.revealAt + REVEAL_FADE_MS) revealing = true;
+          if (t < cell.revealAt) continue;
           const px = x * charW;
           const py = y * cellH;
-          if (t < cell.revealAt + 260) {
-            accentCells.push([SCRAMBLE[(x * 7 + y * 13 + Math.floor(t / 60)) % SCRAMBLE.length], px, py, 0.9]);
-            continue;
-          }
-          const flicker = flickers.get(i);
-          if (flicker && flicker.until > now) {
-            accentCells.push([flicker.glyph, px, py, 0.85]);
-            continue;
-          }
-          const scanDist = Math.abs(x * 0.55 + y - scan);
           const pd = Math.hypot((x - pointer.x) * 0.55, y - pointer.y);
-          if (scanDist < 1.6 || pd < POINTER_RADIUS) {
-            const strength = Math.max(scanDist < 1.6 ? 1 - scanDist / 1.6 : 0, pd < POINTER_RADIUS ? 1 - pd / POINTER_RADIUS : 0);
-            accentCells.push([cell.glyph, px, py, 0.35 + 0.65 * strength]);
+          if (pd < POINTER_RADIUS) {
+            highlighted.push([cell.glyph, px, py, 0.35 + 0.65 * (1 - pd / POINTER_RADIUS)]);
             continue;
           }
-          ctx.globalAlpha = cell.weight;
+          ctx.globalAlpha = cell.weight * Math.min(1, (t - cell.revealAt) / REVEAL_FADE_MS);
           ctx.fillText(cell.glyph, px, py);
         }
       }
       ctx.fillStyle = accent;
-      for (const [glyph, px, py, alpha] of accentCells) {
+      for (const [glyph, px, py, alpha] of highlighted) {
         ctx.globalAlpha = alpha;
         ctx.fillText(glyph, px, py);
       }
       ctx.globalAlpha = 1;
-      for (const [idx, f] of flickers) if (f.until <= now) flickers.delete(idx);
+      return revealing;
     };
 
     const loop = (now: number) => {
       frame = 0;
       if (disposed || !visible) return;
-      if (now - lastDraw >= 1000 / FPS) {
-        lastDraw = now;
-        draw(now);
+      if (now - lastDraw < 1000 / FPS) {
+        frame = requestAnimationFrame(loop);
+        return;
       }
-      if (!reduceMotion) frame = requestAnimationFrame(loop);
+      lastDraw = now;
+      if (draw(now)) frame = requestAnimationFrame(loop);
     };
     const kick = () => {
       if (!frame) frame = requestAnimationFrame(loop);
@@ -266,7 +262,7 @@ export function VenueAscii({ src, label, color, accent, aspectRatio, fit = "cove
 
     const resizeObserver = new ResizeObserver(() => {
       layout();
-      if (reduceMotion) draw(performance.now());
+      kick();
     });
     resizeObserver.observe(wrap);
     const intersection = new IntersectionObserver(([entry]) => {
@@ -279,10 +275,12 @@ export function VenueAscii({ src, label, color, accent, aspectRatio, fit = "cove
       const rect = canvas.getBoundingClientRect();
       pointer.x = (e.clientX - rect.left) / grid.charW;
       pointer.y = (e.clientY - rect.top) / grid.cellH;
+      kick();
     };
     const onLeave = () => {
       pointer.x = -1e3;
       pointer.y = -1e3;
+      kick();
     };
     wrap.addEventListener("pointermove", onPointer);
     wrap.addEventListener("pointerleave", onLeave);
@@ -295,7 +293,7 @@ export function VenueAscii({ src, label, color, accent, aspectRatio, fit = "cove
       wrap.removeEventListener("pointermove", onPointer);
       wrap.removeEventListener("pointerleave", onLeave);
     };
-  }, [src, color, accent, fit]);
+  }, [src, color, accent, fit, anchorY]);
 
   return (
     <div

@@ -1,41 +1,21 @@
-"use client";
-
-import { useEffect, useRef } from "react";
 import { Reveal } from "./Reveal";
 import { VenueAscii } from "./VenueAscii";
 import { ACCENT } from "./theme";
 
-/** Framer parallax "speed 80": the layer scrolls at 80% of page speed. */
-const PARALLAX = 0.2;
+const PHOTO_ASPECT = 1200 / 782;
 
+/**
+ * The venue art: in flow below the title on mobile, filling the hero behind it from tablet up.
+ * The curved top edge mirrors the template's radial mask instead of a straight cut.
+ */
 export function HeroBackground() {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const y = window.scrollY;
-      if (y > window.innerHeight * 1.5) return;
-      el.style.transform = `translate3d(0, ${y * PARALLAX}px, 0)`;
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    update();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-
   return (
-    <div ref={ref} className="pointer-events-none absolute inset-0 z-0">
+    <div
+      className="relative mt-6 w-full tab:pointer-events-none tab:absolute tab:inset-0 tab:mt-0"
+      style={{ aspectRatio: PHOTO_ASPECT }}
+    >
       <Reveal onMount y={0} scale={1.1} delay={0.2} duration={2.4} className="absolute inset-0">
-        <div className="absolute inset-x-0 bottom-0 h-[46%]">
+        <div className="absolute inset-0 [mask-image:radial-gradient(90%_55%_at_50%_0%,transparent_30%,#000_70%)] tab:[mask-image:radial-gradient(55%_38%_at_50%_0%,transparent_45%,#000_100%)]">
           <VenueAscii
             src="/hackathon/wu-library-learning-center.jpg"
             label="ASCII rendering of the WU Library & Learning Center in Vienna"

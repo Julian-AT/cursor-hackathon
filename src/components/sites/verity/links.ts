@@ -32,7 +32,7 @@ export const SOCIALS = [
 
 export const VENUE_PHOTO_CREDIT = {
   title: "Wien - Universitätsbibliothek der Wirtschaftsuniversität Wien",
-  href: "https://commons.wikimedia.org/wiki/File:Wien_-_Universit%C3%A4tsbibliothek_der_Wirtschaftsuniversit%C3%A4t_Wien_(44608183642).jpg",
+  href: "https://commons.wikimedia.org/wiki/File:Wien_-_Universit%C3%A4tsbibliothek_der_Wirtschaftsuniversit%C3%A4t_Wien_(44657971081).jpg",
   author: "Fred Romero",
   license: "CC BY 2.0",
   licenseHref: "https://creativecommons.org/licenses/by/2.0/",
