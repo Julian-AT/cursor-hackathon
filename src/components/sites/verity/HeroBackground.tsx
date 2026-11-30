@@ -35,12 +35,13 @@ export function HeroBackground() {
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0 z-0">
       <Reveal onMount y={0} scale={1.1} delay={0.2} duration={2.4} className="absolute inset-0">
-        <div className="absolute inset-px [mask-image:linear-gradient(to_bottom,transparent_0%,transparent_52%,#000_72%)] tab:[mask-image:radial-gradient(42%_38%_at_50%_34%,transparent_50%,#000_100%)]">
+        <div className="absolute inset-x-0 bottom-0 h-1/2 [mask-image:linear-gradient(to_bottom,transparent_0%,#000_18%)]">
           <VenueAscii
             src="/hackathon/wu-library-learning-center.jpg"
             label="ASCII rendering of the WU Library & Learning Center in Vienna"
             color="#ffffff"
             accent={ACCENT}
+            fit="contain"
             className="pointer-events-auto"
           />
         </div>

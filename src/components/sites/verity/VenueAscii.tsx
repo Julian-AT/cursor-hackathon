@@ -18,6 +18,8 @@ interface Cell {
   revealAt: number;
 }
 
+type Fit = "cover" | "contain";
+
 interface Grid {
   cols: number;
   rows: number;
@@ -45,8 +47,15 @@ const percentile = (values: number[], p: number) => {
  * Converts the photo into a character grid: sky is dropped, strong edges become
  * directional glyphs (- / | \) and the rest maps darkness onto a density ramp.
  */
-function buildGrid(img: HTMLImageElement, width: number, height: number, ctx: CanvasRenderingContext2D, fontFamily: string): Grid {
-  const targetCols = Math.max(56, Math.min(150, Math.round(width / 8)));
+function buildGrid(
+  img: HTMLImageElement,
+  width: number,
+  height: number,
+  ctx: CanvasRenderingContext2D,
+  fontFamily: string,
+  fit: Fit,
+): Grid {
+  const targetCols = Math.max(56, Math.min(230, Math.round(width / 6.5)));
   const probeSize = 100;
   ctx.font = `${probeSize}px ${fontFamily}`;
   const charRatio = ctx.measureText("M").width / probeSize;
@@ -64,20 +73,32 @@ function buildGrid(img: HTMLImageElement, width: number, height: number, ctx: Ca
   sctx.imageSmoothingQuality = "high";
   const targetAspect = (cols * charW) / (rows * cellH);
   const imgAspect = img.naturalWidth / img.naturalHeight;
-  const sw = imgAspect > targetAspect ? img.naturalHeight * targetAspect : img.naturalWidth;
-  const sh = imgAspect > targetAspect ? img.naturalHeight : img.naturalWidth / targetAspect;
-  sctx.drawImage(img, (img.naturalWidth - sw) / 2, img.naturalHeight - sh, sw, sh, 0, 0, cols, rows);
+  let imgTop = 0;
+  let imgRows = rows;
+  if (fit === "cover") {
+    const sw = imgAspect > targetAspect ? img.naturalHeight * targetAspect : img.naturalWidth;
+    const sh = imgAspect > targetAspect ? img.naturalHeight : img.naturalWidth / targetAspect;
+    sctx.drawImage(img, (img.naturalWidth - sw) / 2, img.naturalHeight - sh, sw, sh, 0, 0, cols, rows);
+  } else {
+    const dw = imgAspect > targetAspect ? cols : (rows * cellH * imgAspect) / charW;
+    imgRows = imgAspect > targetAspect ? (cols * charW) / imgAspect / cellH : rows;
+    imgTop = rows - imgRows;
+    sctx.drawImage(img, (cols - dw) / 2, imgTop, dw, imgRows);
+  }
   const { data } = sctx.getImageData(0, 0, cols, rows);
 
   const lum = new Float32Array(cols * rows);
   const ground = new Uint8Array(cols * rows);
+  const inImage = new Uint8Array(cols * rows);
   for (let i = 0; i < cols * rows; i++) {
     const r = data[i * 4];
     const g = data[i * 4 + 1];
     const b = data[i * 4 + 2];
     const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    const y = Math.floor(i / cols) / rows;
-    const sky = (b - r > 22 && b > 110) || (l > 215 && y < 0.5 && Math.abs(r - b) < 35);
+    const y = (Math.floor(i / cols) - imgTop) / imgRows;
+    const outside = data[i * 4 + 3] < 128;
+    inImage[i] = outside ? 0 : 1;
+    const sky = outside || (b - r > 22 && b > 110) || (l > 215 && y < 0.5 && Math.abs(r - b) < 35);
     lum[i] = l;
     ground[i] = sky ? 0 : 1;
   }
@@ -85,15 +106,18 @@ function buildGrid(img: HTMLImageElement, width: number, height: number, ctx: Ca
   const solid = [...lum].filter((_, i) => ground[i]);
   const lo = percentile(solid, 3);
   const hi = percentile(solid, 97);
-  const at = (x: number, y: number) => lum[Math.min(rows - 1, Math.max(0, y)) * cols + Math.min(cols - 1, Math.max(0, x))];
+  const lumAt = (x: number, y: number, fallback: number) => {
+    const j = Math.min(rows - 1, Math.max(0, y)) * cols + Math.min(cols - 1, Math.max(0, x));
+    return inImage[j] ? lum[j] : fallback;
+  };
   const grads: number[] = [];
   const gxs = new Float32Array(cols * rows);
   const gys = new Float32Array(cols * rows);
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       const i = y * cols + x;
-      gxs[i] = (at(x + 1, y) - at(x - 1, y)) / 2;
-      gys[i] = (at(x, y + 1) - at(x, y - 1)) / 2;
+      gxs[i] = (lumAt(x + 1, y, lum[i]) - lumAt(x - 1, y, lum[i])) / 2;
+      gys[i] = (lumAt(x, y + 1, lum[i]) - lumAt(x, y - 1, lum[i])) / 2;
       if (ground[i]) grads.push(Math.hypot(gxs[i], gys[i]));
     }
   }
@@ -124,11 +148,13 @@ export interface VenueAsciiProps {
   accent: string;
   /** Without it the component fills its positioned parent and crops the photo to cover. */
   aspectRatio?: number;
+  /** `cover` crops the photo to fill the box (bottom-anchored); `contain` shows all of it, bottom-centred. */
+  fit?: Fit;
   className?: string;
 }
 
 /** Animated ASCII rendering of a photo (cover-fit, anchored to the bottom edge). */
-export function VenueAscii({ src, label, color, accent, aspectRatio, className }: VenueAsciiProps) {
+export function VenueAscii({ src, label, color, accent, aspectRatio, fit = "cover", className }: VenueAsciiProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -160,7 +186,7 @@ export function VenueAscii({ src, label, color, accent, aspectRatio, className }
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily);
+      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit);
     };
 
     const draw = (now: number) => {
@@ -269,7 +295,7 @@ export function VenueAscii({ src, label, color, accent, aspectRatio, className }
       wrap.removeEventListener("pointermove", onPointer);
       wrap.removeEventListener("pointerleave", onLeave);
     };
-  }, [src, color, accent]);
+  }, [src, color, accent, fit]);
 
   return (
     <div
