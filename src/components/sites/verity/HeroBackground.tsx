@@ -4,7 +4,7 @@ import { ACCENT } from "./theme";
 
 /**
  * Full-width ASCII banner of the WU Library & Learning Center along the bottom edge of the first screen.
- * Its height comes from the hero's `--banner-h`; narrow screens crop towards the library on the right.
+ * Its height comes from the hero's `--banner-h`; narrow screens crop towards the library on the right, short ones trim the plaza at the bottom so the skyline is never cut.
  */
 export function HeroBackground() {
   return (
@@ -16,6 +16,7 @@ export function HeroBackground() {
           color="#ffffff"
           accent={ACCENT}
           anchorX={0.75}
+          anchorY={0}
         />
       </Reveal>
     </div>
