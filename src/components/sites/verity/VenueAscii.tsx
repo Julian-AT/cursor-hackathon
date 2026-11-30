@@ -7,7 +7,7 @@ const RAMP = " .:-=+*#%@";
 const SCRAMBLE = "!<>-_\\/[]{}=+*^?#%@";
 const FPS = 30;
 const SCAN_PERIOD_MS = 7000;
-const POINTER_RADIUS = 7;
+const POINTER_RADIUS = 12;
 /** Lighter cells stay empty so the white facade reads as bands, not texture. */
 const MIN_TONE = 0.12;
 
@@ -55,7 +55,7 @@ function buildGrid(
   fontFamily: string,
   fit: Fit,
 ): Grid {
-  const targetCols = Math.max(56, Math.min(230, Math.round(width / 6.5)));
+  const targetCols = Math.max(80, Math.min(420, Math.round(width / 4.4)));
   const probeSize = 100;
   ctx.font = `${probeSize}px ${fontFamily}`;
   const charRatio = ctx.measureText("M").width / probeSize;
@@ -198,7 +198,7 @@ export function VenueAscii({ src, label, color, accent, aspectRatio, fit = "cove
       ctx.textBaseline = "top";
 
       const scan = reduceMotion ? -1e3 : ((now % SCAN_PERIOD_MS) / SCAN_PERIOD_MS) * (cols + rows) * 1.3 - rows * 0.3;
-      if (!reduceMotion && Math.random() < 0.9) {
+      if (!reduceMotion && Math.random() < 0.35) {
         const idx = Math.floor(Math.random() * cells.length);
         if (cells[idx]) flickers.set(idx, { glyph: SCRAMBLE[Math.floor(Math.random() * SCRAMBLE.length)], until: now + 180 });
       }
