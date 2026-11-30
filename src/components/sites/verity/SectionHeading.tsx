@@ -19,6 +19,8 @@ export interface SectionHeadingProps {
   align?: "left" | "center";
   className?: string;
   titleClassName?: string;
+  /** Some source sections render their heading statically. */
+  reveal?: boolean;
 }
 
 /** Cyan eyebrow pill over a two-tone h2 (white line + grey line), as used by every content section. */
@@ -29,24 +31,38 @@ export function SectionHeading({
   align = "left",
   className,
   titleClassName,
+  reveal = true,
 }: SectionHeadingProps) {
+  const eyebrowEl = <Eyebrow>{eyebrow}</Eyebrow>;
+  const heading = (
+    <h2
+      className={cn(
+        "max-w-[600px] text-[38px] leading-[1.05] tracking-[-0.04em] text-white tab:text-[40px] desk:text-[48px]",
+        titleClassName,
+      )}
+    >
+      {title}
+      <br />
+      <span className="text-v-muted">{subtitle}</span>
+    </h2>
+  );
+
   return (
     <div className={cn("flex flex-col gap-4", align === "center" ? "items-center text-center" : "items-start", className)}>
-      <Reveal y={12} delay={0.2}>
-        <Eyebrow>{eyebrow}</Eyebrow>
-      </Reveal>
-      <Reveal y={24} delay={0.1} duration={1.5} ease="tween">
-        <h2
-          className={cn(
-            "max-w-[600px] text-[38px] leading-[1.05] tracking-[-0.04em] text-white tab:text-[48px]",
-            titleClassName,
-          )}
-        >
-          {title}
-          <br />
-          <span className="text-v-muted">{subtitle}</span>
-        </h2>
-      </Reveal>
+      {reveal ? (
+        <Reveal y={12} delay={0.2}>
+          {eyebrowEl}
+        </Reveal>
+      ) : (
+        eyebrowEl
+      )}
+      {reveal ? (
+        <Reveal y={24} delay={0.1} duration={1.5} ease="tween">
+          {heading}
+        </Reveal>
+      ) : (
+        heading
+      )}
     </div>
   );
 }

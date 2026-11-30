@@ -75,7 +75,7 @@ export function Nav() {
               open ? "flex" : "hidden",
             )}
           >
-            <div className="py-2 tab:py-0">
+            <div className="pt-4 tab:pt-0">
               <NavLink href={SIGN_IN_URL} label="Sign In" />
             </div>
             <RollButton href={CONTACT_URL} variant="outline" className="hidden tab:inline-flex">

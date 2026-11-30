@@ -8,8 +8,8 @@ Only the homepage is cloned; every other source page (blog, changelog, contact, 
 - Background `#0d0d0f`; noise PNG overlay over the whole page at 5% opacity (`.v-noise`).
 - Fonts: Onest 400/500 (headings and body), Inter 500 (customer logo wordmarks only). Loaded with `next/font/local` from `public/sites/verity/fonts/`.
 - Breakpoints (Framer): mobile `< 810px`, tablet `810–1199px`, desktop `≥ 1200px`. Tailwind variants: `tab:` (≥810) and `desk:` (≥1200); base styles are mobile.
-- Section shell: `padding: 96px 40px` (desktop/tablet), `96px 24px` (mobile); inner container `max-width: 1120px`; header to content gap 64px (48px on mobile).
-- Section heading: cyan eyebrow (12×6 pill + 12px/500 uppercase, tracking 0.72px) above a two-tone h2 — 48/50.4px, tracking −1.92px (mobile 38/39.9px, −1.52px), first line white, second line `#b0b0b0`.
+- Section shell: `padding: 96px 40px` (desktop), `96px 24px` (tablet and mobile); inner container `max-width: 1120px`; header to content gap 64px (48px on mobile).
+- Section heading: cyan eyebrow (12×6 pill + 12px/500 uppercase, tracking 0.72px) above a two-tone h2 — 48/50.4px, tracking −1.92px (tablet 40px, mobile 38/39.9px, −1.52px), first line white, second line `#b0b0b0`.
 - Cards: `#111113`, radius 16px, 1px inner border `rgba(255,255,255,0.06)` (`.v-border`).
 - Colors: accent `#21d2ed`, muted text `#b0b0b0`, white-button text `#0d0d0d`, footer `#111113`.
 
@@ -41,10 +41,10 @@ All use `lensRadius .1, lensSpacingX .4, lensSpacingY .01, edgeDisp 5, ephemeral
 | Where | colors | seed | speed | lensScale | wrapper |
 |---|---|---|---|---|---|
 | Hero | `#0d0d0f,#21d2ed,#0d0d0f` | 748 | .25 | 10 | mask `radial-gradient(98% 89% at 50% 4.9%, transparent 60.64%, #000)` |
-| Features cards (Small 1/2/3) | same | 748 / 270 / 483 | .1 | 4.5 | mask `linear-gradient(0deg, transparent, #000 50%, transparent)` |
-| Use-cases large panel (Large 1–3) | same | 748 / 270 / 483 | .1 | 4.5 | see `YhiUOrCGG` bundle |
+| Features cards (Small 1/2/3) | same | 748 / 483 / 270 | .1 | 4.5 | mask `linear-gradient(0deg, transparent, #000 50%, transparent)` |
+| Use-cases large panel (Large 1–3) | same | 748 / 483 / 270 | .1 | 4.5 | see `YhiUOrCGG` bundle |
 | Benefits tall card | same | 501 | .25 | 10 | appears with scale 1.1 → 1 |
-| CTA | `#111113,#21d2ed,#141416` | 748 | .25 | 3.5 (mobile 5) | mask `radial-gradient(65% 138% at -3.7% 50%, transparent 60.64%, #000)`; mobile `radial-gradient(168% 79% at 50% 0%, …)` |
+| CTA | `#111113,#21d2ed,#141416` | 748 | .25 | 3.5 | mask `radial-gradient(65% 138% at -3.7% 50%, transparent 60.64%, #000)` at every width (the component's mobile variant is never used on the homepage) |
 
 ## Out of scope
 

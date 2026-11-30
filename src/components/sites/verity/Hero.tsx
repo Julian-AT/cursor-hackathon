@@ -32,12 +32,12 @@ function AnnouncementPill() {
 
 export function Hero() {
   return (
-    <section className="relative flex h-screen flex-col items-center overflow-hidden px-6 pt-[120px] pb-20 tab:px-10 tab:pt-[140px]">
+    <section className="relative flex h-screen flex-col items-center overflow-hidden px-6 pt-[120px] pb-20 tab:pt-[140px] desk:px-10">
       <div className="relative z-[1] flex w-full max-w-[1200px] flex-col items-center gap-8">
         <div className="flex flex-col items-center gap-4 text-center">
           <AnnouncementPill />
           <Reveal onMount y={12} delay={0.4}>
-            <h1 className="max-w-[800px] text-[46px] leading-[1.05] tracking-[-0.04em] text-[#fafafa] tab:text-[60px]">
+            <h1 className="max-w-[800px] text-[46px] leading-[1.05] tracking-[-0.04em] text-[#fafafa] tab:text-5xl desk:text-[60px]">
               Your AI workforce, <br />
               built in minutes.
             </h1>

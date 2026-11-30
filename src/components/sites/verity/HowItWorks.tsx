@@ -1,3 +1,50 @@
+import { cn } from "@/lib/utils";
+import { Reveal } from "./Reveal";
+import { Eyebrow } from "./SectionHeading";
+
+const STEPS = [
+  {
+    title: "Describe the task",
+    description: "Tell Verity what you want done, in plain language. No code, no setup.",
+    offset: "tab:pb-12",
+  },
+  {
+    title: "Connect your tools",
+    description: "Link the apps your agent needs to do its job. One click each, no API keys to manage.",
+    offset: "tab:pt-12",
+  },
+  {
+    title: "Let it run",
+    description: "Hit go. The AI handles it from here — and keeps handling it, forever.",
+    offset: "tab:pb-12",
+  },
+] as const;
+
 export function HowItWorks() {
-  return <section id="how-it-works" data-stub="HowItWorks" className="px-6 py-24 text-center text-v-muted tab:px-10">HowItWorks</section>;
+  return (
+    <section id="how-it-works" data-framer-name="How It Works" className="flex flex-col items-center px-6 py-24 desk:px-10">
+      <div className="flex w-full max-w-[1120px] flex-col items-center gap-12 tab:gap-16">
+        <div className="flex w-full flex-col items-center gap-3">
+          <Eyebrow>How it works</Eyebrow>
+          <h2 className="w-full max-w-[650px] text-center text-[38px] leading-[1.05] tracking-[-0.04em] text-white tab:text-[40px] desk:text-[48px]">
+            From idea to <br />
+            <span className="text-v-muted">autopilot in minutes.</span>
+          </h2>
+        </div>
+        <div className="grid w-full max-w-[900px] grid-cols-1 gap-4 tab:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <Reveal key={step.title} y={32} delay={0.2 + i * 0.2} className={cn("flex self-start", step.offset)}>
+              <div className="v-border flex h-[300px] w-full flex-col items-start justify-between overflow-clip rounded-2xl bg-v-card p-6 tab:h-[320px]">
+                <p className="max-w-[95%] text-lg leading-[1.4] text-v-accent">Step {i + 1}</p>
+                <div className="flex w-full flex-col gap-1.5">
+                  <h3 className="text-xl leading-[1.3] tracking-[-0.02em] text-white">{step.title}</h3>
+                  <p className="max-w-[95%] text-base leading-[1.45] text-v-muted">{step.description}</p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }
