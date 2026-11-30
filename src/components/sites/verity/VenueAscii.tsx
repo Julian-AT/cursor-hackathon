@@ -12,25 +12,20 @@ const REVEAL_FADE_MS = 300;
 const WAVE_AMPLITUDE = 0.14;
 const IDLE_SWAPS_PER_FRAME = 0.002;
 const SWAP_MS = 700;
-/**
- * Hover: the pointer stirs a coarse smoke simulation; wherever there is smoke the art switches to the
- * smoke charset (by brightness) and the empty sky shows the smoke itself.
- */
+/** Hover: the pointer stirs a coarse smoke simulation; where it passes over the art, glyphs switch to the smoke charset. */
 const SMOKE_CHARSET = ["_", ">", "○"] as const;
 const FLUID_CELL_PX = 8;
-const SPLAT_RADIUS_PX = 30;
-const SPLAT_RADIUS_MAX_PX = 80;
-const SPLAT_AMOUNT = 0.4;
-const SPLAT_FORCE = 0.6;
-const SMOKE_THRESHOLD = 0.04;
-/** In empty sky the smoke is drawn on every other column and row, so it reads as dotted dashes, not a fill. */
-const SKY_SMOKE_THRESHOLD = 0.1;
+const SPLAT_RADIUS_PX = 16;
+const SPLAT_RADIUS_MAX_PX = 36;
+const SPLAT_AMOUNT = 0.22;
+const SPLAT_FORCE = 0.35;
+const SMOKE_THRESHOLD = 0.08;
 const FLUID_OPTIONS = {
   diffusion: 1.5,
   diffusionIterations: 4,
   projectIterations: 10,
-  velocityDissipation: 0.9,
-  densityDissipation: 1.1,
+  velocityDissipation: 1.8,
+  densityDissipation: 2.4,
 } as const;
 /** Light glyphs on a dark page: bright surfaces become dense ink, dark glass stays empty and reads as bands. */
 const MIN_TONE = 0.12;
@@ -279,13 +274,7 @@ export function VenueAscii({
           const k = smokeAt(x, y);
           const px = snap(x * charW);
           const py = y * cellH;
-          if (!cell) {
-            if (k > SKY_SMOKE_THRESHOLD && x % 2 === 0 && y % 2 === 0) {
-              ctx.globalAlpha = Math.min(0.6, k * 0.9);
-              ctx.fillText(smokeGlyph(Math.min(1, k * 1.2)), px, py);
-            }
-            continue;
-          }
+          if (!cell) continue;
           if (t < cell.revealAt + REVEAL_FADE_MS) revealing = true;
           if (t < cell.revealAt) continue;
           let glyph = cell.glyph;
@@ -297,8 +286,8 @@ export function VenueAscii({
             else swaps.delete(i);
           }
           if (k > SMOKE_THRESHOLD) {
-            glyph = smokeGlyph(Math.min(1, 0.55 * cell.tone + 0.6 * k));
-            weight += (1 - weight) * Math.min(1, k * 1.5);
+            glyph = smokeGlyph(Math.min(1, 0.6 * cell.tone + 0.5 * k));
+            weight += (1 - weight) * Math.min(0.5, k);
           }
           ctx.globalAlpha = Math.min(1, weight) * Math.min(1, (t - cell.revealAt) / REVEAL_FADE_MS);
           ctx.fillText(glyph, px, py);
