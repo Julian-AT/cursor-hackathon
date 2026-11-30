@@ -1,6 +1,5 @@
 import { Reveal } from "./Reveal";
 import { VenueAscii } from "./VenueAscii";
-import { ACCENT } from "./theme";
 
 /**
  * Full-width ASCII banner of the WU Library & Learning Center along the bottom edge of the first screen.
@@ -14,7 +13,6 @@ export function HeroBackground() {
           src="/hackathon/wu-library-banner.webp"
           label="ASCII rendering of the WU Library & Learning Center in Vienna"
           color="#ffffff"
-          accent={ACCENT}
           anchorX={0.75}
           anchorY={0}
         />
