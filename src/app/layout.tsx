@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Krona_One } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -17,6 +18,8 @@ const inter = localFont({
   display: "swap",
 });
 
+const kronaOne = Krona_One({ weight: "400", subsets: ["latin"], variable: "--font-krona-one", display: "swap" });
+
 export const metadata: Metadata = {
   title: "Cursor Hackathon Vienna — December 18, WU Library & Learning Center",
   description:
@@ -29,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${onest.variable} ${inter.variable} h-full bg-v-bg antialiased`}>
+    <html lang="en" className={`${onest.variable} ${inter.variable} ${kronaOne.variable} h-full bg-v-bg antialiased`}>
       <body className="flex min-h-full flex-col bg-v-bg">{children}</body>
     </html>
   );
