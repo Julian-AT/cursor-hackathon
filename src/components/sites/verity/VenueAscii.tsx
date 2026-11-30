@@ -8,7 +8,7 @@ const FPS = 30;
 const REVEAL_FADE_MS = 300;
 const POINTER_RADIUS = 12;
 /** Lighter cells stay empty so the white facade reads as bands, not texture. */
-const MIN_TONE = 0.12;
+const MIN_TONE = 0.07;
 
 interface Cell {
   glyph: string;
@@ -128,7 +128,7 @@ function buildGrid(
     for (let x = 0; x < cols; x++) {
       const i = y * cols + x;
       if (!ground[i]) continue;
-      const tone = (1 - Math.min(1, Math.max(0, (lum[i] - lo) / Math.max(1, hi - lo)))) ** 1.6;
+      const tone = (1 - Math.min(1, Math.max(0, (lum[i] - lo) / Math.max(1, hi - lo)))) ** 1.15;
       const isEdge = Math.hypot(gxs[i], gys[i]) > edgeThreshold;
       if (!isEdge && tone < MIN_TONE) continue;
       const glyph = isEdge ? edgeGlyph(gxs[i], gys[i]) : RAMP[Math.max(1, Math.round(tone * (RAMP.length - 1)))];

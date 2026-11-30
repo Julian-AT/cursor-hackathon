@@ -31,9 +31,9 @@ export const SOCIALS = [
 ] as const;
 
 export const VENUE_PHOTO_CREDIT = {
-  title: "Wien - Universitätsbibliothek der Wirtschaftsuniversität Wien",
-  href: "https://commons.wikimedia.org/wiki/File:Wien_-_Universit%C3%A4tsbibliothek_der_Wirtschaftsuniversit%C3%A4t_Wien_(44657971081).jpg",
-  author: "Fred Romero",
-  license: "CC BY 2.0",
-  licenseHref: "https://creativecommons.org/licenses/by/2.0/",
+  title: "WU Wien, Campus 3",
+  href: "https://commons.wikimedia.org/wiki/File:WU_Wien,_Campus_3.JPG",
+  author: "Böhringer (Wikimedia Commons)",
+  license: "CC BY-SA 3.0 AT",
+  licenseHref: "https://creativecommons.org/licenses/by-sa/3.0/at/deed.en",
 } as const;

@@ -65,7 +65,7 @@ export function Footer() {
             <a href={VENUE_PHOTO_CREDIT.licenseHref} className="underline underline-offset-2 hover:text-white">
               {VENUE_PHOTO_CREDIT.license}
             </a>
-            .
+            ; the ASCII rendering is shared under the same license.
           </p>
         </div>
       </div>
