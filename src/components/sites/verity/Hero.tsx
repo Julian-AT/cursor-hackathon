@@ -3,7 +3,7 @@ import { HeroBackground } from "./HeroBackground";
 import { Reveal } from "./Reveal";
 
 /** Banner height: the photo's natural height at full width, capped so the text area above keeps at least 28%. */
-const BANNER_HEIGHT = "min(calc(100vw * 733 / 1800), 72%)";
+const BANNER_HEIGHT = "min(calc(100vw * 899 / 2000), 72%)";
 
 export function Hero() {
   return (
