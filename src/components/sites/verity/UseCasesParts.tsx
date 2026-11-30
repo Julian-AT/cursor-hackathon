@@ -4,11 +4,12 @@ import Image from "next/image";
 import { useCallback, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { DispersionBands } from "./DispersionBands";
+import { ACCENT } from "./theme";
 
 export interface UseCase {
   title: string;
   description: string;
-  /** Stroke path (24×24 viewBox) of the cyan line icon. */
+  /** Stroke path (24×24 viewBox) of the accent line icon. */
   icon: { d: string; transform: string };
   image: string;
   alt: string;
@@ -60,7 +61,7 @@ export const USE_CASES: readonly UseCase[] = [
   },
 ];
 
-const SHADER_COLORS = ["#0d0d0f", "#21d2ed", "#0d0d0f"] as const;
+const SHADER_COLORS = ["#0d0d0f", ACCENT, "#0d0d0f"] as const;
 
 /** Client-only media match; false during SSR so WebGL canvases only mount for the layout actually shown. */
 export function useMediaMatch(query: string): boolean {
@@ -88,7 +89,7 @@ export function UseCaseHeader({ item, chevron }: { item: UseCase; chevron: boole
             d={item.icon.d}
             transform={item.icon.transform}
             fill="none"
-            stroke="#21d2ed"
+            stroke={ACCENT}
             strokeWidth={1.5}
             strokeLinecap="round"
             strokeLinejoin="round"

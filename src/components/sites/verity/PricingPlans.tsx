@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { CONTACT_URL } from "./links";
 import { RollButton } from "./RollButton";
+import { ACCENT } from "./theme";
 
 interface Plan {
   name: string;
@@ -110,7 +111,7 @@ function Check({ accent }: { accent: boolean }) {
         d="M 0 6 L 6 12 L 18 0"
         transform="translate(3 6)"
         fill="none"
-        stroke={accent ? "#21d2ed" : "#b0b0b0"}
+        stroke={accent ? ACCENT : "#b0b0b0"}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"

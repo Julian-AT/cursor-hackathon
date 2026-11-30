@@ -38,7 +38,7 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string): WebG
 }
 
 /**
- * Animated WebGL2 band/lens gradient used for the cyan "light bar" visuals.
+ * Animated WebGL2 band/lens gradient used for the "light bar" visuals.
  * Renders only while on screen and draws a single still frame for reduced motion.
  */
 export function DispersionBands({

@@ -1,40 +1,19 @@
-import { sourceUrl } from "./links";
+import { HOSTS, LUMA_URL, NAV_LINKS, SOCIALS, SPONSOR_FORM_URL, SUBMIT_PATH, VENUE_PHOTO_CREDIT } from "./links";
 import { Logo } from "./Logo";
 
 const COLUMNS = [
   {
-    title: "Navigation",
+    title: "Event",
     name: "Navigation",
     links: [
-      { label: "Features", href: "#features" },
-      { label: "Use Cases", href: "#use-cases" },
-      { label: "Pricing", href: "#pricing" },
-      { label: "FAQ", href: "#faq" },
-      { label: "Blog", href: sourceUrl("/blog#hero") },
-      { label: "Changelog", href: sourceUrl("/changelog#hero") },
+      ...NAV_LINKS,
+      { label: "Submit", href: SUBMIT_PATH },
+      { label: "Luma event", href: LUMA_URL },
+      { label: "Sponsor form", href: SPONSOR_FORM_URL },
     ],
   },
-  {
-    title: "Information",
-    name: "Info",
-    links: [
-      { label: "Contact", href: sourceUrl("/contact") },
-      { label: "Privacy Policy", href: sourceUrl("/legal/privacy-policy") },
-      { label: "Terms of Service", href: sourceUrl("/legal/terms-of-service") },
-      { label: "404", href: sourceUrl("/404") },
-      { label: "Waitlist", href: sourceUrl("/waitlist") },
-      { label: "Design System", href: sourceUrl("/design-system") },
-    ],
-  },
-  {
-    title: "Socials",
-    name: "Social",
-    links: [
-      { label: "X (Twitter)", href: "https://x.com/kadircalik" },
-      { label: "LinkedIn", href: "https://linkedin.com" },
-      { label: "Instagram", href: "https://instagram.com" },
-    ],
-  },
+  { title: "Hosts", name: "Info", links: HOSTS },
+  { title: "Socials", name: "Social", links: SOCIALS },
 ] as const;
 
 export function Footer() {
@@ -45,7 +24,7 @@ export function Footer() {
           <div className="flex w-full flex-col items-start gap-4 tab:flex-1">
             <Logo size="lg" />
             <p className="max-w-[260px] text-base leading-[1.45] text-v-muted">
-              The AI platform that automates your busywork — so your team can focus on what matters.
+              300 builders, one day, agents that work. Friday, December 18 at the WU Library &amp; Learning Center, Vienna.
             </p>
           </div>
           <div className="grid w-full auto-rows-fr grid-cols-2 items-start gap-6 tab:flex tab:flex-[2]">
@@ -70,12 +49,25 @@ export function Footer() {
             ))}
           </div>
         </div>
-        <p className="flex items-center gap-[5px] text-base leading-[1.45] text-v-muted">
-          © 2026 Verity by
-          <a href="https://x.com/kadircalik" className="text-white">
-            Kadir Calik
-          </a>
-        </p>
+        <div className="flex flex-col gap-2 text-base leading-[1.45] text-v-muted">
+          <p className="flex flex-wrap items-center gap-[5px]">
+            © 2026 Cursor Hackathon Vienna · Design based on Verity by
+            <a href="https://x.com/kadircalik" className="text-white">
+              Kadir Calik
+            </a>
+          </p>
+          <p className="text-sm">
+            Hero ASCII art based on{" "}
+            <a href={VENUE_PHOTO_CREDIT.href} className="underline underline-offset-2 hover:text-white">
+              “{VENUE_PHOTO_CREDIT.title}”
+            </a>{" "}
+            by {VENUE_PHOTO_CREDIT.author},{" "}
+            <a href={VENUE_PHOTO_CREDIT.licenseHref} className="underline underline-offset-2 hover:text-white">
+              {VENUE_PHOTO_CREDIT.license}
+            </a>
+            .
+          </p>
+        </div>
       </div>
     </footer>
   );

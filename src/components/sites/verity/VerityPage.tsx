@@ -10,7 +10,6 @@ import { HowItWorks } from "./HowItWorks";
 import { Integrations } from "./Integrations";
 import { Nav } from "./Nav";
 import { Pricing } from "./Pricing";
-import { SmoothScroll } from "./SmoothScroll";
 import { Stats } from "./Stats";
 import { Testimonials } from "./Testimonials";
 import { UseCases } from "./UseCases";
@@ -18,7 +17,6 @@ import { UseCases } from "./UseCases";
 export function VerityPage() {
   return (
     <div className="relative min-h-screen w-full overflow-x-clip bg-v-bg font-sans text-white">
-      <SmoothScroll />
       <Nav />
       <main>
         <Hero />

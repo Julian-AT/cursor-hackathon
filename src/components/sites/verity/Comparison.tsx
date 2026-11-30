@@ -1,6 +1,7 @@
 import { Logo } from "./Logo";
 import { Reveal } from "./Reveal";
 import { Eyebrow } from "./SectionHeading";
+import { ACCENT } from "./theme";
 
 const OTHER_TOOLS = [
   "Disconnected tools, broken workflows",
@@ -22,7 +23,7 @@ const VERITY = [
 
 const ICONS = {
   cross: { d: "M 0 0 L 14 14 M 0 14 L 14 0", x: 5, y: 5, color: "#b0b0b0" },
-  check: { d: "M 0 6 L 6 12 L 18 0", x: 3, y: 6, color: "#21d2ed" },
+  check: { d: "M 0 6 L 6 12 L 18 0", x: 3, y: 6, color: ACCENT },
 } as const;
 
 function List({ items, icon, textClassName }: { items: readonly string[]; icon: keyof typeof ICONS; textClassName: string }) {

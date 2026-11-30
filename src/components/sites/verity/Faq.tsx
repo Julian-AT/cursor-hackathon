@@ -4,36 +4,35 @@ import { Eyebrow } from "./SectionHeading";
 
 const LEFT = [
   {
-    question: "How is Verity different from a general AI tool?",
+    question: "How do I get a ticket?",
     answer:
-      "Verity is built for team operations — with agent workflows, run tracking, and integrations built in. General AI tools answer questions. Verity does the work.",
+      "Request one on Luma as a Hacker, Judge, Mentor or Volunteer. Every ticket is free and needs approval. There are 300 seats; when they're gone, it's the waitlist.",
   },
   {
-    question: "How much can my team automate?",
+    question: "How big can teams be?",
     answer:
-      "Pro and Teams plans are unlimited. Starter includes 500 runs per month — enough to see the difference immediately.",
+      "Solo or up to 4 people. Come with your crew or form one on-site, but teams are locked once the build starts at 12:00.",
   },
   {
-    question: "Can I cancel anytime?",
-    answer: "Absolutely. No contracts, no cancellation fees. Cancel or downgrade whenever you want.",
+    question: "Where exactly is it?",
+    answer: "At the WU Library & Learning Center in Vienna. Luma shows the exact address once you register.",
   },
 ] as const;
 
 const RIGHT = [
   {
-    question: "Will it actually adapt to how we work?",
+    question: "What should we build?",
     answer:
-      "That's the point. Verity learns your team's processes and patterns, so every agent runs the way you'd do it yourself.",
+      "Agents that work. Business workflows, sure. But also life sciences, biology, chemistry, engineering, Web3 and whatever else you can point an agent at.",
   },
   {
-    question: "What kind of workflows does Verity support?",
-    answer:
-      "Operations, reporting, lead handoff, onboarding, support triage, and more. New workflow types are added regularly.",
+    question: "Which tools can we use?",
+    answer: "Credits for all Grok models, Cursor, Grok Bot and Mazed are distributed on-site during the event.",
   },
   {
-    question: "Is my data private?",
+    question: "How can we sponsor the event?",
     answer:
-      "Yes. Everything is fully encrypted and never shared with third parties or used to train models. Your data is yours — always.",
+      "Fill out the sponsor form linked in the footer. More on prizes, partners and judges is coming soon.",
   },
 ] as const;
 

@@ -2,29 +2,30 @@ import Image from "next/image";
 import { DispersionBands } from "./DispersionBands";
 import { Reveal } from "./Reveal";
 import { Eyebrow } from "./SectionHeading";
+import { ACCENT } from "./theme";
 
-const SHADER_COLORS = ["#0d0d0f", "#21d2ed", "#0d0d0f"] as const;
+const SHADER_COLORS = ["#0d0d0f", ACCENT, "#0d0d0f"] as const;
 
 const CARDS = [
   {
-    title: "Build agents in minutes",
-    description: "Describe what you need in plain language. Verity builds the AI agent that does it — no code, no flowcharts.",
+    title: "Business workflows",
+    description: "Agents that use tools, organize information and run entire processes on their own until the job is done.",
     image: "/sites/verity/images/eFYwRAJkNQcJldASYiyyh1BKJPA.png",
-    alt: "Verity create-agent form with agent name, description, and a create and deploy button.",
+    alt: "Agent builder form with an agent name, description and a create and deploy button.",
     seed: 748,
   },
   {
-    title: "Connect every tool",
-    description: "Slack, Gmail, Notion, your CRM. Verity plugs into your stack and moves work where it needs to go.",
+    title: "Life sciences, biology, chemistry",
+    description: "Business workflows, sure. But also life sciences, biology and chemistry. See how far agents go.",
     image: "/sites/verity/images/AVdEjuxTZoz2r159FmBSFCeeI.png",
-    alt: "Verity connected integrations list showing Slack, GitHub, and Notion connected.",
+    alt: "Integrations list showing Slack, GitHub and Notion connected.",
     seed: 483,
   },
   {
-    title: "Run on autopilot",
-    description: "Set the trigger and walk away. Your agents run around the clock, without supervision.",
+    title: "Engineering, Web3 and beyond",
+    description: "Engineering, Web3 and whatever else you can point an agent at. Something of value has to come out the other end.",
     image: "/sites/verity/images/0zIfzevKe7kX7KexviVpRJVCQ.png",
-    alt: "Verity live agents panel showing three running automations with their triggers.",
+    alt: "Live agents panel showing three running automations with their triggers.",
     seed: 270,
   },
 ] as const;
@@ -54,12 +55,12 @@ export function Features() {
       <div className="flex w-full max-w-[1120px] flex-col items-center gap-12 tab:gap-16">
         <div className="flex w-full flex-col items-start gap-4">
           <Reveal y={32} delay={0.2}>
-            <Eyebrow>What Verity does</Eyebrow>
+            <Eyebrow>What to build</Eyebrow>
           </Reveal>
           <Reveal y={32} delay={0.4} className="w-full max-w-[600px]">
             <h2 className="text-[38px] leading-[1.05] tracking-[-0.04em] text-white tab:text-[40px] desk:text-[48px]">
-              Three ways Verity <br />
-              <span className="text-v-muted">runs your busywork.</span>
+              No pitch decks. No slideware. <br />
+              <span className="text-v-muted">Just agents that work.</span>
             </h2>
           </Reveal>
         </div>

@@ -23,7 +23,7 @@ export interface SectionHeadingProps {
   reveal?: boolean;
 }
 
-/** Cyan eyebrow pill over a two-tone h2 (white line + grey line), as used by every content section. */
+/** Accent eyebrow pill over a two-tone h2 (white line + grey line), as used by every content section. */
 export function SectionHeading({
   eyebrow,
   title,

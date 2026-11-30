@@ -1,9 +1,10 @@
 import { DispersionBands } from "./DispersionBands";
-import { CONTACT_URL } from "./links";
+import { LUMA_URL } from "./links";
 import { Reveal } from "./Reveal";
 import { RollButton } from "./RollButton";
+import { ACCENT } from "./theme";
 
-const SHADER_COLORS = ["#111113", "#21d2ed", "#141416"] as const;
+const SHADER_COLORS = ["#111113", ACCENT, "#141416"] as const;
 
 export function Cta() {
   return (
@@ -12,13 +13,13 @@ export function Cta() {
         <div className="relative z-[1] flex w-full flex-col items-start gap-6">
           <div className="flex max-w-[600px] flex-col items-start gap-3">
             <h2 className="text-[38px] leading-[1.05] tracking-[-0.04em] text-white tab:text-[40px] desk:text-[48px]">
-              The work doesn&apos;t stop. Neither does Verity.
+              300 seats. That&apos;s it.
             </h2>
             <p className="max-w-[420px] text-base leading-[1.45] text-v-muted">
-              Start automating your busywork today — set up your first agent in minutes, no code required.
+              When they&apos;re gone, it&apos;s the waitlist. Friday, December 18 at the WU Library &amp; Learning Center.
             </p>
           </div>
-          <RollButton href={CONTACT_URL}>Get started free</RollButton>
+          <RollButton href={LUMA_URL}>Register now</RollButton>
         </div>
         <div aria-hidden="true" className="absolute inset-0 z-0 bg-v-card">
           <Reveal

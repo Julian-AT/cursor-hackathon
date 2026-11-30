@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { DispersionBands } from "./DispersionBands";
 import { Reveal } from "./Reveal";
+import { VenueAscii } from "./VenueAscii";
+import { ACCENT } from "./theme";
 
 /** Framer parallax "speed 80": the layer scrolls at 80% of page speed. */
 const PARALLAX = 0.2;
@@ -34,8 +35,14 @@ export function HeroBackground() {
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0 z-0">
       <Reveal onMount y={0} scale={1.1} delay={0.2} duration={2.4} className="absolute inset-0">
-        <div className="absolute inset-px [mask-image:radial-gradient(98%_89%_at_50%_4.9%,transparent_60.6384%,#000_100%)]">
-          <DispersionBands colors={["#0d0d0f", "#21d2ed", "#0d0d0f"]} seed={748} speed={0.25} lensScale={10} />
+        <div className="absolute inset-px [mask-image:linear-gradient(to_bottom,transparent_0%,transparent_52%,#000_72%)] tab:[mask-image:radial-gradient(42%_38%_at_50%_34%,transparent_50%,#000_100%)]">
+          <VenueAscii
+            src="/hackathon/wu-library-learning-center.jpg"
+            label="ASCII rendering of the WU Library & Learning Center in Vienna"
+            color="#ffffff"
+            accent={ACCENT}
+            className="pointer-events-auto"
+          />
         </div>
       </Reveal>
     </div>

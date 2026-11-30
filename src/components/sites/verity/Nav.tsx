@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { CONTACT_URL, NAV_LINKS, SIGN_IN_URL } from "./links";
+import { LUMA_URL, NAV_LINKS, SUBMIT_PATH } from "./links";
 import { Logo } from "./Logo";
 import { Reveal } from "./Reveal";
 import { RollButton } from "./RollButton";
@@ -76,13 +76,13 @@ export function Nav() {
             )}
           >
             <div className="pt-4 tab:pt-0">
-              <NavLink href={SIGN_IN_URL} label="Sign In" />
+              <NavLink href={LUMA_URL} label="Register" />
             </div>
-            <RollButton href={CONTACT_URL} variant="outline" className="hidden tab:inline-flex">
-              Try Verity Free
+            <RollButton href={SUBMIT_PATH} variant="outline" className="hidden tab:inline-flex">
+              Submit
             </RollButton>
-            <RollButton href={CONTACT_URL} variant="white" className="tab:hidden">
-              Try Verity Free
+            <RollButton href={SUBMIT_PATH} variant="white" className="tab:hidden">
+              Submit
             </RollButton>
           </div>
         </div>

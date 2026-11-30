@@ -18,9 +18,9 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Verity — AI automation Template for Framer",
+  title: "Cursor Hackathon Vienna — December 18, WU Library & Learning Center",
   description:
-    "An all-in-one platform to build AI agents and run your operations without limits.",
+    "300 builders take over the WU Library & Learning Center for one day to build AI agents that work. Friday, December 18, Vienna.",
 };
 
 export default function RootLayout({
