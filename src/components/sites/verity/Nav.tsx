@@ -1,92 +1,70 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { LUMA_URL, NAV_LINKS, SUBMIT_PATH } from "./links";
+import { NAV_LINKS, SUBMIT_PATH } from "./links";
 import { Logo } from "./Logo";
-import { Reveal } from "./Reveal";
-import { RollButton } from "./RollButton";
 
-function NavLink({ href, label, onClick }: { href: string; label: string; onClick?: () => void }) {
-  return (
-    <a
-      href={href}
-      onClick={onClick}
-      className="rounded-[10px] p-1 text-[15px] leading-[1.45] text-white transition-colors duration-300 hover:text-v-muted"
-    >
-      {label}
-    </a>
-  );
-}
-
-function MenuIcon({ open }: { open: boolean }) {
-  const bar = "absolute left-2.5 h-0.5 w-5 rounded-[1px] bg-white transition-all duration-300";
-  return (
-    <span className="relative block size-10">
-      <span className={cn(bar, open ? "top-[19px] rotate-45" : "top-3")} />
-      <span className={cn(bar, "top-[19px]", open && "opacity-0")} />
-      <span className={cn(bar, open ? "top-[19px] -rotate-45" : "top-[26px]")} />
-    </span>
-  );
-}
+/** cursor.com header (dark theme): 52px bar, 1300px content, 14px links, small light pill on the right. */
+const SUBMIT_PILL =
+  "inline-flex items-center rounded-full border border-[#edecec] bg-[#edecec] px-[10.5px] pt-[5.6px] pb-[5.88px] text-sm leading-[14px] text-[#14120b] transition-colors duration-150 hover:border-[#d7d6d5] hover:bg-[#d7d6d5]";
 
 export function Nav() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
   return (
-    <Reveal as="header" onMount y={-12} delay={0.2} className="fixed inset-x-0 top-0 z-50">
-      <nav
-        className={cn(
-          "flex flex-col px-6 py-4 backdrop-blur-[10px] transition-[background-color,border-radius,padding] duration-300 tab:flex-row tab:items-center tab:justify-center desk:px-10",
-          open ? "rounded-b-3xl bg-[rgba(5,5,5,0.5)] pb-8" : "bg-[rgba(13,13,15,0.1)]",
-        )}
-      >
-        <div className="flex w-full flex-col tab:max-w-[1120px] tab:flex-row tab:items-center tab:justify-between">
-          <div className="flex h-10 items-center justify-between tab:h-auto tab:min-w-[300px]">
-            <Logo />
-            <button
-              type="button"
-              aria-label={open ? "Close menu" : "Open menu"}
-              aria-expanded={open}
-              onClick={() => setOpen((v) => !v)}
-              className="-mr-1 tab:hidden"
-            >
-              <MenuIcon open={open} />
-            </button>
-          </div>
+    <header className="fixed inset-x-0 top-0 z-50 bg-[#0a0a0a] px-5">
+      <div className="relative mx-auto flex h-[52px] max-w-[1300px] items-center justify-between">
+        <Logo />
 
-          <div
-            className={cn(
-              "flex-col gap-3 pt-4 tab:flex tab:flex-1 tab:flex-row tab:items-center tab:justify-center tab:pt-0",
-              open ? "flex" : "hidden",
-            )}
-          >
-            <div className="flex flex-col items-start gap-1.5 tab:flex-row tab:items-center tab:gap-2.5 desk:gap-4">
-              {NAV_LINKS.map((l) => (
-                <NavLink key={l.label} {...l} onClick={close} />
-              ))}
-            </div>
-          </div>
+        <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 tab:block">
+          <ul className="flex items-center">
+            {NAV_LINKS.map((l) => (
+              <li key={l.label}>
+                <a
+                  href={l.href}
+                  className="block border border-transparent px-[15px] py-[5.6px] text-sm leading-[21px] text-[#edecec] transition-colors duration-150 hover:text-[#edecec]/60"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-          <div
-            className={cn(
-              "flex-col items-start gap-4 pt-4 tab:flex tab:min-w-[300px] tab:flex-row tab:items-center tab:justify-end tab:pt-0",
-              open ? "flex" : "hidden",
-            )}
+        <div className="flex items-center gap-2">
+          <Link href={SUBMIT_PATH} className={SUBMIT_PILL}>
+            Submit
+          </Link>
+          <button
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((v) => !v)}
+            className="-mr-2 flex size-9 flex-col items-center justify-center gap-[5px] tab:hidden"
           >
-            <div className="pt-4 tab:pt-0">
-              <NavLink href={LUMA_URL} label="Register" />
-            </div>
-            <RollButton href={SUBMIT_PATH} variant="outline" className="hidden tab:inline-flex">
-              Submit
-            </RollButton>
-            <RollButton href={SUBMIT_PATH} variant="white" className="tab:hidden">
-              Submit
-            </RollButton>
-          </div>
+            <span className={cn("h-px w-4 bg-[#edecec] transition-transform duration-200", open && "translate-y-[3px] rotate-45")} />
+            <span className={cn("h-px w-4 bg-[#edecec] transition-transform duration-200", open && "-translate-y-[3px] -rotate-45")} />
+          </button>
         </div>
-      </nav>
-    </Reveal>
+      </div>
+
+      {open && (
+        <nav id="mobile-nav" aria-label="Mobile" className="mx-auto max-w-[1300px] pt-1 pb-5 tab:hidden">
+          <ul className="flex flex-col">
+            {NAV_LINKS.map((l) => (
+              <li key={l.label}>
+                <a href={l.href} onClick={close} className="block py-2.5 text-base leading-6 text-[#edecec]">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </header>
   );
 }
