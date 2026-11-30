@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-const RAMP = " .:-=+*#%@";
+const RAMP = " .:-=+*#";
 const FPS = 30;
 const REVEAL_FADE_MS = 300;
 const POINTER_RADIUS = 12;
@@ -59,13 +59,10 @@ function buildGrid(
   anchorX: number,
   anchorY: number,
 ): Grid {
-  const targetCols = Math.max(80, Math.min(420, Math.round(width / 4.4)));
-  const probeSize = 100;
-  ctx.font = `${probeSize}px ${fontFamily}`;
-  const charRatio = ctx.measureText("M").width / probeSize;
-  const fontSize = width / (targetCols * charRatio);
-  const charW = fontSize * charRatio;
-  const cellH = fontSize * 1.18;
+  const fontSize = width >= 1200 ? 10 : width >= 810 ? 9 : 8;
+  ctx.font = `${fontSize}px ${fontFamily}`;
+  const charW = ctx.measureText("M").width;
+  const cellH = Math.round(fontSize * 1.25);
   const cols = Math.floor(width / charW);
   const rows = Math.floor(height / cellH);
 
@@ -125,7 +122,7 @@ function buildGrid(
       if (ground[i]) grads.push(Math.hypot(gxs[i], gys[i]));
     }
   }
-  const edgeThreshold = percentile(grads, 80);
+  const edgeThreshold = percentile(grads, 94);
 
   const cells: (Cell | null)[] = new Array(cols * rows).fill(null);
   for (let y = 0; y < rows; y++) {
@@ -137,7 +134,7 @@ function buildGrid(
       const dark = !isEdge && tone < MIN_TONE;
       const glyph = isEdge ? edgeGlyph(gxs[i], gys[i]) : dark ? DARK_FILL : RAMP[Math.max(1, Math.round(tone * (RAMP.length - 1)))];
       const revealAt = 150 + (x / cols) * 1100 + (y / rows) * 250 + Math.random() * 450;
-      cells[i] = { glyph, weight: isEdge ? 0.9 : dark ? DARK_FILL_WEIGHT : 0.3 + tone * 0.65, revealAt };
+      cells[i] = { glyph, weight: isEdge ? 0.95 : dark ? DARK_FILL_WEIGHT : 0.5 + tone * 0.5, revealAt };
     }
   }
   return { cols, rows, charW, cellH, fontSize, cells };
@@ -187,6 +184,7 @@ export function VenueAscii({
     img.src = src;
 
     let grid: Grid | null = null;
+    let pixelRatio = 1;
     let start = performance.now();
     let frame = 0;
     let lastDraw = 0;
@@ -199,12 +197,16 @@ export function VenueAscii({
       const width = wrap.clientWidth;
       const height = wrap.clientHeight;
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      pixelRatio = ratio;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
+      canvas.style.width = `${canvas.width / ratio}px`;
+      canvas.style.height = `${canvas.height / ratio}px`;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorX, anchorY);
     };
 
+    const snap = (v: number) => Math.round(v * pixelRatio) / pixelRatio;
     const draw = (now: number) => {
       if (!grid) return false;
       const t = reduceMotion ? Number.POSITIVE_INFINITY : now - start;
@@ -222,7 +224,7 @@ export function VenueAscii({
           if (!cell) continue;
           if (t < cell.revealAt + REVEAL_FADE_MS) revealing = true;
           if (t < cell.revealAt) continue;
-          const px = x * charW;
+          const px = snap(x * charW);
           const py = y * cellH;
           const pd = Math.hypot((x - pointer.x) * 0.55, y - pointer.y);
           if (pd < POINTER_RADIUS) {
@@ -309,7 +311,7 @@ export function VenueAscii({
       className={cn(aspectRatio ? "relative w-full" : "absolute inset-0", className)}
       style={aspectRatio ? { aspectRatio } : undefined}
     >
-      <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full font-mono" />
+      <canvas ref={canvasRef} aria-hidden="true" className="absolute bottom-0 left-0 font-mono" />
     </div>
   );
 }
