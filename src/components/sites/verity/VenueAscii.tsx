@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { createFluid, type Fluid, fluidDensityAt, maxDensity, splatFluid, stepFluid } from "./asciiFluid";
 
 const RAMP = " .:-=+*#%@";
 const ACTIVE_FPS = 30;
@@ -11,13 +12,26 @@ const REVEAL_FADE_MS = 300;
 const WAVE_AMPLITUDE = 0.14;
 const IDLE_SWAPS_PER_FRAME = 0.002;
 const SWAP_MS = 700;
-/** Hover: glyphs churn inside a soft radius (in rows) and the disturbance fades out over time. */
-const HOVER_RADIUS = 14;
-const HOVER_FADE_MS = 900;
-const HOVER_CHURN = 0.95;
-const HOVER_JITTER_PX = 2;
-const CHURN_GLYPHS = "@%#*+=-:./\\|_~^<>";
-const DUST_GLYPHS = ".:'`";
+/**
+ * Hover: the pointer stirs a coarse smoke simulation; wherever there is smoke the art switches to the
+ * smoke charset (by brightness) and the empty sky shows the smoke itself.
+ */
+const SMOKE_CHARSET = ["_", ">", "○"] as const;
+const FLUID_CELL_PX = 8;
+const SPLAT_RADIUS_PX = 30;
+const SPLAT_RADIUS_MAX_PX = 80;
+const SPLAT_AMOUNT = 0.4;
+const SPLAT_FORCE = 0.6;
+const SMOKE_THRESHOLD = 0.04;
+/** In empty sky the smoke is drawn on every other column and row, so it reads as dotted dashes, not a fill. */
+const SKY_SMOKE_THRESHOLD = 0.1;
+const FLUID_OPTIONS = {
+  diffusion: 1.5,
+  diffusionIterations: 4,
+  projectIterations: 10,
+  velocityDissipation: 0.9,
+  densityDissipation: 1.1,
+} as const;
 /** Light glyphs on a dark page: bright surfaces become dense ink, dark glass stays empty and reads as bands. */
 const MIN_TONE = 0.12;
 /** Dark surfaces (black cladding, glass) get a faint fill so solid volumes keep their silhouette. */
@@ -28,6 +42,8 @@ interface Cell {
   glyph: string;
   /** 0–1 ink weight, drives opacity. */
   weight: number;
+  /** 0–1 brightness of the source pixel. */
+  tone: number;
   revealAt: number;
 }
 
@@ -146,7 +162,7 @@ function buildGrid(
       const dark = !isEdge && tone < MIN_TONE;
       const glyph = isEdge ? edgeGlyph(gxs[i], gys[i]) : dark ? DARK_FILL : RAMP[Math.max(1, Math.round(tone * (RAMP.length - 1)))];
       const revealAt = 150 + (x / cols) * 1100 + (y / rows) * 250 + Math.random() * 450;
-      cells[i] = { glyph, weight: isEdge ? 0.95 : dark ? DARK_FILL_WEIGHT : 0.35 + tone * 0.65, revealAt };
+      cells[i] = { glyph, weight: isEdge ? 0.95 : dark ? DARK_FILL_WEIGHT : 0.35 + tone * 0.65, tone, revealAt };
     }
   }
   return { cols, rows, charW, cellH, fontSize, cells };
@@ -167,7 +183,7 @@ export interface VenueAsciiProps {
   className?: string;
 }
 
-/** ASCII rendering of a photo with a subtle idle shimmer and a fading churn trail under the pointer. */
+/** ASCII rendering of a photo with a subtle idle shimmer; the pointer stirs a fluid "smoke" that re-draws the art it passes through. */
 export function VenueAscii({
   src,
   label,
@@ -193,16 +209,15 @@ export function VenueAscii({
     img.src = src;
 
     let grid: Grid | null = null;
-    let field = new Float32Array(0);
+    let fluid: Fluid | null = null;
     let pixelRatio = 1;
     let start = performance.now();
     let frame = 0;
     let lastDraw = 0;
     let visible = true;
     let disposed = false;
-    const pointer = { x: 0, y: 0, inside: false };
+    const pointer = { x: 0, y: 0, time: 0, inside: false };
     const swaps = new Map<number, { glyph: string; until: number }>();
-    const pick = (chars: string) => chars[Math.floor(Math.random() * chars.length)];
 
     const layout = () => {
       if (!img.complete || !img.naturalWidth) return;
@@ -216,30 +231,8 @@ export function VenueAscii({
       canvas.style.height = `${canvas.height / ratio}px`;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorX, anchorY);
-      field = new Float32Array(grid.cols * grid.rows);
+      fluid = createFluid(Math.ceil(width / FLUID_CELL_PX), Math.ceil(height / FLUID_CELL_PX));
       swaps.clear();
-    };
-
-    const stirField = (dt: number) => {
-      if (!grid) return 0;
-      const { cols, rows } = grid;
-      const decay = Math.exp(-dt / HOVER_FADE_MS);
-      let max = 0;
-      for (let i = 0; i < field.length; i++) {
-        field[i] = field[i] < 0.01 ? 0 : field[i] * decay;
-        if (field[i] > max) max = field[i];
-      }
-      if (!pointer.inside) return max;
-      const rx = Math.ceil(HOVER_RADIUS / 0.55);
-      for (let y = Math.max(0, Math.floor(pointer.y - HOVER_RADIUS)); y <= Math.min(rows - 1, pointer.y + HOVER_RADIUS); y++) {
-        for (let x = Math.max(0, Math.floor(pointer.x - rx)); x <= Math.min(cols - 1, pointer.x + rx); x++) {
-          const d = Math.hypot((x - pointer.x) * 0.55, y - pointer.y) / HOVER_RADIUS;
-          if (d >= 1) continue;
-          const i = y * cols + x;
-          field[i] = Math.max(field[i], (1 - d) * (1 - d));
-        }
-      }
-      return 1;
     };
 
     const neighbourGlyph = (glyph: string) => {
@@ -255,7 +248,14 @@ export function VenueAscii({
       if (!grid) return false;
       const t = reduceMotion ? Number.POSITIVE_INFINITY : now - start;
       const { cols, rows, charW, cellH, fontSize, cells } = grid;
-      const stirred = reduceMotion ? 0 : stirField(dt);
+      let smoke = 0;
+      if (fluid && !reduceMotion) {
+        smoke = maxDensity(fluid);
+        if (smoke > 0) stepFluid(fluid, Math.min(dt, 100) / 1000, FLUID_OPTIONS);
+      }
+      const smokeAt = (x: number, y: number) =>
+        smoke > 0 && fluid ? fluidDensityAt(fluid, ((x + 0.5) * charW) / FLUID_CELL_PX - 0.5, ((y + 0.5) * cellH) / FLUID_CELL_PX - 0.5) : 0;
+      const smokeGlyph = (level: number) => SMOKE_CHARSET[Math.min(SMOKE_CHARSET.length - 1, Math.floor(level * SMOKE_CHARSET.length))];
 
       if (!reduceMotion) {
         const swapCount = Math.round(cells.length * IDLE_SWAPS_PER_FRAME);
@@ -276,13 +276,13 @@ export function VenueAscii({
         for (let x = 0; x < cols; x++) {
           const i = y * cols + x;
           const cell = cells[i];
-          const k = field[i];
+          const k = smokeAt(x, y);
           const px = snap(x * charW);
           const py = y * cellH;
           if (!cell) {
-            if (k > 0.08 && Math.random() < k * 0.55) {
-              ctx.globalAlpha = k * 0.55;
-              ctx.fillText(pick(DUST_GLYPHS), px, py);
+            if (k > SKY_SMOKE_THRESHOLD && x % 2 === 0 && y % 2 === 0) {
+              ctx.globalAlpha = Math.min(0.6, k * 0.9);
+              ctx.fillText(smokeGlyph(Math.min(1, k * 1.2)), px, py);
             }
             continue;
           }
@@ -296,20 +296,16 @@ export function VenueAscii({
             if (swap.until > now) glyph = swap.glyph;
             else swaps.delete(i);
           }
-          let jitter = 0;
-          if (k > 0.02) {
-            if (Math.random() < k * HOVER_CHURN) {
-              glyph = pick(CHURN_GLYPHS);
-              jitter = (Math.random() - 0.5) * 2 * HOVER_JITTER_PX * k;
-            }
-            weight += (1 - weight) * Math.min(1, k * 1.4);
+          if (k > SMOKE_THRESHOLD) {
+            glyph = smokeGlyph(Math.min(1, 0.55 * cell.tone + 0.6 * k));
+            weight += (1 - weight) * Math.min(1, k * 1.5);
           }
           ctx.globalAlpha = Math.min(1, weight) * Math.min(1, (t - cell.revealAt) / REVEAL_FADE_MS);
-          ctx.fillText(glyph, px, py + jitter);
+          ctx.fillText(glyph, px, py);
         }
       }
       ctx.globalAlpha = 1;
-      return revealing || stirred > 0.01;
+      return revealing || smoke > 0;
     };
 
     let active = true;
@@ -353,12 +349,26 @@ export function VenueAscii({
     });
     intersection.observe(wrap);
     const onPointer = (e: PointerEvent) => {
-      if (!grid) return;
+      if (!grid || !fluid || reduceMotion) return;
       const rect = canvas.getBoundingClientRect();
-      pointer.inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
-      pointer.x = (e.clientX - rect.left) / grid.charW;
-      pointer.y = (e.clientY - rect.top) / grid.cellH;
-      if (pointer.inside) kick();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+      const now = e.timeStamp;
+      if (inside && pointer.inside) {
+        const dt = Math.max(8, now - pointer.time) / 1000;
+        const vx = (x - pointer.x) / dt;
+        const vy = (y - pointer.y) / dt;
+        const speed = Math.hypot(vx, vy);
+        const radius = Math.min(SPLAT_RADIUS_MAX_PX, SPLAT_RADIUS_PX + speed * 0.02) / FLUID_CELL_PX;
+        const amount = SPLAT_AMOUNT * Math.min(1, 0.25 + speed / 1500);
+        splatFluid(fluid, x / FLUID_CELL_PX, y / FLUID_CELL_PX, (vx / FLUID_CELL_PX) * SPLAT_FORCE, (vy / FLUID_CELL_PX) * SPLAT_FORCE, radius, amount);
+        kick();
+      }
+      pointer.x = x;
+      pointer.y = y;
+      pointer.time = now;
+      pointer.inside = inside;
     };
     const onLeave = () => {
       pointer.inside = false;
