@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { HeroBackground } from "./HeroBackground";
+import { HeroBirds } from "./HeroBirds";
 import { LUMA_URL } from "./links";
 import { Reveal } from "./Reveal";
 
@@ -19,6 +20,7 @@ export function Hero() {
       style={{ "--banner-h-wide": BANNER_HEIGHT } as CSSProperties}
     >
       <HeroBackground />
+      <HeroBirds />
       <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center px-4 pb-[16svh] tab:pb-[22svh]">
         <Reveal onMount y={12} delay={0.4} className="flex w-full max-w-[420px] flex-col items-center text-center">
           <h1 className="h-12 tab:h-16">

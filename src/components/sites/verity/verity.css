@@ -62,3 +62,47 @@
   background-position: center top;
   background-size: 160px auto;
 }
+
+.v-bird {
+  animation: v-bird-drift var(--bird-drift) ease-in-out var(--bird-delay) infinite alternate;
+}
+
+/* Each frame is visible for a quarter of the cycle; negative delays offset the four frames. */
+.v-bird-frame {
+  opacity: 0;
+  animation: v-bird-flap var(--bird-flap) steps(1, end) infinite;
+  animation-delay: calc(var(--bird-flap) * (var(--bird-frame) * -0.25 - 0.75) + var(--bird-delay));
+}
+
+@keyframes v-bird-flap {
+  0% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes v-bird-drift {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(28px, -6px);
+  }
+  100% {
+    transform: translate(56px, 4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-bird,
+  .v-bird-frame {
+    animation: none;
+  }
+
+  .v-bird-frame:first-child {
+    opacity: 1;
+  }
+}
