@@ -1,21 +1,26 @@
 import type { Metadata } from "next";
-import { EB_Garamond, Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
-const garamond = EB_Garamond({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-eb-garamond",
+const onest = localFont({
+  src: [
+    { path: "../../public/sites/verity/fonts/onest-400.woff2", weight: "400", style: "normal" },
+    { path: "../../public/sites/verity/fonts/onest-500.woff2", weight: "500", style: "normal" },
+  ],
+  variable: "--font-onest",
+  display: "swap",
+});
+
+const inter = localFont({
+  src: [{ path: "../../public/sites/verity/fonts/inter-500-latin.woff2", weight: "500", style: "normal" }],
+  variable: "--font-inter-local",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Cursor Hackathon Vienna — December 18, WU Library & Learning Center",
+  title: "Verity — AI automation Template for Framer",
   description:
-    "300 builders take over the WU Library & Learning Center for one day to build AI agents that work. Friday, December 18, Vienna.",
+    "An all-in-one platform to build AI agents and run your operations without limits.",
 };
 
 export default function RootLayout({
@@ -24,8 +29,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${garamond.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-c-bg font-sans text-c-fg">{children}</body>
+    <html lang="en" className={`${onest.variable} ${inter.variable} h-full bg-v-bg antialiased`}>
+      <body className="flex min-h-full flex-col bg-v-bg">{children}</body>
     </html>
   );
 }

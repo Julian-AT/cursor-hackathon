@@ -1,7 +1,5 @@
 # Clone: verity-template.framer.website
 
-> Superseded on 2026-11-30 by `docs/plans/hackathon-site.md`: the Verity clone code and assets were removed when the site became the Cursor Hackathon Vienna page.
-
 ## Done
 
 - Homepage `https://verity-template.framer.website/` rebuilt at `/` (`src/app/page.tsx` → `src/components/sites/verity/VerityPage.tsx`).
