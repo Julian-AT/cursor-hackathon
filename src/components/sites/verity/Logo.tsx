@@ -11,34 +11,41 @@ const LOCKUP_PATHS = [
   "M1822.77,133.47c84.49,0,137.88,54.15,137.88,139.03s-55.69,139.8-140.18,139.8-137.88-54.92-137.88-139.8,55.69-139.03,140.18-139.03ZM1902.65,272.88c0-56.84-33.03-90.25-81.04-90.25s-81.04,33.41-81.04,90.25,33.03,90.25,81.04,90.25,81.04-33.41,81.04-90.25Z",
   "M2238.7,214.5c0,29.96-17.28,53-40.33,62.99v.77c24.2,3.46,36.49,20.74,36.87,44.17l1.15,85.26h-56.07l-1.15-76.04c-.38-16.9-10.37-27.27-30.34-27.27h-93.33v103.31h-56.07V138.08h154.78c50.7,0,84.49,25.73,84.49,76.43h0ZM2182.24,222.19c0-23.04-12.29-35.72-35.33-35.72h-91.41v71.43h92.17c21.12,0,34.57-12.67,34.57-35.72h0Z",
 ] as const;
-const LOCKUP_VIEWBOX = "0 0 2238.7 532.09";
-
 /**
- * Sizes keep "HACKATHON" in Krona One at the wordmark's cap height: wordmark caps are 51.5% of the lockup
- * height and Krona One's cap height is 0.763em. The word gap matches the lockup's cube-to-wordmark gap (22.6%).
+ * HACKATHON in the wordmark's own geometry: C and O are the wordmark's outlines, H A K T N are drawn with its
+ * cap height (138.08–408.6), 56.07 vertical and 49.93 horizontal strokes and square terminals.
  */
-const SIZES = {
-  md: { lockup: "h-6", text: "text-[16.2px]", gap: "gap-[5.4px]" },
-  lg: { lockup: "h-8", text: "text-[21.6px]", gap: "gap-[7.2px]" },
-} as const;
+const HACKATHON_LETTERS = [
+  { tx: 2359.2, parts: ["M0.00,138.08L56.07,138.08L56.07,408.60L0.00,408.60Z", "M182.03,138.08L238.10,138.08L238.10,408.60L182.03,408.60Z", "M54.07,251.38L184.03,251.38L184.03,301.31L54.07,301.31Z"] },
+  { tx: 2637.3, parts: ["M0.00,408.60L61.74,408.60L171.74,138.08L110.00,138.08Z", "M284.00,408.60L222.26,408.60L112.26,138.08L174.00,138.08Z", "M110.00,138.08L174.00,138.08L174.00,148.08L110.00,148.08Z", "M44.16,300.00L239.84,300.00L260.14,349.93L23.86,349.93Z"] },
+  { tx: 2374.05, parts: ["M722.44,138.08h90.64v49.93h-87.57c-47.24,0-84.11,27.27-84.11,84.88s36.87,84.88,84.11,84.88h87.57v49.93h-94.48c-79.12,0-135.19-46.47-135.19-134.8s59.91-134.8,139.03-134.8v-.02Z"] },
+  { tx: 3227.13, parts: ["M0.00,138.08L56.07,138.08L56.07,408.60L0.00,408.60Z", "M54.07,250.00L170.08,138.08L252.00,138.08L54.07,322.00Z", "M64.94,241.62L140.18,241.62L252.00,408.60L176.75,408.60Z"] },
+  { tx: 3497.13, parts: ["M0.00,408.60L61.74,408.60L171.74,138.08L110.00,138.08Z", "M284.00,408.60L222.26,408.60L112.26,138.08L174.00,138.08Z", "M110.00,138.08L174.00,138.08L174.00,148.08L110.00,148.08Z", "M44.16,300.00L239.84,300.00L260.14,349.93L23.86,349.93Z"] },
+  { tx: 3783.13, parts: ["M0.00,138.08L244.00,138.08L244.00,188.01L0.00,188.01Z", "M93.97,186.01L150.03,186.01L150.03,408.60L93.97,408.60Z"] },
+  { tx: 4059.13, parts: ["M0.00,138.08L56.07,138.08L56.07,408.60L0.00,408.60Z", "M182.03,138.08L238.10,138.08L238.10,408.60L182.03,408.60Z", "M54.07,251.38L184.03,251.38L184.03,301.31L54.07,301.31Z"] },
+  { tx: 2654.64, parts: ["M1822.77,133.47c84.49,0,137.88,54.15,137.88,139.03s-55.69,139.8-140.18,139.8-137.88-54.92-137.88-139.8,55.69-139.03,140.18-139.03ZM1902.65,272.88c0-56.84-33.03-90.25-81.04-90.25s-81.04,33.41-81.04,90.25,33.03,90.25,81.04,90.25,81.04-33.41,81.04-90.25Z"] },
+  { tx: 4655.29, parts: ["M0.00,138.08L56.07,138.08L56.07,408.60L0.00,408.60Z", "M189.93,138.08L246.00,138.08L246.00,408.60L189.93,408.60Z", "M0.00,138.08L63.81,138.08L246.00,408.60L182.19,408.60Z"] },
+] as const;
+const VIEWBOX = "0 0 4901.29 532.09";
 
-/** Cursor lockup followed by "HACKATHON" set in the closest open match to the wordmark lettering. */
+const SIZES = { md: "h-6", lg: "h-8" } as const;
+
+/** Cursor lockup extended with HACKATHON in matching lettering. */
 export function Logo({ size = "md", className }: { size?: keyof typeof SIZES; className?: string }) {
-  const s = SIZES[size];
   return (
-    <Link
-      href="/"
-      aria-label="Cursor Hackathon Vienna home"
-      className={cn("flex items-center text-[#edecec]", s.gap, className)}
-    >
-      <svg viewBox={LOCKUP_VIEWBOX} className={cn("w-auto shrink-0", s.lockup)} fill="currentColor" aria-hidden="true">
+    <Link href="/" aria-label="Cursor Hackathon Vienna home" className={cn("flex items-center text-[#edecec]", className)}>
+      <svg viewBox={VIEWBOX} className={cn("w-auto shrink-0", SIZES[size])} fill="currentColor" aria-hidden="true">
         {LOCKUP_PATHS.map((d) => (
-          <path key={d.slice(0, 12)} d={d} />
+          <path key={d.slice(0, 16)} d={d} />
+        ))}
+        {HACKATHON_LETTERS.map((letter) => (
+          <g key={letter.tx} transform={`translate(${letter.tx} 0)`}>
+            {letter.parts.map((d) => (
+              <path key={d.slice(0, 24)} d={d} />
+            ))}
+          </g>
         ))}
       </svg>
-      <span aria-hidden="true" className={cn("font-wordmark leading-none whitespace-nowrap uppercase", s.text)}>
-        Hackathon
-      </span>
     </Link>
   );
 }
