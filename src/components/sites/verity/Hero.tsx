@@ -3,8 +3,8 @@ import { Reveal } from "./Reveal";
 
 export function Hero() {
   return (
-    <section className="relative flex flex-col items-center overflow-hidden pt-[104px] tab:pt-[76px]">
-      <div className="relative z-[1] flex w-full justify-center px-6 tab:absolute tab:inset-x-0 tab:top-[13%] desk:px-10">
+    <section className="relative flex h-svh min-h-[560px] flex-col items-center justify-center overflow-hidden px-6 desk:px-10">
+      <div className="relative z-[1] flex w-full -translate-y-[10%] justify-center">
         <Reveal onMount y={12} delay={0.4}>
           <h1 className="text-[56px] leading-[1.05] tracking-[-0.04em] text-[#fafafa] tab:text-[72px] desk:text-[88px]">
             Cursor

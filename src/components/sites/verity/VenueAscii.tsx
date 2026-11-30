@@ -8,7 +8,7 @@ const FPS = 30;
 const REVEAL_FADE_MS = 300;
 const POINTER_RADIUS = 12;
 /** Lighter cells stay empty so the white facade reads as bands, not texture. */
-const MIN_TONE = 0.07;
+const MIN_TONE = 0.16;
 
 interface Cell {
   glyph: string;
@@ -53,6 +53,7 @@ function buildGrid(
   ctx: CanvasRenderingContext2D,
   fontFamily: string,
   fit: Fit,
+  anchorX: number,
   anchorY: number,
 ): Grid {
   const targetCols = Math.max(80, Math.min(420, Math.round(width / 4.4)));
@@ -78,7 +79,7 @@ function buildGrid(
   if (fit === "cover") {
     const sw = imgAspect > targetAspect ? img.naturalHeight * targetAspect : img.naturalWidth;
     const sh = imgAspect > targetAspect ? img.naturalHeight : img.naturalWidth / targetAspect;
-    sctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) * anchorY, sw, sh, 0, 0, cols, rows);
+    sctx.drawImage(img, (img.naturalWidth - sw) * anchorX, (img.naturalHeight - sh) * anchorY, sw, sh, 0, 0, cols, rows);
   } else {
     const dw = imgAspect > targetAspect ? cols : (rows * cellH * imgAspect) / charW;
     imgRows = imgAspect > targetAspect ? (cols * charW) / imgAspect / cellH : rows;
@@ -121,14 +122,14 @@ function buildGrid(
       if (ground[i]) grads.push(Math.hypot(gxs[i], gys[i]));
     }
   }
-  const edgeThreshold = percentile(grads, 88);
+  const edgeThreshold = percentile(grads, 80);
 
   const cells: (Cell | null)[] = new Array(cols * rows).fill(null);
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       const i = y * cols + x;
       if (!ground[i]) continue;
-      const tone = (1 - Math.min(1, Math.max(0, (lum[i] - lo) / Math.max(1, hi - lo)))) ** 1.15;
+      const tone = (1 - Math.min(1, Math.max(0, (lum[i] - lo) / Math.max(1, hi - lo)))) ** 1.8;
       const isEdge = Math.hypot(gxs[i], gys[i]) > edgeThreshold;
       if (!isEdge && tone < MIN_TONE) continue;
       const glyph = isEdge ? edgeGlyph(gxs[i], gys[i]) : RAMP[Math.max(1, Math.round(tone * (RAMP.length - 1)))];
@@ -150,7 +151,8 @@ export interface VenueAsciiProps {
   aspectRatio?: number;
   /** `cover` crops the photo to fill the box; `contain` shows all of it, bottom-centred. */
   fit?: Fit;
-  /** For `cover`: which part of the photo stays visible vertically, 0 = top, 1 = bottom. */
+  /** For `cover`: which part of the photo stays visible, 0 = left/top, 1 = right/bottom. */
+  anchorX?: number;
   anchorY?: number;
   className?: string;
 }
@@ -163,6 +165,7 @@ export function VenueAscii({
   accent,
   aspectRatio,
   fit = "cover",
+  anchorX = 0.5,
   anchorY = 1,
   className,
 }: VenueAsciiProps) {
@@ -196,7 +199,7 @@ export function VenueAscii({
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorY);
+      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorX, anchorY);
     };
 
     const draw = (now: number) => {
@@ -293,7 +296,7 @@ export function VenueAscii({
       wrap.removeEventListener("pointermove", onPointer);
       wrap.removeEventListener("pointerleave", onLeave);
     };
-  }, [src, color, accent, fit, anchorY]);
+  }, [src, color, accent, fit, anchorX, anchorY]);
 
   return (
     <div

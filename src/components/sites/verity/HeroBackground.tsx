@@ -2,22 +2,32 @@ import { Reveal } from "./Reveal";
 import { VenueAscii } from "./VenueAscii";
 import { ACCENT } from "./theme";
 
-const BANNER_ASPECT = 1400 / 570;
+const PHOTO_ASPECT = 1600 / 656;
 
-/** Full-width ASCII campus banner; the sky is transparent so the title sits in the empty space above the skyline. */
+/**
+ * ASCII campus art entering from the sides: the photo is scaled to the hero height and shifted right so the
+ * library's cantilever runs off the right edge, the campus blocks sit on the left, and an elliptical mask keeps
+ * the centre clear for the hero text. Pinned to the bottom edge of the first screen.
+ */
 export function HeroBackground() {
   return (
-    <div className="relative mt-6 w-full tab:mt-0" style={{ aspectRatio: BANNER_ASPECT }}>
-      <Reveal onMount y={0} scale={1.05} delay={0.2} duration={2.4} className="absolute inset-0">
-        <div className="absolute inset-0 [mask-image:radial-gradient(140%_100%_at_50%_0%,#000_88%,transparent_100%)]">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 [mask-image:linear-gradient(to_bottom,transparent_0%,transparent_45%,#000_75%)] tab:[mask-image:radial-gradient(34%_42%_at_50%_42%,transparent_45%,#000_100%)]"
+    >
+      <div
+        className="pointer-events-auto absolute right-0 bottom-0 h-[42%] translate-x-[20%] tab:h-[92%]"
+        style={{ aspectRatio: PHOTO_ASPECT }}
+      >
+        <Reveal onMount y={0} x={48} delay={0.2} duration={2.4} className="absolute inset-0">
           <VenueAscii
-            src="/hackathon/wu-campus-banner.webp"
-            label="ASCII rendering of the WU Vienna campus with the Library & Learning Center"
+            src="/hackathon/wu-library-banner.webp"
+            label="ASCII rendering of the WU Library & Learning Center and the surrounding campus"
             color="#ffffff"
             accent={ACCENT}
           />
-        </div>
-      </Reveal>
+        </Reveal>
+      </div>
     </div>
   );
 }
