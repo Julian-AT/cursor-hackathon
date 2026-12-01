@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { HeroBackground } from "./HeroBackground";
 import { HeroBirds } from "./HeroBirds";
 import { LUMA_URL } from "./links";
+import { Parallax } from "./Parallax";
 import { Reveal } from "./Reveal";
 
 /** Banner height: the photo's natural height at full width, so nothing is cropped unless the screen is wider than 2.2:1. */
@@ -19,9 +20,18 @@ export function Hero() {
       className="relative h-svh min-h-[560px] overflow-hidden [--banner-h:40%] tab:[--banner-h:var(--banner-h-wide)]"
       style={{ "--banner-h-wide": BANNER_HEIGHT } as CSSProperties}
     >
-      <HeroBackground />
-      <HeroBirds />
-      <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center px-4 pb-[16svh] tab:pb-[22svh]">
+      {/* Depth on scroll: the campus lags behind the page, the birds a little less, the text drifts up and fades. */}
+      <Parallax speed={0.35} fadeAt={1.1} className="absolute inset-0">
+        <HeroBackground />
+      </Parallax>
+      <Parallax speed={0.18} className="pointer-events-none absolute inset-0 z-[1]">
+        <HeroBirds />
+      </Parallax>
+      <Parallax
+        speed={-0.12}
+        fadeAt={0.65}
+        className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center px-4 pb-[16svh] tab:pb-[22svh]"
+      >
         <Reveal
           onMount
           y={12}
@@ -61,7 +71,7 @@ export function Hero() {
             </Link>
           </div>
         </Reveal>
-      </div>
+      </Parallax>
     </section>
   );
 }
