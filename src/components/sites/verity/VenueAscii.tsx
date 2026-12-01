@@ -89,6 +89,7 @@ function buildGrid(
   anchorY: number,
   keySky: boolean,
   minRows: number,
+  revealSpeed: number,
 ): Grid {
   /** Smallest sizes that still render distinct glyph shapes on retina screens. */
   const preferred = width >= 810 ? 6 : 5;
@@ -166,7 +167,7 @@ function buildGrid(
       const isEdge = Math.hypot(gxs[i], gys[i]) > edgeThreshold;
       const dark = !isEdge && tone < MIN_TONE;
       const glyph = isEdge ? edgeGlyph(gxs[i], gys[i]) : dark ? DARK_FILL : RAMP[Math.max(1, Math.round(tone * (RAMP.length - 1)))];
-      const revealAt = 150 + (x / cols) * 1100 + (y / rows) * 250 + Math.random() * 450;
+      const revealAt = (150 + (x / cols) * 1100 + (y / rows) * 250 + Math.random() * 450) / revealSpeed;
       cells[i] = { glyph, weight: isEdge ? 0.95 : dark ? DARK_FILL_WEIGHT : 0.35 + tone * 0.65, tone, revealAt };
     }
   }
@@ -189,6 +190,8 @@ export interface VenueAsciiProps {
   keySky?: boolean;
   /** Shrinks the glyphs (down to 3px) so short boxes still get at least this many rows. */
   minRows?: number;
+  /** Multiplier on how fast the art writes itself in; 1 takes about two seconds. */
+  revealSpeed?: number;
   className?: string;
 }
 
@@ -203,6 +206,7 @@ export function VenueAscii({
   anchorY = 1,
   keySky = false,
   minRows = 0,
+  revealSpeed = 1,
   className,
 }: VenueAsciiProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -289,7 +293,7 @@ export function VenueAscii({
       canvas.style.width = `${canvas.width / ratio}px`;
       canvas.style.height = `${canvas.height / ratio}px`;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorX, anchorY, keySky, minRows);
+      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorX, anchorY, keySky, minRows, revealSpeed);
       fluid = createFluid(Math.ceil(width / FLUID_CELL_PX), Math.ceil(height / FLUID_CELL_PX));
       swaps.clear();
       buildAtlas(grid.charW, grid.cellH, grid.fontSize);
@@ -529,7 +533,7 @@ export function VenueAscii({
       window.removeEventListener("pointermove", onPointer);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
-  }, [src, color, fit, anchorX, anchorY, keySky, minRows]);
+  }, [src, color, fit, anchorX, anchorY, keySky, minRows, revealSpeed]);
 
   return (
     <div

@@ -25,7 +25,7 @@ const TRACKS: readonly Track[] = [
     description: "Agents that use tools, organize information and run entire processes on their own until the job is done.",
     icon: Briefcase01Icon,
     art: "/hackathon/ascii/track-business.png",
-    artLabel: "ASCII drawing of an agent workflow graph",
+    artLabel: "ASCII drawing of a layered agent network",
   },
   {
     title: "Life sciences & biology",
@@ -39,14 +39,14 @@ const TRACKS: readonly Track[] = [
     description: "Molecules, materials, simulations and systems. Something of value has to come out the other end.",
     icon: Atom01Icon,
     art: "/hackathon/ascii/track-chem.png",
-    artLabel: "ASCII drawing of a molecule",
+    artLabel: "ASCII drawing of a crystal lattice",
   },
   {
     title: "Web3 & beyond",
     description: "Web3, and whatever else you can point an agent at.",
     icon: Blockchain01Icon,
     art: "/hackathon/ascii/track-web3.png",
-    artLabel: "ASCII drawing of a chain of blocks",
+    artLabel: "ASCII drawing of a networked globe",
   },
 ];
 
@@ -95,8 +95,8 @@ export function Tracks() {
           </div>
           <div id="track-panel" role="tabpanel" className="relative border-t border-v-line tab:border-t-0 tab:border-l">
             <p className="px-5 pt-4 text-sm leading-[1.5] text-v-muted tab:hidden">{track.description}</p>
-            <div className="relative h-[240px] tab:h-full tab:min-h-[420px]">
-              <VenueAscii key={track.art} src={track.art} label={track.artLabel} color="#ededed" fit="contain" anchorY={0.5} />
+            <div className="relative h-[300px] tab:h-full tab:min-h-[520px]">
+              <VenueAscii key={track.art} src={track.art} label={track.artLabel} color="#ededed" fit="contain" anchorY={0.5} revealSpeed={2.5} />
             </div>
           </div>
         </Card>
