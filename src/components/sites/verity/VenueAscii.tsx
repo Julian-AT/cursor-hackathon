@@ -6,12 +6,19 @@ import { createFluid, type Fluid, fluidDensityAt, maxDensity, splatFluid, stepFl
 
 const RAMP = " .:-=+*#%@";
 const ACTIVE_FPS = 30;
-const IDLE_FPS = 12;
+const IDLE_FPS = 18;
 const REVEAL_FADE_MS = 300;
 /** Idle: a slow brightness wave plus a few glyphs briefly swapping to a neighbouring density. */
-const WAVE_AMPLITUDE = 0.14;
-const IDLE_SWAPS_PER_FRAME = 0.002;
+const WAVE_AMPLITUDE = 0.21;
+const IDLE_SWAPS_PER_FRAME = 0.004;
 const SWAP_MS = 700;
+/** Idle breeze: every few seconds a faint smoke trail drifts across the art on its own. */
+const BREEZE_EVERY_MS = [3400, 6000] as const;
+const BREEZE_SPEED_PX_S = 520;
+const BREEZE_AMOUNT = 0.14;
+const BREEZE_RADIUS_PX = 14;
+/** Pointer quiet time before the breeze resumes. */
+const BREEZE_IDLE_MS = 2500;
 /** Hover: the pointer stirs a coarse smoke simulation; where it passes over the art, glyphs switch to the smoke charset. */
 const SMOKE_CHARSET = ["_", ">", "○"] as const;
 const FLUID_CELL_PX = 8;
@@ -212,7 +219,55 @@ export function VenueAscii({
     let visible = true;
     let disposed = false;
     const pointer = { x: 0, y: 0, time: 0, inside: false };
+    const breeze = { x: 0, y: 0, dir: 1, until: 0, next: performance.now() + BREEZE_EVERY_MS[0] };
+    const between = ([lo, hi]: readonly [number, number]) => lo + Math.random() * (hi - lo);
+
+    /** Advances the idle breeze; returns true while a gust is crossing the art. */
+    const blowBreeze = (now: number, dt: number) => {
+      if (!grid || !fluid) return false;
+      const width = grid.cols * grid.charW;
+      const height = grid.rows * grid.cellH;
+      if (now < breeze.until) {
+        breeze.x += (breeze.dir * BREEZE_SPEED_PX_S * dt) / 1000;
+        breeze.y += Math.sin(now * 0.004) * 0.6;
+        const v = (breeze.dir * BREEZE_SPEED_PX_S * 0.35) / FLUID_CELL_PX;
+        splatFluid(fluid, breeze.x / FLUID_CELL_PX, breeze.y / FLUID_CELL_PX, v, 0, BREEZE_RADIUS_PX / FLUID_CELL_PX, BREEZE_AMOUNT);
+        return true;
+      }
+      if (now < breeze.next || now - pointer.time < BREEZE_IDLE_MS) return false;
+      breeze.dir = Math.random() < 0.5 ? 1 : -1;
+      breeze.x = breeze.dir > 0 ? width * Math.random() * 0.3 : width * (0.7 + Math.random() * 0.3);
+      breeze.y = height * (0.35 + Math.random() * 0.55);
+      breeze.until = now + between([900, 1800]);
+      breeze.next = breeze.until + between(BREEZE_EVERY_MS);
+      return true;
+    };
     const swaps = new Map<number, { glyph: string; until: number }>();
+    /** Every glyph pre-rendered once; copying bitmaps is far cheaper than ~36k fillText calls per frame. */
+    let atlas: HTMLCanvasElement | null = null;
+    let tileW = 0;
+    let tileH = 0;
+    const atlasIndex = new Map<string, number>();
+
+    const buildAtlas = (charW: number, cellH: number, fontSize: number) => {
+      const glyphs = [...new Set([...RAMP.slice(1), "-", "/", "|", "\\", DARK_FILL, ...SMOKE_CHARSET])];
+      tileW = Math.ceil(charW * pixelRatio) + 1;
+      tileH = Math.ceil(cellH * pixelRatio);
+      const sheet = document.createElement("canvas");
+      sheet.width = tileW * glyphs.length;
+      sheet.height = tileH;
+      const sctx = sheet.getContext("2d");
+      if (!sctx) return;
+      sctx.font = `${fontSize * pixelRatio}px ${getComputedStyle(canvas).fontFamily}`;
+      sctx.textBaseline = "top";
+      sctx.fillStyle = color;
+      atlasIndex.clear();
+      glyphs.forEach((glyph, i) => {
+        atlasIndex.set(glyph, i);
+        sctx.fillText(glyph, i * tileW, 0);
+      });
+      atlas = sheet;
+    };
 
     const layout = () => {
       if (!img.complete || !img.naturalWidth) return;
@@ -228,6 +283,8 @@ export function VenueAscii({
       grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorX, anchorY);
       fluid = createFluid(Math.ceil(width / FLUID_CELL_PX), Math.ceil(height / FLUID_CELL_PX));
       swaps.clear();
+      buildAtlas(grid.charW, grid.cellH, grid.fontSize);
+      base = null;
     };
 
     const neighbourGlyph = (glyph: string) => {
@@ -239,18 +296,116 @@ export function VenueAscii({
 
     const snap = (v: number) => Math.round(v * pixelRatio) / pixelRatio;
     /** Returns true while something is moving fast enough to need the active frame rate. */
+    /** The settled art without any animation, drawn once after the reveal; frames copy it instead of redrawing ~36k glyphs. */
+    let base: HTMLCanvasElement | null = null;
+    const renderBase = () => {
+      if (!grid || !atlas) return;
+      const { cols, rows, charW, cellH, cells } = grid;
+      const layer = document.createElement("canvas");
+      layer.width = canvas.width;
+      layer.height = canvas.height;
+      const lctx = layer.getContext("2d");
+      if (!lctx) return;
+      lctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const cell = cells[y * cols + x];
+          if (!cell) continue;
+          const tile = atlasIndex.get(cell.glyph);
+          if (tile === undefined) continue;
+          lctx.globalAlpha = Math.min(1, cell.weight);
+          lctx.drawImage(atlas, tile * tileW, 0, tileW, tileH, snap(x * charW), y * cellH, tileW / pixelRatio, tileH / pixelRatio);
+        }
+      }
+      base = layer;
+    };
+
+    /** Brightness factor of the idle wave at a cell: 1 - A·(1 - sin θ). */
+    const waveTheta = (x: number, y: number, phase: number) => x * 0.045 + y * 0.12 - phase;
+
+    /** The idle wave as one destination-out gradient over the whole canvas. */
+    const waveGradient = (phase: number, cssW: number, cssH: number, charW: number, cellH: number) => {
+      const kx = 0.045 / charW;
+      const ky = 0.12 / cellH;
+      const k = Math.hypot(kx, ky);
+      const span = (cssW * kx + cssH * ky) / k;
+      const gradient = ctx.createLinearGradient(0, 0, (kx / k) * span, (ky / k) * span);
+      const steps = Math.max(24, Math.ceil(((span * k) / (2 * Math.PI)) * 16));
+      for (let i = 0; i <= steps; i++) {
+        const theta = k * span * (i / steps) - phase;
+        gradient.addColorStop(i / steps, `rgba(0,0,0,${(WAVE_AMPLITUDE * (1 - Math.sin(theta))).toFixed(3)})`);
+      }
+      return gradient;
+    };
+
+    /** Returns true while something is moving fast enough to need the active frame rate. */
     const draw = (now: number, dt: number) => {
-      if (!grid) return false;
+      if (!grid || !atlas) return false;
       const t = reduceMotion ? Number.POSITIVE_INFINITY : now - start;
-      const { cols, rows, charW, cellH, fontSize, cells } = grid;
+      const { cols, rows, charW, cellH, cells } = grid;
+      const sheet = atlas;
+      const drawW = tileW / pixelRatio;
+      const drawH = tileH / pixelRatio;
+      const cssW = canvas.width / pixelRatio;
+      const cssH = canvas.height / pixelRatio;
       let smoke = 0;
+      let gusting = false;
       if (fluid && !reduceMotion) {
+        gusting = blowBreeze(now, Math.min(dt, 100));
         smoke = maxDensity(fluid);
         if (smoke > 0) stepFluid(fluid, Math.min(dt, 100) / 1000, FLUID_OPTIONS);
       }
       const smokeAt = (x: number, y: number) =>
         smoke > 0 && fluid ? fluidDensityAt(fluid, ((x + 0.5) * charW) / FLUID_CELL_PX - 0.5, ((y + 0.5) * cellH) / FLUID_CELL_PX - 0.5) : 0;
       const smokeGlyph = (level: number) => SMOKE_CHARSET[Math.min(SMOKE_CHARSET.length - 1, Math.floor(level * SMOKE_CHARSET.length))];
+      const phase = now * 0.0009;
+      const waveFactor = (x: number, y: number) =>
+        reduceMotion ? 1 : 1 - WAVE_AMPLITUDE * (1 - Math.sin(waveTheta(x, y, phase)));
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      if (!base) {
+        let revealing = false;
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const cell = cells[y * cols + x];
+            if (!cell) continue;
+            if (t < cell.revealAt + REVEAL_FADE_MS) revealing = true;
+            if (t < cell.revealAt) continue;
+            const tile = atlasIndex.get(cell.glyph);
+            if (tile === undefined) continue;
+            ctx.globalAlpha = Math.min(1, cell.weight * waveFactor(x, y)) * Math.min(1, (t - cell.revealAt) / REVEAL_FADE_MS);
+            ctx.drawImage(sheet, tile * tileW, 0, tileW, tileH, snap(x * charW), y * cellH, drawW, drawH);
+          }
+        }
+        ctx.globalAlpha = 1;
+        if (!revealing) renderBase();
+        return true;
+      }
+
+      ctx.drawImage(base, 0, 0, cssW, cssH);
+      if (!reduceMotion) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = waveGradient(phase, cssW, cssH, charW, cellH);
+        ctx.fillRect(0, 0, cssW, cssH);
+      }
+
+      const redraw = (i: number, glyph: string, weight: number) => {
+        const tile = atlasIndex.get(glyph);
+        if (tile === undefined) return;
+        const x = i % cols;
+        const y = (i - x) / cols;
+        const px = snap(x * charW);
+        const py = y * cellH;
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.globalAlpha = 1;
+        ctx.fillRect(px, py, charW, cellH);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = Math.min(1, weight);
+        ctx.drawImage(sheet, tile * tileW, 0, tileW, tileH, px, py, drawW, drawH);
+      };
 
       if (!reduceMotion) {
         const swapCount = Math.round(cells.length * IDLE_SWAPS_PER_FRAME);
@@ -259,42 +414,34 @@ export function VenueAscii({
           const glyph = cells[i] && neighbourGlyph(cells[i].glyph);
           if (glyph) swaps.set(i, { glyph, until: now + SWAP_MS * (0.5 + Math.random()) });
         }
-      }
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.font = `${fontSize}px ${getComputedStyle(canvas).fontFamily}`;
-      ctx.textBaseline = "top";
-      ctx.fillStyle = color;
-      const wavePhase = now * 0.0009;
-      let revealing = false;
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const i = y * cols + x;
+        for (const [i, swap] of swaps) {
           const cell = cells[i];
-          const k = smokeAt(x, y);
-          const px = snap(x * charW);
-          const py = y * cellH;
-          if (!cell) continue;
-          if (t < cell.revealAt + REVEAL_FADE_MS) revealing = true;
-          if (t < cell.revealAt) continue;
-          let glyph = cell.glyph;
-          let weight = cell.weight;
-          if (!reduceMotion) weight *= 1 - WAVE_AMPLITUDE + WAVE_AMPLITUDE * Math.sin(x * 0.045 + y * 0.12 - wavePhase);
-          const swap = swaps.get(i);
-          if (swap) {
-            if (swap.until > now) glyph = swap.glyph;
-            else swaps.delete(i);
+          if (swap.until <= now || !cell) {
+            swaps.delete(i);
+            continue;
           }
-          if (k > SMOKE_THRESHOLD) {
-            glyph = smokeGlyph(Math.min(1, 0.6 * cell.tone + 0.5 * k));
-            weight += (1 - weight) * Math.min(0.5, k);
-          }
-          ctx.globalAlpha = Math.min(1, weight) * Math.min(1, (t - cell.revealAt) / REVEAL_FADE_MS);
-          ctx.fillText(glyph, px, py);
+          const x = i % cols;
+          redraw(i, swap.glyph, cell.weight * waveFactor(x, (i - x) / cols));
         }
       }
+
+      if (smoke > 0) {
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const i = y * cols + x;
+            const cell = cells[i];
+            if (!cell) continue;
+            const k = smokeAt(x, y);
+            if (k <= SMOKE_THRESHOLD) continue;
+            const w = cell.weight * waveFactor(x, y);
+            redraw(i, smokeGlyph(Math.min(1, 0.6 * cell.tone + 0.5 * k)), w + (1 - w) * Math.min(0.5, k));
+          }
+        }
+      }
+
+      ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
-      return revealing || smoke > 0;
+      return gusting || smoke > 0;
     };
 
     let active = true;
