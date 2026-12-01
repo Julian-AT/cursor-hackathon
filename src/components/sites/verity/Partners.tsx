@@ -13,7 +13,7 @@ interface Partner {
 
 /** Logos taken from each partner's own website; WU Ignite Ventures publishes no logo, so it is set as text. */
 const PARTNERS: readonly Partner[] = [
-  { name: "SpaceXSI", href: "https://spacexsi.com", logo: { file: "spacexsi", aspect: 251 / 96 }, label: "SpaceXSI" },
+  { name: "SpaceXSI", href: "https://spacexsi.com", logo: { file: "spacexsi", aspect: 1 }, label: "SpaceXSI" },
   { name: "Mazed", href: "https://www.mazed.ai", logo: { file: "mazed", aspect: 488 / 96 } },
   { name: "Imploa AI", href: "https://imploa.ai", logo: { file: "imploa", aspect: 371 / 96 } },
   { name: "Apify", href: "https://apify.com", logo: { file: "apify", aspect: 350 / 96 } },
