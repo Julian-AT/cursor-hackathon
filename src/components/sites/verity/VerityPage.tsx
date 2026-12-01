@@ -8,6 +8,7 @@ import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
 import { Integrations } from "./Integrations";
 import { Nav } from "./Nav";
+import { Partners } from "./Partners";
 import { Tracks } from "./Tracks";
 
 export function VerityPage() {
@@ -16,6 +17,7 @@ export function VerityPage() {
       <Nav />
       <main>
         <Hero />
+        <Partners />
         <Tracks />
         <AsciiDivider />
         <HowItWorks />
