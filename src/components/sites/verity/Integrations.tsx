@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { CursorButton } from "./CursorButton";
@@ -11,31 +10,30 @@ interface Plugin {
   name: string;
   /** Path under cursor.com/marketplace/. */
   slug: string;
+  /** Monochrome glyph used as a mask, so it takes the text colour. */
   logo: string;
-  /** Black-on-transparent logos are inverted so they read on the dark tile. */
-  invert?: boolean;
 }
 
-/** Plugins listed on cursor.com/marketplace (logos from its CDN; sources in docs/research/plugins.json). */
+/** Plugins listed on cursor.com/marketplace. Glyphs: Simple Icons (CC0), Slack/Playwright/Pinecone cut from the Marketplace logos. */
 const PLUGINS: readonly Plugin[] = [
-  { name: "GitHub", slug: "cursor/github", logo: "github" },
-  { name: "Slack", slug: "slack", logo: "slack" },
-  { name: "Linear", slug: "linear", logo: "linear" },
-  { name: "Notion", slug: "notion", logo: "notion" },
-  { name: "Figma", slug: "figma", logo: "figma" },
-  { name: "Supabase", slug: "supabase", logo: "supabase" },
-  { name: "Vercel", slug: "vercel", logo: "vercel" },
-  { name: "Stripe", slug: "stripe", logo: "stripe" },
-  { name: "Sentry", slug: "sentry", logo: "sentry" },
-  { name: "Hugging Face", slug: "huggingface", logo: "huggingface" },
-  { name: "Databricks", slug: "databricks", logo: "databricks" },
-  { name: "Snowflake", slug: "snowflake/snowflake", logo: "snowflake" },
-  { name: "Docker", slug: "docker", logo: "docker" },
-  { name: "Playwright", slug: "cursor/playwright", logo: "playwright" },
-  { name: "Neon", slug: "neon", logo: "neon" },
-  { name: "Pinecone", slug: "pinecone", logo: "pinecone", invert: true },
-  { name: "ElevenLabs", slug: "elevenlabs", logo: "elevenlabs", invert: true },
-  { name: "Cloudflare", slug: "cloudflare", logo: "cloudflare" },
+  { name: "GitHub", slug: "cursor/github", logo: "github.svg" },
+  { name: "Slack", slug: "slack", logo: "slack.png" },
+  { name: "Linear", slug: "linear", logo: "linear.svg" },
+  { name: "Notion", slug: "notion", logo: "notion.svg" },
+  { name: "Figma", slug: "figma", logo: "figma.svg" },
+  { name: "Supabase", slug: "supabase", logo: "supabase.svg" },
+  { name: "Vercel", slug: "vercel", logo: "vercel.svg" },
+  { name: "Stripe", slug: "stripe", logo: "stripe.svg" },
+  { name: "Sentry", slug: "sentry", logo: "sentry.svg" },
+  { name: "Hugging Face", slug: "huggingface", logo: "huggingface.svg" },
+  { name: "Databricks", slug: "databricks", logo: "databricks.svg" },
+  { name: "Snowflake", slug: "snowflake/snowflake", logo: "snowflake.svg" },
+  { name: "Docker", slug: "docker", logo: "docker.svg" },
+  { name: "Playwright", slug: "cursor/playwright", logo: "playwright.png" },
+  { name: "Neon", slug: "neon", logo: "neon.svg" },
+  { name: "Pinecone", slug: "pinecone", logo: "pinecone.png" },
+  { name: "ElevenLabs", slug: "elevenlabs", logo: "elevenlabs.svg" },
+  { name: "Cloudflare", slug: "cloudflare", logo: "cloudflare.svg" },
 ];
 
 const ROWS = [PLUGINS.slice(0, 9), PLUGINS.slice(9)] as const;
@@ -48,17 +46,13 @@ function PluginTile({ plugin, hidden }: { plugin: Plugin; hidden?: boolean }) {
       rel="noopener noreferrer"
       tabIndex={hidden ? -1 : undefined}
       aria-hidden={hidden || undefined}
-      className="v-border relative flex h-14 shrink-0 items-center gap-3 rounded-[10px] bg-v-card px-4 transition-colors duration-150 hover:bg-v-card-2"
+      className="group/tile v-border relative flex h-14 shrink-0 items-center gap-3 rounded-[10px] bg-v-card px-4 transition-colors duration-150 hover:bg-v-card-2"
     >
-      <span className="flex size-7 items-center justify-center overflow-hidden rounded-[6px] bg-v-card-3">
-        <Image
-          src={`/hackathon/plugins/${plugin.logo}.png`}
-          alt=""
-          width={28}
-          height={28}
-          className={cn("size-7 object-contain grayscale", plugin.invert && "p-1 invert")}
-        />
-      </span>
+      <span
+        aria-hidden="true"
+        className="size-5 shrink-0 bg-v-muted transition-colors duration-150 [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] group-hover/tile:bg-v-fg"
+        style={{ maskImage: `url(/hackathon/plugins/${plugin.logo})` }}
+      />
       <span className="text-sm leading-5 whitespace-nowrap text-v-fg">{plugin.name}</span>
     </a>
   );
