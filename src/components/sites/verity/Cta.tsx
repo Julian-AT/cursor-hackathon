@@ -24,7 +24,7 @@ export function Cta() {
             </div>
           </div>
           {/* Cursor cube × SpaceX X mark (Simple Icons, CC0) at equal height. */}
-          <div className="relative mx-auto w-full max-w-[560px]" style={{ aspectRatio: 1466 / 320 }}>
+          <div className="relative mx-auto w-full max-w-[480px]" style={{ aspectRatio: 1200 / 400 }}>
             <VenueAscii
               src="/hackathon/ascii/cursor-spacex.png"
               label="Cursor × SpaceX in ASCII characters"
