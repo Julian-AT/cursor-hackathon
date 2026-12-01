@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
+import { PartnersTicker } from "./PartnersTicker";
 import { Reveal } from "./Reveal";
 
 interface Partner {
   name: string;
   href: string;
-  /** Silhouette PNG under /hackathon/partners (white on transparent), drawn as a grey mask. */
+  /** Silhouette PNG under /hackathon/partners (white on transparent), drawn as a mask in the text colour. */
   logo?: { file: string; aspect: number };
   /** Shown next to mark-only logos, or alone when there is no logo. */
   label?: string;
@@ -26,51 +27,77 @@ const PARTNERS: readonly Partner[] = [
   },
 ];
 
+const ROWS = [PARTNERS.slice(0, 4), PARTNERS.slice(4)] as const;
+
+/** Logos start 24px low inside a 48px clip, so the ticker copies sit at exactly 50% visibility. */
+const TICKER_THRESHOLD = 0.4;
+
 function PartnerLogo({ partner }: { partner: Partner }) {
   return (
-    <span className="flex items-center gap-2.5">
+    <a
+      href={partner.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={partner.name}
+      className="flex items-center gap-2 text-v-fg transition-opacity duration-150 hover:opacity-70"
+    >
       {partner.logo ? (
         <span
           aria-hidden="true"
-          className="h-[22px] shrink-0 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]"
-          style={
-            {
-              aspectRatio: partner.logo.aspect,
-              maskImage: `url(/hackathon/partners/${partner.logo.file}.png)`,
-            } as CSSProperties
-          }
+          className="h-6 shrink-0 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]"
+          style={{ aspectRatio: partner.logo.aspect, maskImage: `url(/hackathon/partners/${partner.logo.file}.png)` } as CSSProperties}
         />
       ) : null}
-      {partner.label ? <span className="text-[17px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap">{partner.label}</span> : null}
-    </span>
+      {partner.label ? (
+        <span className="text-lg leading-[1.2] font-medium tracking-[-0.03em] whitespace-pre">{partner.label}</span>
+      ) : null}
+    </a>
   );
 }
 
-/** Partner strip directly under the hero (replaces the template's "Powering automation for modern teams"). */
+/** One row of logos; each fades up 24px as it enters, like the template's logo rows. */
+function LogoRow({ partners, threshold }: { partners: readonly Partner[]; threshold?: number }) {
+  return (
+    <div className="flex h-[35px] items-center justify-center gap-16">
+      {partners.map((partner, i) => (
+        <Reveal
+          key={partner.name}
+          y={24}
+          duration={1.5}
+          ease="tween"
+          delay={i === 0 ? 0 : 0.1}
+          threshold={threshold}
+          className="flex shrink-0 items-center"
+        >
+          <PartnerLogo partner={partner} />
+        </Reveal>
+      ))}
+    </div>
+  );
+}
+
+/** Partner logos directly under the hero, in the template's "Powering automation for modern teams" layout. */
 export function Partners() {
   return (
-    <section aria-label="Partners" className="px-5 pt-14 pb-6 tab:pt-20">
-      <div className="mx-auto flex w-full max-w-[1300px] flex-col items-center gap-8">
-        <Reveal y={12} delay={0.2} duration={1} ease="tween">
-          <p className="text-center text-sm leading-5 text-v-muted">Made possible by our partners</p>
+    <section aria-label="Partners" className="flex flex-col items-center px-6 py-24 desk:px-10">
+      <div className="flex w-full max-w-[1120px] flex-col items-center gap-8">
+        <Reveal y={12} delay={0.2} className="w-full">
+          <p className="text-center text-xl leading-[1.35] tracking-[-0.01em] text-v-muted tab:text-[26px]">Made possible by our partners</p>
         </Reveal>
-        <Reveal y={12} delay={0.3} duration={1} ease="tween" className="w-full">
-          <ul className="grid w-full grid-cols-2 gap-2 tab:grid-cols-4">
-            {PARTNERS.map((partner) => (
-              <li key={partner.name}>
-                <a
-                  href={partner.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={partner.name}
-                  className="v-border relative flex h-20 items-center justify-center rounded-[10px] bg-v-card px-4 text-v-muted transition-colors duration-150 hover:bg-v-card-2 hover:text-v-fg tab:h-24"
-                >
-                  <PartnerLogo partner={partner} />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
+        <div className="flex w-full flex-col items-center gap-6">
+          <Reveal y={12} delay={0.4} className="w-full tab:hidden">
+            <PartnersTicker>
+              <LogoRow partners={PARTNERS} threshold={TICKER_THRESHOLD} />
+            </PartnersTicker>
+          </Reveal>
+          {ROWS.map((partners, i) => (
+            <Reveal key={i} y={12} delay={0.4 + i * 0.2} className="hidden w-full tab:block">
+              <div className="flex h-12 justify-center overflow-hidden">
+                <LogoRow partners={partners} />
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
