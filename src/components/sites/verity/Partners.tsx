@@ -82,7 +82,7 @@ export function Partners() {
     <section aria-label="Partners" className="flex flex-col items-center px-6 py-24 desk:px-10">
       <div className="flex w-full max-w-[1120px] flex-col items-center gap-8">
         <Reveal y={12} delay={0.2} className="w-full">
-          <p className="text-center text-xl leading-[1.35] tracking-[-0.01em] text-v-muted tab:text-[26px]">Made possible by our partners</p>
+          <p className="text-center text-base leading-[1.4] text-v-muted tab:text-lg">Made possible by our partners</p>
         </Reveal>
         <div className="flex w-full flex-col items-center gap-6">
           <Reveal y={12} delay={0.4} className="w-full tab:hidden">
