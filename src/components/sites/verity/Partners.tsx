@@ -14,7 +14,7 @@ interface Partner {
 
 /** Logos taken from each partner's own website; WU Ignite Ventures publishes no logo, so it is set as text. */
 const PARTNERS: readonly Partner[] = [
-  { name: "SpaceXSI", href: "https://spacexsi.com", logo: { file: "spacexsi", aspect: 1 }, label: "SpaceXSI" },
+  { name: "SpaceXSI", href: "https://spacexsi.com", logo: { file: "spacexsi", aspect: 783 / 96 } },
   { name: "Mazed", href: "https://www.mazed.ai", logo: { file: "mazed", aspect: 488 / 96 } },
   { name: "Imploa AI", href: "https://imploa.ai", logo: { file: "imploa", aspect: 371 / 96 } },
   { name: "Apify", href: "https://apify.com", logo: { file: "apify", aspect: 350 / 96 } },
@@ -47,7 +47,7 @@ function PartnerLogo({ partner }: { partner: Partner }) {
           aria-hidden="true"
           className={cn(
             "shrink-0 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]",
-            partner.logo.aspect === 1 ? "h-7" : "h-6",
+            partner.logo.aspect > 6 ? "h-5" : "h-6",
           )}
           style={{ aspectRatio: partner.logo.aspect, maskImage: `url(/hackathon/partners/${partner.logo.file}.png)` } as CSSProperties}
         />
