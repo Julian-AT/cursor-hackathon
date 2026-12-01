@@ -8,8 +8,8 @@ import { Reveal } from "./Reveal";
 const FADE_IN_DELAY_S = 1.4;
 const FADE_IN_STAGGER_S = 0.18;
 /** Pointer nudge: birds near the cursor ease a few px away and drift back, critically damped (no bounce). */
-const NUDGE_RADIUS_PX = 120;
-const NUDGE_MAX_PX = 12;
+const NUDGE_RADIUS_PX = 135;
+const NUDGE_MAX_PX = 16;
 const SPRING = 14;
 const DAMPING = 2 * Math.sqrt(SPRING);
 
