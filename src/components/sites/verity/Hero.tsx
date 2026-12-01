@@ -21,7 +21,7 @@ export function Hero() {
       style={{ "--banner-h-wide": BANNER_HEIGHT } as CSSProperties}
     >
       {/* Depth on scroll: the campus lags behind the page, the birds a little less, the text drifts up and fades. */}
-      <Parallax speed={0.35} fadeAt={1.1} className="absolute inset-0">
+      <Parallax speed={0.35} fadeAt={0.9} dissolveAt={0.55} className="absolute inset-0">
         <HeroBackground />
       </Parallax>
       <Parallax speed={0.18} className="pointer-events-none absolute inset-0 z-[1]">
