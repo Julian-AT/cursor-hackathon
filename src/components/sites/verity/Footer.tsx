@@ -44,7 +44,7 @@ export function Footer() {
             <a href="https://x.com/kadircalik" className="underline underline-offset-2 hover:text-v-fg">
               Kadir Calik
             </a>
-            . Cursor logos from cursor.com; SpaceX wordmark via Wikimedia Commons; plugin glyphs from Simple Icons and the Cursor Marketplace.
+            . Cursor logos from cursor.com; SpaceX mark and plugin glyphs from Simple Icons and the Cursor Marketplace.
           </p>
           <p>
             Hero ASCII art based on{" "}

@@ -88,9 +88,11 @@ function buildGrid(
   anchorX: number,
   anchorY: number,
   keySky: boolean,
+  minRows: number,
 ): Grid {
   /** Smallest sizes that still render distinct glyph shapes on retina screens. */
-  const fontSize = width >= 810 ? 6 : 5;
+  const preferred = width >= 810 ? 6 : 5;
+  const fontSize = Math.max(3, Math.min(preferred, Math.floor(height / (minRows * 1.25))));
   ctx.font = `${fontSize}px ${fontFamily}`;
   const charW = ctx.measureText("M").width;
   const cellH = Math.round(fontSize * 1.25);
@@ -185,6 +187,8 @@ export interface VenueAsciiProps {
   anchorY?: number;
   /** Also drop blue and bright-grey pixels in the upper half, for photos whose sky wasn't cut out cleanly. */
   keySky?: boolean;
+  /** Shrinks the glyphs (down to 3px) so short boxes still get at least this many rows. */
+  minRows?: number;
   className?: string;
 }
 
@@ -198,6 +202,7 @@ export function VenueAscii({
   anchorX = 0.5,
   anchorY = 1,
   keySky = false,
+  minRows = 0,
   className,
 }: VenueAsciiProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -284,7 +289,7 @@ export function VenueAscii({
       canvas.style.width = `${canvas.width / ratio}px`;
       canvas.style.height = `${canvas.height / ratio}px`;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorX, anchorY, keySky);
+      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorX, anchorY, keySky, minRows);
       fluid = createFluid(Math.ceil(width / FLUID_CELL_PX), Math.ceil(height / FLUID_CELL_PX));
       swaps.clear();
       buildAtlas(grid.charW, grid.cellH, grid.fontSize);
@@ -524,7 +529,7 @@ export function VenueAscii({
       window.removeEventListener("pointermove", onPointer);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
-  }, [src, color, fit, anchorX, anchorY, keySky]);
+  }, [src, color, fit, anchorX, anchorY, keySky, minRows]);
 
   return (
     <div
