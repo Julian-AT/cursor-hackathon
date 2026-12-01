@@ -23,8 +23,10 @@ export function Cta() {
               </CursorButton>
             </div>
           </div>
-          <div className="relative h-[280px] tab:h-auto">
-            <VenueAscii src="/hackathon/ascii/cursor-cube.png" label="The Cursor cube in ASCII characters" color="#ededed" fit="contain" anchorY={0.5} />
+          <div className="relative h-[240px] tab:h-auto">
+            <div className="absolute inset-x-[30%] inset-y-[18%] tab:inset-y-[26%]">
+              <VenueAscii src="/hackathon/ascii/cursor-cube.png" label="The Cursor cube in ASCII characters" color="#ededed" fit="contain" anchorY={0.5} />
+            </div>
           </div>
         </Card>
       </Reveal>

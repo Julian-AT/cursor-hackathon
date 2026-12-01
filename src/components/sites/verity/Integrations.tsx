@@ -56,7 +56,7 @@ function PluginTile({ plugin, hidden }: { plugin: Plugin; hidden?: boolean }) {
           alt=""
           width={28}
           height={28}
-          className={cn("size-7 object-contain", plugin.invert && "p-1 invert")}
+          className={cn("size-7 object-contain grayscale", plugin.invert && "p-1 invert")}
         />
       </span>
       <span className="text-sm leading-5 whitespace-nowrap text-v-fg">{plugin.name}</span>
