@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { cn } from "@/lib/utils";
 import { PartnersTicker } from "./PartnersTicker";
 import { Reveal } from "./Reveal";
 
@@ -44,7 +45,10 @@ function PartnerLogo({ partner }: { partner: Partner }) {
       {partner.logo ? (
         <span
           aria-hidden="true"
-          className="h-6 shrink-0 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]"
+          className={cn(
+            "shrink-0 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]",
+            partner.logo.aspect === 1 ? "h-7" : "h-6",
+          )}
           style={{ aspectRatio: partner.logo.aspect, maskImage: `url(/hackathon/partners/${partner.logo.file}.png)` } as CSSProperties}
         />
       ) : null}

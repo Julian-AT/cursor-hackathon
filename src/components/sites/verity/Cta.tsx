@@ -23,11 +23,11 @@ export function Cta() {
               </CursorButton>
             </div>
           </div>
-          {/* Cursor cube × square SpaceXSI mark (from spacexsi.com's app icon) at equal height. */}
-          <div className="relative mx-auto w-full max-w-[380px]" style={{ aspectRatio: 875 / 320 }}>
+          {/* Cursor cube × square SpaceXAI mark (Wikimedia Commons, public domain) at equal height. */}
+          <div className="relative mx-auto w-full max-w-[520px]" style={{ aspectRatio: 875 / 320 }}>
             <VenueAscii
               src="/hackathon/ascii/cursor-spacex.png"
-              label="Cursor × SpaceXSI in ASCII characters"
+              label="Cursor × SpaceXAI in ASCII characters"
               color="#ededed"
               fit="contain"
               anchorY={0.5}
