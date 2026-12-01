@@ -23,10 +23,19 @@ export function Cta() {
               </CursorButton>
             </div>
           </div>
-          <div className="relative h-[240px] tab:h-auto">
-            <div className="absolute inset-x-[30%] inset-y-[18%] tab:inset-y-[26%]">
+          <div className="flex items-center justify-center gap-5 px-8 pb-10 tab:gap-7 tab:p-12">
+            <div className="relative size-24 shrink-0 tab:size-32">
               <VenueAscii src="/hackathon/ascii/cursor-cube.png" label="The Cursor cube in ASCII characters" color="#ededed" fit="contain" anchorY={0.5} />
             </div>
+            <span aria-hidden="true" className="font-mono text-lg text-v-faint">
+              ×
+            </span>
+            {/* SpaceX wordmark (Wikimedia Commons, public domain), drawn as a mask so it takes the text colour. */}
+            <span
+              role="img"
+              aria-label="SpaceX"
+              className="h-4 w-32 shrink-0 bg-v-fg [mask-image:url(/hackathon/spacex-wordmark.svg)] [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] tab:h-5 tab:w-40"
+            />
           </div>
         </Card>
       </Reveal>
