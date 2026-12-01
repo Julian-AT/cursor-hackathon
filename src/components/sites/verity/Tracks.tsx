@@ -25,7 +25,7 @@ const TRACKS: readonly Track[] = [
     description: "Agents that use tools, organize information and run entire processes on their own until the job is done.",
     icon: Briefcase01Icon,
     art: "/hackathon/ascii/track-business.png",
-    artLabel: "ASCII drawing of a layered agent network",
+    artLabel: "ASCII drawing of interlocking gears",
   },
   {
     title: "Life sciences & biology",
@@ -39,14 +39,14 @@ const TRACKS: readonly Track[] = [
     description: "Molecules, materials, simulations and systems. Something of value has to come out the other end.",
     icon: Atom01Icon,
     art: "/hackathon/ascii/track-chem.png",
-    artLabel: "ASCII drawing of a crystal lattice",
+    artLabel: "ASCII drawing of a lab flask with rising bubbles",
   },
   {
     title: "Web3 & beyond",
     description: "Web3, and whatever else you can point an agent at.",
     icon: Blockchain01Icon,
     art: "/hackathon/ascii/track-web3.png",
-    artLabel: "ASCII drawing of a networked globe",
+    artLabel: "ASCII drawing of a ringed planet and its moon",
   },
 ];
 
