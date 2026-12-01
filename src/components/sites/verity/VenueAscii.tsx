@@ -87,6 +87,7 @@ function buildGrid(
   fit: Fit,
   anchorX: number,
   anchorY: number,
+  keySky: boolean,
 ): Grid {
   /** Smallest sizes that still render distinct glyph shapes on retina screens. */
   const fontSize = width >= 810 ? 6 : 5;
@@ -113,7 +114,7 @@ function buildGrid(
   } else {
     const dw = imgAspect > targetAspect ? cols : (rows * cellH * imgAspect) / charW;
     imgRows = imgAspect > targetAspect ? (cols * charW) / imgAspect / cellH : rows;
-    imgTop = rows - imgRows;
+    imgTop = (rows - imgRows) * anchorY;
     sctx.drawImage(img, (cols - dw) / 2, imgTop, dw, imgRows);
   }
   const { data } = sctx.getImageData(0, 0, cols, rows);
@@ -129,7 +130,7 @@ function buildGrid(
     const y = (Math.floor(i / cols) - imgTop) / imgRows;
     const outside = data[i * 4 + 3] < 128;
     inImage[i] = outside ? 0 : 1;
-    const sky = outside || (b - r > 22 && b > 110) || (l > 215 && y < 0.5 && Math.abs(r - b) < 35);
+    const sky = outside || (keySky && ((b - r > 22 && b > 110) || (l > 215 && y < 0.5 && Math.abs(r - b) < 35)));
     lum[i] = l;
     ground[i] = sky ? 0 : 1;
   }
@@ -177,11 +178,13 @@ export interface VenueAsciiProps {
   color: string;
   /** Without it the component fills its positioned parent and crops the photo to cover. */
   aspectRatio?: number;
-  /** `cover` crops the photo to fill the box; `contain` shows all of it, bottom-centred. */
+  /** `cover` crops the photo to fill the box; `contain` shows all of it, centred horizontally. */
   fit?: Fit;
-  /** For `cover`: which part of the photo stays visible, 0 = left/top, 1 = right/bottom. */
+  /** `cover`: which part of the photo stays visible; `contain`: vertical placement. 0 = left/top, 1 = right/bottom. */
   anchorX?: number;
   anchorY?: number;
+  /** Also drop blue and bright-grey pixels in the upper half, for photos whose sky wasn't cut out cleanly. */
+  keySky?: boolean;
   className?: string;
 }
 
@@ -194,6 +197,7 @@ export function VenueAscii({
   fit = "cover",
   anchorX = 0.5,
   anchorY = 1,
+  keySky = false,
   className,
 }: VenueAsciiProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -280,7 +284,7 @@ export function VenueAscii({
       canvas.style.width = `${canvas.width / ratio}px`;
       canvas.style.height = `${canvas.height / ratio}px`;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorX, anchorY);
+      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorX, anchorY, keySky);
       fluid = createFluid(Math.ceil(width / FLUID_CELL_PX), Math.ceil(height / FLUID_CELL_PX));
       swaps.clear();
       buildAtlas(grid.charW, grid.cellH, grid.fontSize);
@@ -520,7 +524,7 @@ export function VenueAscii({
       window.removeEventListener("pointermove", onPointer);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
-  }, [src, color, fit, anchorX, anchorY]);
+  }, [src, color, fit, anchorX, anchorY, keySky]);
 
   return (
     <div

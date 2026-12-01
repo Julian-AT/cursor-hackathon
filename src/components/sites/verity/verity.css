@@ -33,27 +33,9 @@
   content: "";
   position: absolute;
   inset: 0;
-  border: 1px solid var(--v-border-color, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--v-border-color, color-mix(in oklab, #ededed 10%, transparent));
   border-radius: inherit;
   pointer-events: none;
-}
-
-.v-roll {
-  display: flex;
-  flex-direction: column;
-  height: 22.5px;
-  overflow: hidden;
-}
-
-.v-roll > span {
-  display: block;
-  flex: none;
-  line-height: 22.5px;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.group:hover .v-roll > span {
-  transform: translateY(-100%);
 }
 
 .v-noise {
@@ -104,5 +86,53 @@
 
   .v-bird-frame:first-child {
     opacity: 1;
+  }
+}
+
+/* Section divider: faint glyphs with a light highlight drifting across. */
+.v-divider {
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklab, #ededed 18%, transparent) 0%,
+    color-mix(in oklab, #ededed 18%, transparent) 40%,
+    #ededed 50%,
+    color-mix(in oklab, #ededed 18%, transparent) 60%,
+    color-mix(in oklab, #ededed 18%, transparent) 100%
+  );
+  background-size: 300% 100%;
+  background-clip: text;
+  animation: v-divider-sweep 9s linear infinite;
+}
+
+@keyframes v-divider-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-divider {
+    animation: none;
+  }
+}
+
+/* Plugin rows: the track holds two copies, so sliding by -50% loops seamlessly. */
+.v-marquee {
+  animation: v-marquee var(--marquee-duration, 40s) linear infinite;
+}
+
+@keyframes v-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-marquee {
+    animation: none;
   }
 }

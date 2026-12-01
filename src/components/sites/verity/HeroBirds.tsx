@@ -97,7 +97,7 @@ export function HeroBirds() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-[1] font-mono text-[#edecec] select-none tab:translate-x-[-4vw] tab:translate-y-[9svh]"
+      className="pointer-events-none absolute inset-0 z-[1] font-mono text-[#ededed] select-none tab:translate-x-[-4vw] tab:translate-y-[9svh]"
     >
       {BIRDS.map((bird, index) => (
         <div

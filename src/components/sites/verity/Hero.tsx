@@ -52,11 +52,11 @@ export function Hero() {
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <a
               href={LUMA_URL}
-              className={cn(PILL, "border-[#edecec] bg-[#edecec] text-[#14120b] hover:border-[#d7d6d5] hover:bg-[#d7d6d5]")}
+              className={cn(PILL, "border-[#ededed] bg-[#ededed] text-[#0d0d0f] hover:border-[#d4d4d4] hover:bg-[#d4d4d4]")}
             >
               Register on Luma
             </a>
-            <Link href="#features" className={cn(PILL, "border-white/[0.025] bg-[#26241e] text-[#edecec] hover:bg-[#2b2923]")}>
+            <Link href="#tracks" className={cn(PILL, "border-white/[0.025] bg-[#232326] text-[#ededed] hover:bg-[#2a2a2e]")}>
               Learn more
             </Link>
           </div>

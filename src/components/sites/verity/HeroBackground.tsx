@@ -15,6 +15,7 @@ export function HeroBackground() {
           color="#ffffff"
           anchorX={0.75}
           anchorY={0}
+          keySky
         />
       </Reveal>
     </div>

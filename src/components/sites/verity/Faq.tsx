@@ -1,6 +1,7 @@
 import { FaqItem } from "./FaqItem";
 import { Reveal } from "./Reveal";
-import { Eyebrow } from "./SectionHeading";
+import { Section } from "./Section";
+import { SectionHeading } from "./SectionHeading";
 
 const LEFT = [
   {
@@ -38,31 +39,19 @@ const RIGHT = [
 
 export function Faq() {
   return (
-    <section id="faq" data-framer-name="FAQ" className="flex scroll-mt-10 flex-col items-center px-6 py-24 desk:px-10">
-      <div className="flex w-full max-w-[1120px] flex-col gap-12 tab:gap-16">
-        <div className="flex flex-col items-start gap-3">
-          <Reveal y={32} delay={0.2}>
-            <Eyebrow>FAQ</Eyebrow>
-          </Reveal>
-          <Reveal y={40} delay={0.4} duration={1} ease="tween" className="w-full max-w-[650px]">
-            <h2 className="text-[38px] leading-[1.05] tracking-[-0.04em] text-white tab:text-[40px] desk:text-[48px]">
-              You have questions. <br />
-              <span className="text-v-muted">We have answers.</span>
-            </h2>
-          </Reveal>
+    <Section id="faq">
+      <SectionHeading eyebrow="FAQ" title="Questions." subtitle="Answers, straight from the event page." />
+      <Reveal y={16} delay={0.15} duration={1} ease="tween" threshold={0}>
+        <div className="grid items-start gap-3 tab:grid-cols-2">
+          {[LEFT, RIGHT].map((column) => (
+            <div key={column[0].question} className="flex flex-col gap-3">
+              {column.map((item) => (
+                <FaqItem key={item.question} question={item.question} answer={item.answer} />
+              ))}
+            </div>
+          ))}
         </div>
-        <Reveal y={40} delay={0.2} threshold={0}>
-          <div className="flex flex-col items-start gap-4 tab:flex-row">
-            {[LEFT, RIGHT].map((column) => (
-              <div key={column[0].question} className="flex w-full flex-col gap-4 tab:flex-1">
-                {column.map((item) => (
-                  <FaqItem key={item.question} question={item.question} answer={item.answer} />
-                ))}
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      </div>
-    </section>
+      </Reveal>
+    </Section>
   );
 }

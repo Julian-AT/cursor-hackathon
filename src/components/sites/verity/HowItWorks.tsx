@@ -1,53 +1,84 @@
+import { CodeSquareIcon, Door01Icon, Award01Icon } from "@hugeicons/core-free-icons";
+import type { IconSvgElement } from "@hugeicons/react";
 import { cn } from "@/lib/utils";
+import { Icon } from "./Icon";
 import { Reveal } from "./Reveal";
-import { Eyebrow } from "./SectionHeading";
+import { Card, Section } from "./Section";
+import { SectionHeading } from "./SectionHeading";
 
-const STEPS = [
+interface Phase {
+  time: string;
+  title: string;
+  icon: IconSvgElement;
+  /** Schedule entries from the Luma event page. */
+  entries: readonly { time: string; label: string }[];
+  offset: string;
+}
+
+const PHASES: readonly Phase[] = [
   {
     time: "10:00",
-    title: "Doors open",
-    description: "Come with your crew or form one on-site. Teams are locked once the build starts.",
-    offset: "tab:pb-12",
+    title: "Arrive & form teams",
+    icon: Door01Icon,
+    entries: [
+      { time: "10:00", label: "Doors open" },
+      { time: "12:00", label: "Teams lock" },
+    ],
+    offset: "tab:mb-12",
   },
   {
-    time: "12:00–18:00",
+    time: "12:00 – 18:00",
     title: "Build",
-    description: "Six hours to build agents that work, with on-site credits for Grok, Cursor, Grok Bot and Mazed.",
-    offset: "tab:pt-12",
+    icon: CodeSquareIcon,
+    entries: [
+      { time: "12:00", label: "Build starts" },
+      { time: "18:00", label: "Build ends" },
+    ],
+    offset: "tab:mt-12",
   },
   {
-    time: "18:00–21:30",
+    time: "18:00 – 21:30",
     title: "Judging, demos, winners",
-    description: "Judging and food, winners announced and demos at 20:00, then networking until 21:30.",
-    offset: "tab:pb-12",
+    icon: Award01Icon,
+    entries: [
+      { time: "18:00", label: "Judging and food" },
+      { time: "20:00", label: "Winners and demos" },
+      { time: "20:00", label: "Networking" },
+      { time: "21:30", label: "Event ends" },
+    ],
+    offset: "tab:mb-12",
   },
-] as const;
+];
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" data-framer-name="How It Works" className="flex flex-col items-center px-6 py-24 desk:px-10">
-      <div className="flex w-full max-w-[1120px] flex-col items-center gap-12 tab:gap-16">
-        <div className="flex w-full flex-col items-center gap-3">
-          <Eyebrow>The day · Friday, December 18</Eyebrow>
-          <h2 className="w-full max-w-[650px] text-center text-[38px] leading-[1.05] tracking-[-0.04em] text-white tab:text-[40px] desk:text-[48px]">
-            From doors open <br />
-            <span className="text-v-muted">to demos in one day.</span>
-          </h2>
-        </div>
-        <div className="grid w-full max-w-[900px] grid-cols-1 gap-4 tab:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <Reveal key={step.title} y={32} delay={0.2 + i * 0.2} className={cn("flex self-start", step.offset)}>
-              <div className="v-border flex h-[300px] w-full flex-col items-start justify-between overflow-clip rounded-2xl bg-v-card p-6 tab:h-[320px]">
-                <p className="max-w-[95%] text-lg leading-[1.4] text-v-accent">{step.time}</p>
-                <div className="flex w-full flex-col gap-1.5">
-                  <h3 className="text-xl leading-[1.3] tracking-[-0.02em] text-white">{step.title}</h3>
-                  <p className="max-w-[95%] text-base leading-[1.45] text-v-muted">{step.description}</p>
-                </div>
+    <Section id="schedule">
+      <SectionHeading eyebrow="Schedule · Friday, December 18" title="From doors open to demos." subtitle="One day, six hours of building." />
+      <div className="grid grid-cols-1 gap-3 tab:grid-cols-3">
+        {PHASES.map((phase, i) => (
+          <Reveal key={phase.title} y={16} delay={0.1 + i * 0.12} duration={1} ease="tween" className={cn("flex", phase.offset)}>
+            <Card className="flex min-h-[340px] w-full flex-col justify-between gap-10 p-6 tab:min-h-[400px]">
+              <div className="flex items-start justify-between">
+                <span className="flex size-11 items-center justify-center rounded-[8px] bg-v-card-3 text-v-fg">
+                  <Icon icon={phase.icon} size={22} />
+                </span>
+                <span className="font-mono text-sm leading-5 text-v-accent">{phase.time}</span>
               </div>
-            </Reveal>
-          ))}
-        </div>
+              <div className="flex flex-col gap-5">
+                <h3 className="text-[22px] leading-[1.25] tracking-[-0.01em] text-v-fg">{phase.title}</h3>
+                <ol className="flex flex-col border-t border-v-line">
+                  {phase.entries.map((entry) => (
+                    <li key={`${entry.time}-${entry.label}`} className="flex items-baseline gap-4 border-b border-v-line py-2.5 text-sm leading-5">
+                      <span className="w-11 shrink-0 font-mono text-v-faint">{entry.time}</span>
+                      <span className="text-v-muted">{entry.label}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </Card>
+          </Reveal>
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }

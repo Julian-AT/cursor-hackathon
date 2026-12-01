@@ -33,7 +33,7 @@ const SIZES = { md: "h-6", lg: "h-8" } as const;
 /** Cursor lockup extended with HACKATHON in matching lettering. */
 export function Logo({ size = "md", className }: { size?: keyof typeof SIZES; className?: string }) {
   return (
-    <Link href="/" aria-label="Cursor Hackathon Vienna home" className={cn("flex items-center text-[#edecec]", className)}>
+    <Link href="/" aria-label="Cursor Hackathon Vienna home" className={cn("flex items-center text-[#ededed]", className)}>
       <svg viewBox={VIEWBOX} className={cn("w-auto shrink-0", SIZES[size])} fill="currentColor" aria-hidden="true">
         {LOCKUP_PATHS.map((d) => (
           <path key={d.slice(0, 16)} d={d} />

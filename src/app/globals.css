@@ -7,13 +7,19 @@
 @theme {
   --breakpoint-tab: 810px;
   --breakpoint-desk: 1200px;
+  /* Neutral greys only (cursor.com structure, no warm tint, no colour accent). */
   --color-v-bg: #0d0d0f;
-  --color-v-card: #111113;
-  --color-v-card-2: #141416;
-  --color-v-footer: #111113;
-  --color-v-accent: #f54e00;
-  --color-v-muted: #b0b0b0;
-  --color-v-ink: #0d0d0d;
+  --color-v-fg: #ededed;
+  --color-v-muted: color-mix(in oklab, #ededed 60%, transparent);
+  --color-v-faint: color-mix(in oklab, #ededed 40%, transparent);
+  --color-v-card: #161618;
+  --color-v-card-2: #1c1c1f;
+  --color-v-card-3: #232326;
+  --color-v-line: color-mix(in oklab, #ededed 10%, transparent);
+  --color-v-line-strong: color-mix(in oklab, #ededed 20%, transparent);
+  --color-v-footer: #0d0d0f;
+  --color-v-accent: #bdbdbd;
+  --color-v-ink: #0d0d0f;
 }
 
 @theme inline {

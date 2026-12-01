@@ -1,34 +1,29 @@
 import "./verity.css";
+import { AsciiDivider } from "./AsciiDivider";
 import { Benefits } from "./Benefits";
-import { Comparison } from "./Comparison";
 import { Cta } from "./Cta";
 import { Faq } from "./Faq";
-import { Features } from "./Features";
 import { Footer } from "./Footer";
 import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
 import { Integrations } from "./Integrations";
 import { Nav } from "./Nav";
-import { Pricing } from "./Pricing";
-import { Stats } from "./Stats";
-import { Testimonials } from "./Testimonials";
-import { UseCases } from "./UseCases";
+import { Tracks } from "./Tracks";
 
 export function VerityPage() {
   return (
-    <div className="relative min-h-screen w-full overflow-x-clip bg-v-bg font-sans text-white">
+    <div className="relative min-h-screen w-full overflow-x-clip bg-v-bg font-sans text-v-fg">
       <Nav />
       <main>
         <Hero />
-        <Stats />
-        <Features />
-        <UseCases />
+        <Tracks />
+        <AsciiDivider />
         <HowItWorks />
+        <AsciiDivider />
         <Benefits />
-        <Comparison />
-        <Testimonials />
+        <AsciiDivider />
         <Integrations />
-        <Pricing />
+        <AsciiDivider />
         <Faq />
         <Cta />
       </main>

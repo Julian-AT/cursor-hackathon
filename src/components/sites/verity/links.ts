@@ -1,18 +1,14 @@
-/** Template pages that were not part of the clone stay on the source site. */
-export const SOURCE_ORIGIN = "https://verity-template.framer.website";
-
-export const sourceUrl = (path: string) => `${SOURCE_ORIGIN}${path}`;
-export const CONTACT_URL = sourceUrl("/contact");
-
 /** Event facts below are taken from the Luma event page. */
 export const LUMA_URL = "https://luma.com/spacexai-vienna";
 export const SPONSOR_FORM_URL = "https://forms.gle/rB7AuYYwmv6L7LC2A";
 export const SUBMIT_PATH = "/submit";
+export const MARKETPLACE_URL = "https://cursor.com/marketplace";
 
 export const NAV_LINKS = [
-  { label: "About", href: "/#features" },
-  { label: "Schedule", href: "/#how-it-works" },
-  { label: "Tickets", href: "/#benefits" },
+  { label: "Tracks", href: "/#tracks" },
+  { label: "Schedule", href: "/#schedule" },
+  { label: "Tickets", href: "/#tickets" },
+  { label: "Plugins", href: "/#plugins" },
   { label: "FAQ", href: "/#faq" },
 ] as const;
 

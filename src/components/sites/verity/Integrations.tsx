@@ -1,74 +1,102 @@
-import { type IntegrationLogo, IntegrationsTicker } from "./IntegrationsTicker";
-import { CONTACT_URL } from "./links";
-import { RollButton } from "./RollButton";
-import { Eyebrow } from "./SectionHeading";
+import Image from "next/image";
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/utils";
+import { CursorButton } from "./CursorButton";
+import { MARKETPLACE_URL } from "./links";
+import { Reveal } from "./Reveal";
+import { Section } from "./Section";
+import { SectionHeading } from "./SectionHeading";
 
-const img = (id: string, width: number, height: number, alt: string, tone: 1 | 2): IntegrationLogo => ({
-  src: `/sites/verity/images/${id}.png`,
-  width,
-  height,
-  alt,
-  tone,
-});
+interface Plugin {
+  name: string;
+  /** Path under cursor.com/marketplace/. */
+  slug: string;
+  logo: string;
+  /** Black-on-transparent logos are inverted so they read on the dark tile. */
+  invert?: boolean;
+}
 
-const ROWS: readonly { logos: readonly IntegrationLogo[]; reverse: boolean }[] = [
-  {
-    reverse: false,
-    logos: [
-      img("aw6vUL6kqQeXo5GT8BbNBZ906n0", 212, 212, "Trello logo", 1),
-      img("iW2iFCmlTOWNcVE5F4P9z039Er4", 210, 218, "Notion logo", 2),
-      img("yX0SMP5sEvnclHXL5y7qz4dpCE", 219, 218, "Slack logo", 1),
-      img("o8VMAwnJUdFUQK1ojWovnJhwVf8", 213, 218, "Google logo", 2),
-      img("7yzABrV8CoPWcPBvXVmPdtNMMoA", 219, 152, "Salesforce logo", 1),
-      img("UoyNDfydIWfawpsh19DQ4TYR9Y", 219, 218, "Zapier logo", 2),
-    ],
-  },
-  {
-    reverse: true,
-    logos: [
-      img("4A7ndtB4jyoGw9zeq97NxBM3I", 219, 218, "Linear logo", 2),
-      img("jshXiweMqXSeqPH12W8sn4PNLsk", 219, 218, "Intercom logo", 1),
-      img("1zBxt3uf4kweGHA4EIACkTc", 219, 185, "Dropbox logo", 2),
-      img("J94PrGNicGF26KPKu9jfP5dcqw", 219, 218, "Jira logo", 1),
-      img("fQbVkZKvckSsZVjb8CI54cj8Fk0", 219, 191, "Google Drive logo", 2),
-      img("gY1j3fobJStj2a3SEySJZhdB3AI", 220, 202, "HubSpot logo", 1),
-    ],
-  },
-  {
-    reverse: false,
-    logos: [
-      img("F9eeV6FaNhUp0fuy8LEQAWm0b2Q", 159, 218, "Google Sheets logo", 1),
-      img("7fya2M7etlutdjpzkZDDhWamDg", 209, 218, "HubSpot logo", 2),
-      img("F9eeV6FaNhUp0fuy8LEQAWm0b2Q", 159, 218, "Google Sheets logo", 1),
-      img("7fya2M7etlutdjpzkZDDhWamDg", 209, 218, "HubSpot logo", 2),
-      img("8jIW34fXyBsukgdgPhjKiA6z7JQ", 219, 213, "GitHub logo", 2),
-      img("ezIyvv2RzM2vmeFO5KnjwHUAQ", 219, 182, "Dropbox logo", 1),
-    ],
-  },
+/** Plugins listed on cursor.com/marketplace (logos from its CDN; sources in docs/research/plugins.json). */
+const PLUGINS: readonly Plugin[] = [
+  { name: "GitHub", slug: "cursor/github", logo: "github" },
+  { name: "Slack", slug: "slack", logo: "slack" },
+  { name: "Linear", slug: "linear", logo: "linear" },
+  { name: "Notion", slug: "notion", logo: "notion" },
+  { name: "Figma", slug: "figma", logo: "figma" },
+  { name: "Supabase", slug: "supabase", logo: "supabase" },
+  { name: "Vercel", slug: "vercel", logo: "vercel" },
+  { name: "Stripe", slug: "stripe", logo: "stripe" },
+  { name: "Sentry", slug: "sentry", logo: "sentry" },
+  { name: "Hugging Face", slug: "huggingface", logo: "huggingface" },
+  { name: "Databricks", slug: "databricks", logo: "databricks" },
+  { name: "Snowflake", slug: "snowflake/snowflake", logo: "snowflake" },
+  { name: "Docker", slug: "docker", logo: "docker" },
+  { name: "Playwright", slug: "cursor/playwright", logo: "playwright" },
+  { name: "Neon", slug: "neon", logo: "neon" },
+  { name: "Pinecone", slug: "pinecone", logo: "pinecone", invert: true },
+  { name: "ElevenLabs", slug: "elevenlabs", logo: "elevenlabs", invert: true },
+  { name: "Cloudflare", slug: "cloudflare", logo: "cloudflare" },
 ];
+
+const ROWS = [PLUGINS.slice(0, 9), PLUGINS.slice(9)] as const;
+
+function PluginTile({ plugin, hidden }: { plugin: Plugin; hidden?: boolean }) {
+  return (
+    <a
+      href={`${MARKETPLACE_URL}/${plugin.slug}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      tabIndex={hidden ? -1 : undefined}
+      aria-hidden={hidden || undefined}
+      className="v-border relative flex h-14 shrink-0 items-center gap-3 rounded-[10px] bg-v-card px-4 transition-colors duration-150 hover:bg-v-card-2"
+    >
+      <span className="flex size-7 items-center justify-center overflow-hidden rounded-[6px] bg-v-card-3">
+        <Image
+          src={`/hackathon/plugins/${plugin.logo}.png`}
+          alt=""
+          width={28}
+          height={28}
+          className={cn("size-7 object-contain", plugin.invert && "p-1 invert")}
+        />
+      </span>
+      <span className="text-sm leading-5 whitespace-nowrap text-v-fg">{plugin.name}</span>
+    </a>
+  );
+}
+
+/** Endless row: the list is rendered twice and the track slides by one copy. */
+function PluginRow({ plugins, reverse }: { plugins: readonly Plugin[]; reverse?: boolean }) {
+  return (
+    <div className="group flex overflow-hidden">
+      <div
+        className={cn("v-marquee flex w-max gap-2 pr-2 group-hover:[animation-play-state:paused]", reverse && "[animation-direction:reverse]")}
+        style={{ "--marquee-duration": `${plugins.length * 4.5}s` } as CSSProperties}
+      >
+        {[0, 1].map((copy) =>
+          plugins.map((plugin) => <PluginTile key={`${copy}-${plugin.slug}`} plugin={plugin} hidden={copy === 1} />),
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function Integrations() {
   return (
-    <section data-framer-name="Integrations" className="flex flex-col items-center px-6 py-24 desk:px-10">
-      <div className="flex w-full max-w-[1120px] flex-col items-center gap-12 overflow-clip tab:flex-row">
-        <div className="flex w-full flex-col items-start gap-6 tab:w-auto tab:min-w-0 tab:flex-[0.45]">
-          <div className="flex w-full flex-col items-start gap-3">
-            <Eyebrow>Integrations</Eyebrow>
-            <h2 className="w-full max-w-[650px] text-[38px] leading-[1.05] tracking-[-0.04em] text-white tab:text-[40px] desk:text-5xl desk:leading-[1.05]">
-              Works with the tools <span className="text-v-muted">you already use.</span>
-            </h2>
-            <p className="w-full max-w-[440px] text-base leading-[1.45] text-v-muted">
-              Connect your stack in one click. Verity plugs into 100+ apps — and an open API for everything else.
-            </p>
-          </div>
-          <RollButton href={CONTACT_URL}>Get started free</RollButton>
-        </div>
-        <div className="flex w-full flex-col gap-2 overflow-clip [mask-image:linear-gradient(270deg,transparent_0%,#000_10%,#000_90%,transparent_100%)] tab:w-auto tab:min-w-0 tab:flex-[0.55]">
-          {ROWS.map((row, index) => (
-            <IntegrationsTicker key={index} logos={row.logos} reverse={row.reverse} />
-          ))}
-        </div>
+    <Section id="plugins">
+      <div className="flex flex-col gap-6 tab:flex-row tab:items-end tab:justify-between">
+        <SectionHeading eyebrow="Cursor plugins" title="Plug your agent into everything." subtitle="Hundreds of plugins and MCP servers, one click each." />
+        <Reveal y={12} delay={0.15} duration={1} ease="tween" className="shrink-0">
+          <CursorButton href={MARKETPLACE_URL} variant="secondary">
+            Browse the Marketplace
+          </CursorButton>
+        </Reveal>
       </div>
-    </section>
+      <Reveal y={16} delay={0.2} duration={1} ease="tween">
+        <div className="flex flex-col gap-2 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+          <PluginRow plugins={ROWS[0]} />
+          <PluginRow plugins={ROWS[1]} reverse />
+        </div>
+      </Reveal>
+    </Section>
   );
 }
