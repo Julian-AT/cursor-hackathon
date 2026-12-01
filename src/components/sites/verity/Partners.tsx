@@ -79,7 +79,7 @@ function LogoRow({ partners, threshold }: { partners: readonly Partner[]; thresh
 /** Partner logos directly under the hero, in the template's "Powering automation for modern teams" layout. */
 export function Partners() {
   return (
-    <section aria-label="Partners" className="flex flex-col items-center px-6 py-24 desk:px-10">
+    <section aria-label="Partners" className="flex flex-col items-center px-6 pt-12 pb-2 tab:pt-14 desk:px-10">
       <div className="flex w-full max-w-[1120px] flex-col items-center gap-8">
         <Reveal y={12} delay={0.2} className="w-full">
           <p className="text-center text-base leading-[1.4] text-v-muted tab:text-lg">Made possible by our partners</p>
