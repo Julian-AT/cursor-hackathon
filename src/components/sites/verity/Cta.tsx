@@ -1,8 +1,8 @@
 import { CursorButton } from "./CursorButton";
 import { LUMA_URL, SUBMIT_PATH } from "./links";
+import { CubeMark } from "./Logo";
 import { Reveal } from "./Reveal";
 import { Card, Section } from "./Section";
-import { VenueAscii } from "./VenueAscii";
 
 export function Cta() {
   return (
@@ -23,18 +23,16 @@ export function Cta() {
               </CursorButton>
             </div>
           </div>
-          <div className="flex items-center justify-center gap-5 px-8 pb-10 tab:gap-7 tab:p-12">
-            <div className="relative size-24 shrink-0 tab:size-32">
-              <VenueAscii src="/hackathon/ascii/cursor-cube.png" label="The Cursor cube in ASCII characters" color="#ededed" fit="contain" anchorY={0.5} />
-            </div>
-            <span aria-hidden="true" className="font-mono text-lg text-v-faint">
+          <div className="flex items-center justify-center gap-4 px-8 pb-10 tab:gap-6 tab:p-12">
+            <CubeMark className="h-6 w-auto shrink-0 text-v-fg tab:h-10" />
+            <span aria-hidden="true" className="font-mono text-base text-v-faint">
               ×
             </span>
-            {/* SpaceX wordmark (Wikimedia Commons, public domain), drawn as a mask so it takes the text colour. */}
+            {/* SpaceX wordmark (Wikimedia Commons, public domain), drawn as a mask at the cube's height. */}
             <span
               role="img"
               aria-label="SpaceX"
-              className="h-4 w-32 shrink-0 bg-v-fg [mask-image:url(/hackathon/spacex-wordmark.svg)] [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] tab:h-5 tab:w-40"
+              className="aspect-[8/1] h-6 shrink-0 bg-v-fg [mask-image:url(/hackathon/spacex-wordmark.svg)] [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] tab:h-10"
             />
           </div>
         </Card>
