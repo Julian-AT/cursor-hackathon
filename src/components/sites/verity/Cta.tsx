@@ -8,7 +8,7 @@ export function Cta() {
   return (
     <Section>
       <Reveal y={16} duration={1} ease="tween">
-        <Card className="grid items-center gap-10 overflow-hidden p-8 tab:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] tab:gap-12 tab:p-12">
+        <Card className="grid items-center gap-10 overflow-hidden p-8 tab:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] tab:gap-12 tab:p-12">
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3">
               <h2 className="text-[28px] leading-[1.15] tracking-[-0.02em] text-v-fg tab:text-[36px]">300 seats. That&apos;s it.</h2>
@@ -23,15 +23,16 @@ export function Cta() {
               </CursorButton>
             </div>
           </div>
-          {/* Cursor cube × SpaceX X mark (Simple Icons, CC0) at equal height. */}
-          <div className="relative mx-auto w-full max-w-[560px]" style={{ aspectRatio: 1466 / 320 }}>
+          {/* Cursor cube × SpaceXAI mark (Wikimedia Commons, public domain) at identical heights. */}
+          <div className="relative w-full" style={{ aspectRatio: 1725 / 400 }}>
             <VenueAscii
-              src="/hackathon/ascii/cursor-spacex.png"
-              label="Cursor × SpaceX in ASCII characters"
+              src="/hackathon/ascii/cursor-spacexai.png"
+              label="Cursor × SpaceXAI in ASCII characters"
               color="#ededed"
               fit="contain"
               anchorY={0.5}
               minRows={12}
+              uniformTone={0.78}
             />
           </div>
         </Card>
