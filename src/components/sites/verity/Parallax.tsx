@@ -9,7 +9,7 @@ export interface ParallaxProps {
   speed: number;
   /** Fade to 0 once the page has scrolled this fraction of the viewport height. */
   fadeAt?: number;
-  /** Dissolve from the bottom edge up as the page scrolls, fully faded at this fraction of the viewport height. */
+  /** Dissolve along a shrinking top-centred ellipse as the page scrolls, gone at this fraction of the viewport height. */
   dissolveAt?: number;
   className?: string;
 }
@@ -27,7 +27,10 @@ export function Parallax({ children, speed, fadeAt, dissolveAt, className }: Par
     if (fadeAt) el.style.opacity = String(Math.max(0, 1 - scroll / (vh * fadeAt)));
     if (dissolveAt) {
       const p = Math.min(1, scroll / (vh * dissolveAt));
-      const mask = p > 0 ? `linear-gradient(to bottom, #000 ${(100 - p * 100).toFixed(1)}%, transparent ${(100 - p * 40).toFixed(1)}%)` : "";
+      // A top-centred ellipse that shrinks with scroll: the edge curves more steeply the further the page moves.
+      const rx = 170 - 110 * p;
+      const ry = 170 - 150 * p;
+      const mask = p > 0 ? `radial-gradient(ellipse ${rx.toFixed(1)}% ${ry.toFixed(1)}% at 50% 0%, #000 68%, transparent 100%)` : "";
       el.style.maskImage = mask;
       el.style.webkitMaskImage = mask;
     }
