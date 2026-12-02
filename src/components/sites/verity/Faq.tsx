@@ -1,4 +1,6 @@
-import { FaqItem } from "./FaqItem";
+import { Add01Icon } from "@hugeicons/core-free-icons";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Icon } from "./Icon";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 import { SectionHeading } from "./SectionHeading";
@@ -44,11 +46,25 @@ export function Faq() {
       <Reveal y={16} delay={0.15} duration={1} ease="tween" threshold={0}>
         <div className="grid items-start gap-3 tab:grid-cols-2">
           {[LEFT, RIGHT].map((column) => (
-            <div key={column[0].question} className="flex flex-col gap-3">
+            <Accordion key={column[0].question} multiple className="gap-3">
               {column.map((item) => (
-                <FaqItem key={item.question} question={item.question} answer={item.answer} />
+                <AccordionItem
+                  key={item.question}
+                  value={item.question}
+                  className="v-border rounded-[10px] bg-v-card px-5 transition-colors duration-150 not-last:border-b-0 hover:bg-v-card-2 data-open:bg-v-card-2"
+                >
+                  <AccordionTrigger className="cursor-pointer items-center gap-5 py-5 text-base font-normal text-v-fg hover:no-underline **:data-[slot=accordion-trigger-icon]:hidden">
+                    <h3 className="flex-1">{item.question}</h3>
+                    <span className="flex-none text-v-muted transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-aria-expanded/accordion-trigger:rotate-45">
+                      <Icon icon={Add01Icon} size={18} />
+                    </span>
+                  </AccordionTrigger>
+                  <AccordionContent className="pr-8 pb-5">
+                    <p className="text-sm leading-[1.6] text-v-muted">{item.answer}</p>
+                  </AccordionContent>
+                </AccordionItem>
               ))}
-            </div>
+            </Accordion>
           ))}
         </div>
       </Reveal>
