@@ -3,12 +3,13 @@ export const LUMA_URL = "https://luma.com/spacexai-vienna";
 export const SPONSOR_FORM_URL = "https://forms.gle/rB7AuYYwmv6L7LC2A";
 export const SUBMIT_PATH = "/submit";
 export const MARKETPLACE_URL = "https://cursor.com/marketplace";
+export const VENUE_URL = "https://www.wu.ac.at/bibliothek";
+export const CONTACT_URL = "https://www.linkedin.com/in/abdulbasitbanbhan/";
 
 export const NAV_LINKS = [
   { label: "Tracks", href: "/#tracks" },
   { label: "Schedule", href: "/#schedule" },
   { label: "Tickets", href: "/#tickets" },
-  { label: "Plugins", href: "/#plugins" },
   { label: "FAQ", href: "/#faq" },
 ] as const;
 
