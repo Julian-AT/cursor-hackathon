@@ -39,6 +39,8 @@ const MIN_TONE = 0.12;
 /** Dark surfaces (black cladding, glass) get a faint fill so solid volumes keep their silhouette. */
 const DARK_FILL = ".";
 const DARK_FILL_WEIGHT = 0.28;
+/** Frame sheets for animated art hold this many frames per row. */
+const FRAME_COLUMNS = 8;
 
 interface Cell {
   glyph: string;
@@ -51,6 +53,13 @@ interface Cell {
 
 type Fit = "cover" | "contain";
 
+/** Brightness range and edge cut-off of the first frame, reused by the others so the tone doesn't flicker. */
+interface Norm {
+  lo: number;
+  hi: number;
+  edgeThreshold: number;
+}
+
 interface Grid {
   cols: number;
   rows: number;
@@ -58,7 +67,19 @@ interface Grid {
   cellH: number;
   fontSize: number;
   cells: (Cell | null)[];
+  norm: Norm;
 }
+
+/** Part of the image to convert: the whole picture, or one frame of a sheet. */
+interface SourceRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Stable per-cell jitter, so every frame of an animation reveals each cell at the same moment. */
+const cellNoise = (x: number, y: number) => (((x * 73856093) ^ (y * 19349663)) >>> 0) % 1000 / 1000;
 
 const edgeGlyph = (gx: number, gy: number) => {
   const angle = ((Math.atan2(-gy, gx) * 180) / Math.PI + 90 + 180) % 180;
@@ -80,6 +101,7 @@ const percentile = (values: number[], p: number) => {
  */
 function buildGrid(
   img: HTMLImageElement,
+  src: SourceRect,
   width: number,
   height: number,
   ctx: CanvasRenderingContext2D,
@@ -90,6 +112,7 @@ function buildGrid(
   keySky: boolean,
   minRows: number,
   revealSpeed: number,
+  norm?: Norm,
 ): Grid {
   /** Smallest sizes that still render distinct glyph shapes on retina screens. */
   const preferred = width >= 810 ? 6 : 5;
@@ -104,21 +127,21 @@ function buildGrid(
   sample.width = cols;
   sample.height = rows;
   const sctx = sample.getContext("2d", { willReadFrequently: true });
-  if (!sctx) return { cols, rows, charW, cellH, fontSize, cells: [] };
+  if (!sctx) return { cols, rows, charW, cellH, fontSize, cells: [], norm: { lo: 0, hi: 255, edgeThreshold: 0 } };
   sctx.imageSmoothingQuality = "high";
   const targetAspect = (cols * charW) / (rows * cellH);
-  const imgAspect = img.naturalWidth / img.naturalHeight;
+  const imgAspect = src.w / src.h;
   let imgTop = 0;
   let imgRows = rows;
   if (fit === "cover") {
-    const sw = imgAspect > targetAspect ? img.naturalHeight * targetAspect : img.naturalWidth;
-    const sh = imgAspect > targetAspect ? img.naturalHeight : img.naturalWidth / targetAspect;
-    sctx.drawImage(img, (img.naturalWidth - sw) * anchorX, (img.naturalHeight - sh) * anchorY, sw, sh, 0, 0, cols, rows);
+    const sw = imgAspect > targetAspect ? src.h * targetAspect : src.w;
+    const sh = imgAspect > targetAspect ? src.h : src.w / targetAspect;
+    sctx.drawImage(img, src.x + (src.w - sw) * anchorX, src.y + (src.h - sh) * anchorY, sw, sh, 0, 0, cols, rows);
   } else {
     const dw = imgAspect > targetAspect ? cols : (rows * cellH * imgAspect) / charW;
     imgRows = imgAspect > targetAspect ? (cols * charW) / imgAspect / cellH : rows;
     imgTop = (rows - imgRows) * anchorY;
-    sctx.drawImage(img, (cols - dw) / 2, imgTop, dw, imgRows);
+    sctx.drawImage(img, src.x, src.y, src.w, src.h, (cols - dw) / 2, imgTop, dw, imgRows);
   }
   const { data } = sctx.getImageData(0, 0, cols, rows);
 
@@ -139,8 +162,8 @@ function buildGrid(
   }
 
   const solid = [...lum].filter((_, i) => ground[i]);
-  const lo = percentile(solid, 3);
-  const hi = percentile(solid, 97);
+  const lo = norm?.lo ?? percentile(solid, 3);
+  const hi = norm?.hi ?? percentile(solid, 97);
   const lumAt = (x: number, y: number, fallback: number) => {
     const j = Math.min(rows - 1, Math.max(0, y)) * cols + Math.min(cols - 1, Math.max(0, x));
     return inImage[j] ? lum[j] : fallback;
@@ -156,7 +179,7 @@ function buildGrid(
       if (ground[i]) grads.push(Math.hypot(gxs[i], gys[i]));
     }
   }
-  const edgeThreshold = percentile(grads, 90);
+  const edgeThreshold = norm?.edgeThreshold ?? percentile(grads, 90);
 
   const cells: (Cell | null)[] = new Array(cols * rows).fill(null);
   for (let y = 0; y < rows; y++) {
@@ -167,11 +190,11 @@ function buildGrid(
       const isEdge = Math.hypot(gxs[i], gys[i]) > edgeThreshold;
       const dark = !isEdge && tone < MIN_TONE;
       const glyph = isEdge ? edgeGlyph(gxs[i], gys[i]) : dark ? DARK_FILL : RAMP[Math.max(1, Math.round(tone * (RAMP.length - 1)))];
-      const revealAt = (150 + (x / cols) * 1100 + (y / rows) * 250 + Math.random() * 450) / revealSpeed;
+      const revealAt = (150 + (x / cols) * 1100 + (y / rows) * 250 + cellNoise(x, y) * 450) / revealSpeed;
       cells[i] = { glyph, weight: isEdge ? 0.95 : dark ? DARK_FILL_WEIGHT : 0.35 + tone * 0.65, tone, revealAt };
     }
   }
-  return { cols, rows, charW, cellH, fontSize, cells };
+  return { cols, rows, charW, cellH, fontSize, cells, norm: { lo, hi, edgeThreshold } };
 }
 
 export interface VenueAsciiProps {
@@ -192,6 +215,10 @@ export interface VenueAsciiProps {
   minRows?: number;
   /** Multiplier on how fast the art writes itself in; 1 takes about two seconds. */
   revealSpeed?: number;
+  /** `src` is a sheet of this many equal frames, 8 per row, played as a loop. */
+  frames?: number;
+  /** Playback rate of `frames`. */
+  fps?: number;
   className?: string;
 }
 
@@ -207,6 +234,8 @@ export function VenueAscii({
   keySky = false,
   minRows = 0,
   revealSpeed = 1,
+  frames = 1,
+  fps = 12,
   className,
 }: VenueAsciiProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -223,7 +252,9 @@ export function VenueAscii({
     img.decoding = "async";
     img.src = src;
 
+    let grids: Grid[] = [];
     let grid: Grid | null = null;
+    const animated = frames > 1;
     let fluid: Fluid | null = null;
     let pixelRatio = 1;
     let start = performance.now();
@@ -293,7 +324,15 @@ export function VenueAscii({
       canvas.style.width = `${canvas.width / ratio}px`;
       canvas.style.height = `${canvas.height / ratio}px`;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      grid = buildGrid(img, width, height, ctx, getComputedStyle(canvas).fontFamily, fit, anchorX, anchorY, keySky, minRows, revealSpeed);
+      const fontFamily = getComputedStyle(canvas).fontFamily;
+      const frameW = img.naturalWidth / Math.min(frames, FRAME_COLUMNS);
+      const frameH = img.naturalHeight / Math.ceil(frames / FRAME_COLUMNS);
+      grids = [];
+      for (let f = 0; f < frames; f++) {
+        const rect = { x: (f % FRAME_COLUMNS) * frameW, y: Math.floor(f / FRAME_COLUMNS) * frameH, w: frameW, h: frameH };
+        grids.push(buildGrid(img, rect, width, height, ctx, fontFamily, fit, anchorX, anchorY, keySky, minRows, revealSpeed, grids[0]?.norm));
+      }
+      grid = grids[0];
       fluid = createFluid(Math.ceil(width / FLUID_CELL_PX), Math.ceil(height / FLUID_CELL_PX));
       swaps.clear();
       buildAtlas(grid.charW, grid.cellH, grid.fontSize);
@@ -355,6 +394,7 @@ export function VenueAscii({
     const draw = (now: number, dt: number) => {
       if (!grid || !atlas) return false;
       const t = reduceMotion ? Number.POSITIVE_INFINITY : now - start;
+      if (animated) grid = grids[reduceMotion ? 0 : Math.floor((Math.max(0, t) * fps) / 1000) % frames];
       const { cols, rows, charW, cellH, cells } = grid;
       const sheet = atlas;
       const drawW = tileW / pixelRatio;
@@ -387,13 +427,21 @@ export function VenueAscii({
             if (!cell) continue;
             if (t < cell.revealAt + REVEAL_FADE_MS) revealing = true;
             if (t < cell.revealAt) continue;
-            const tile = atlasIndex.get(cell.glyph);
+            let glyph = cell.glyph;
+            let weight = cell.weight * waveFactor(x, y);
+            const k = animated ? smokeAt(x, y) : 0;
+            if (k > SMOKE_THRESHOLD) {
+              glyph = smokeGlyph(Math.min(1, 0.6 * cell.tone + 0.5 * k));
+              weight += (1 - weight) * Math.min(0.5, k);
+            }
+            const tile = atlasIndex.get(glyph);
             if (tile === undefined) continue;
-            ctx.globalAlpha = Math.min(1, cell.weight * waveFactor(x, y)) * Math.min(1, (t - cell.revealAt) / REVEAL_FADE_MS);
+            ctx.globalAlpha = Math.min(1, weight) * Math.min(1, (t - cell.revealAt) / REVEAL_FADE_MS);
             ctx.drawImage(sheet, tile * tileW, 0, tileW, tileH, snap(x * charW), y * cellH, drawW, drawH);
           }
         }
         ctx.globalAlpha = 1;
+        if (animated) return revealing || gusting || smoke > 0;
         if (!revealing) renderBase();
         return true;
       }
@@ -533,7 +581,7 @@ export function VenueAscii({
       window.removeEventListener("pointermove", onPointer);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
-  }, [src, color, fit, anchorX, anchorY, keySky, minRows, revealSpeed]);
+  }, [src, color, fit, anchorX, anchorY, keySky, minRows, revealSpeed, frames, fps]);
 
   return (
     <div

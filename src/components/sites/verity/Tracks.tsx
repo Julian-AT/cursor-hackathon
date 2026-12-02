@@ -16,7 +16,10 @@ interface Track {
   title: string;
   description: string;
   icon: IconSvgElement;
+  /** Looping frame sheet for VenueAscii (8 frames per row). */
   art: string;
+  frames: number;
+  fps: number;
   artLabel: string;
 }
 
@@ -26,34 +29,54 @@ const TRACKS: readonly Track[] = [
     title: "Business workflows",
     description: "Agents that use tools, organize information and run entire processes on their own until the job is done.",
     icon: Briefcase01Icon,
-    art: "/hackathon/ascii/track-business.png",
-    artLabel: "ASCII drawing of interlocking gears",
+    art: "/hackathon/ascii/track-business.webp",
+    frames: 24,
+    fps: 12,
+    artLabel: "ASCII animation of two meshing gears turning",
   },
   {
     title: "Life sciences & biology",
     description: "Point an agent at the lab: literature, sequences, experiments. See how far it goes.",
     icon: Dna01Icon,
-    art: "/hackathon/ascii/track-life.png",
-    artLabel: "ASCII drawing of a DNA double helix",
+    art: "/hackathon/ascii/track-life.webp",
+    frames: 24,
+    fps: 10,
+    artLabel: "ASCII animation of a spinning DNA double helix",
   },
   {
     title: "Chemistry & engineering",
     description: "Molecules, materials, simulations and systems. Something of value has to come out the other end.",
     icon: Atom01Icon,
-    art: "/hackathon/ascii/track-chem.png",
-    artLabel: "ASCII drawing of a lab flask with rising bubbles",
+    art: "/hackathon/ascii/track-chem.webp",
+    frames: 24,
+    fps: 12,
+    artLabel: "ASCII animation of a lab flask with rising bubbles",
   },
   {
     title: "Web3 & beyond",
     description: "Web3, and whatever else you can point an agent at.",
     icon: Blockchain01Icon,
-    art: "/hackathon/ascii/track-web3.png",
-    artLabel: "ASCII drawing of a ringed planet and its moon",
+    art: "/hackathon/ascii/track-web3.webp",
+    frames: 48,
+    fps: 12,
+    artLabel: "ASCII animation of a moon orbiting a ringed planet",
   },
 ];
 
 function TrackArt({ track }: { track: Track }) {
-  return <VenueAscii key={track.art} src={track.art} label={track.artLabel} color="#ededed" fit="contain" anchorY={0.5} revealSpeed={2.5} />;
+  return (
+    <VenueAscii
+      key={track.art}
+      src={track.art}
+      label={track.artLabel}
+      color="#ededed"
+      fit="contain"
+      anchorY={0.5}
+      revealSpeed={2.5}
+      frames={track.frames}
+      fps={track.fps}
+    />
+  );
 }
 
 export function Tracks() {
