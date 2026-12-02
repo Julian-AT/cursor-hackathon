@@ -1,0 +1,42 @@
+/** Canonical origin: `NEXT_PUBLIC_SITE_URL`, else Vercel's production domain, else the local dev server. */
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
+export const SITE_NAME = "Cursor Hackathon Vienna";
+
+export const SITE_TITLE = "Cursor Hackathon Vienna 2026 — Build AI Agents in One Day";
+
+export const SITE_DESCRIPTION =
+  "300 builders, one day, AI agents that work. Free tickets for the Cursor (Grok Build) Hackathon on Friday, December 18, 2026 at the WU Library & Learning Center in Vienna.";
+
+export const SITE_KEYWORDS = [
+  "Cursor hackathon",
+  "Cursor Hackathon Vienna",
+  "Grok Build hackathon",
+  "AI hackathon Vienna",
+  "AI agents hackathon",
+  "hackathon Vienna 2026",
+  "hackathon Austria",
+  "Wien Hackathon",
+  "KI Hackathon Wien",
+  "SpaceXAI Vienna",
+  "xAI Grok",
+  "WU Wien",
+  "WU Library & Learning Center",
+  "agentic AI",
+  "Cursor AI",
+] as const;
+
+/** Event times in Vienna (CET, UTC+1), from the Luma schedule. */
+export const EVENT_START = "2026-12-18T10:00:00+01:00";
+export const EVENT_END = "2026-12-18T21:30:00+01:00";
+
+/** Browsers keep the dark page colour; Discord uses the last `theme-color` as the embed accent. */
+export const PAGE_COLOR = "#0d0d0f";
+export const EMBED_COLOR = "#ededed";
+
+export const OG_IMAGE = { url: "/og/hero.gif", width: 1200, height: 630, type: "image/gif" } as const;
+export const OG_IMAGE_STATIC = { url: "/og/hero.png", width: 1200, height: 630, type: "image/png" } as const;
+export const OG_IMAGE_ALT =
+  "Cursor Hackathon Vienna: the WU Library & Learning Center drawn in ASCII characters under the Cursor logo, with ASCII birds flying overhead.";

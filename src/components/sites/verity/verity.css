@@ -1,0 +1,126 @@
+/* Start state until GSAP takes over after hydration, so revealed content never flashes in. */
+[data-reveal] {
+  opacity: 0.001;
+  transform: translate(var(--rv-x), var(--rv-y)) scale(var(--rv-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.v-border {
+  position: relative;
+}
+
+.v-border::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--v-border-color, color-mix(in oklab, #ededed 10%, transparent));
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.v-noise {
+  /* The grain bitmap as a mask over white rather than a background image: same look, but not an LCP candidate. */
+  background-color: #fff;
+  mask-image: url("/sites/verity/images/grain.webp");
+  mask-repeat: repeat;
+  mask-position: center top;
+  mask-size: 160px auto;
+}
+
+.v-bird {
+  animation: v-bird-drift var(--bird-drift) ease-in-out var(--bird-delay) infinite alternate;
+}
+
+/* Each frame is visible for a quarter of the cycle; negative delays offset the four frames. */
+.v-bird-frame {
+  opacity: 0;
+  animation: v-bird-flap var(--bird-flap) steps(1, end) infinite;
+  animation-delay: calc(var(--bird-flap) * (var(--bird-frame) * -0.25 - 0.75) + var(--bird-delay));
+}
+
+@keyframes v-bird-flap {
+  0% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes v-bird-drift {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(28px, -6px);
+  }
+  100% {
+    transform: translate(56px, 4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-bird,
+  .v-bird-frame {
+    animation: none;
+  }
+
+  .v-bird-frame:first-child {
+    opacity: 1;
+  }
+}
+
+/* Section divider: faint glyphs with a light highlight drifting across. */
+.v-divider {
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklab, #ededed 18%, transparent) 0%,
+    color-mix(in oklab, #ededed 18%, transparent) 40%,
+    #ededed 50%,
+    color-mix(in oklab, #ededed 18%, transparent) 60%,
+    color-mix(in oklab, #ededed 18%, transparent) 100%
+  );
+  background-size: 300% 100%;
+  background-clip: text;
+  animation: v-divider-sweep 9s linear infinite;
+}
+
+@keyframes v-divider-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-divider {
+    animation: none;
+  }
+}
+
+/* Plugin rows: the track holds two copies, so sliding by -50% loops seamlessly. */
+.v-marquee {
+  animation: v-marquee var(--marquee-duration, 40s) linear infinite;
+}
+
+@keyframes v-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-marquee {
+    animation: none;
+  }
+}

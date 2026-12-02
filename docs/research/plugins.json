@@ -1,0 +1,146 @@
+[
+ {
+  "name": "GitHub",
+  "slug": "cursor/github",
+  "href": "https://cursor.com/marketplace/cursor/github",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/imported/015fd1b62c260d07cc3af0dec16a55ba/256.png",
+  "local": "/hackathon/plugins/github.svg",
+  "glyph": "simple-icons@16.39.0 icons/github.svg (CC0)"
+ },
+ {
+  "name": "Slack",
+  "slug": "slack",
+  "href": "https://cursor.com/marketplace/slack",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/ee203272aca8d639c9ce162ccef3461e/256.png",
+  "local": "/hackathon/plugins/slack.webp",
+  "glyph": "white mask cut from the Marketplace logo"
+ },
+ {
+  "name": "Linear",
+  "slug": "linear",
+  "href": "https://cursor.com/marketplace/linear",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/1829345264139cf24cd29fdcc806cc2b/256.png",
+  "local": "/hackathon/plugins/linear.svg",
+  "glyph": "simple-icons@16.39.0 icons/linear.svg (CC0)"
+ },
+ {
+  "name": "Notion",
+  "slug": "notion",
+  "href": "https://cursor.com/marketplace/notion",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/imported/7475985d3edcfd3c55e2e61d59ebbd2f/256.png",
+  "local": "/hackathon/plugins/notion.svg",
+  "glyph": "simple-icons@16.39.0 icons/notion.svg (CC0)"
+ },
+ {
+  "name": "Figma",
+  "slug": "figma",
+  "href": "https://cursor.com/marketplace/figma",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/75c95c80cd4426c8cbc2cf8a0b1c93e7/256.png",
+  "local": "/hackathon/plugins/figma.svg",
+  "glyph": "simple-icons@16.39.0 icons/figma.svg (CC0)"
+ },
+ {
+  "name": "Supabase",
+  "slug": "supabase",
+  "href": "https://cursor.com/marketplace/supabase",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/imported/92a175d6a880421e490da2ad272b0439/256.png",
+  "local": "/hackathon/plugins/supabase.svg",
+  "glyph": "simple-icons@16.39.0 icons/supabase.svg (CC0)"
+ },
+ {
+  "name": "Vercel",
+  "slug": "vercel",
+  "href": "https://cursor.com/marketplace/vercel",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/uploaded/068ccffc3a976fe0a141459f67a3fb29/256.png",
+  "local": "/hackathon/plugins/vercel.svg",
+  "glyph": "simple-icons@16.39.0 icons/vercel.svg (CC0)"
+ },
+ {
+  "name": "Stripe",
+  "slug": "stripe",
+  "href": "https://cursor.com/marketplace/stripe",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/0c2bdf50e350de4bdebe36abf98adb22/256.png",
+  "local": "/hackathon/plugins/stripe.svg",
+  "glyph": "simple-icons@16.39.0 icons/stripe.svg (CC0)"
+ },
+ {
+  "name": "Sentry",
+  "slug": "sentry",
+  "href": "https://cursor.com/marketplace/sentry",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/98b84008bf734ffb0af954d0e3755414/256.png",
+  "local": "/hackathon/plugins/sentry.svg",
+  "glyph": "simple-icons@16.39.0 icons/sentry.svg (CC0)"
+ },
+ {
+  "name": "Hugging Face",
+  "slug": "huggingface",
+  "href": "https://cursor.com/marketplace/huggingface",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/b581dc057ce0a744313c3a7a349c3cb1/256.png",
+  "local": "/hackathon/plugins/huggingface.svg",
+  "glyph": "simple-icons@16.39.0 icons/huggingface.svg (CC0)"
+ },
+ {
+  "name": "Databricks",
+  "slug": "databricks",
+  "href": "https://cursor.com/marketplace/databricks",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/53f2abca62dc51f234f5d35c0cb151c8/256.png",
+  "local": "/hackathon/plugins/databricks.svg",
+  "glyph": "simple-icons@16.39.0 icons/databricks.svg (CC0)"
+ },
+ {
+  "name": "Snowflake",
+  "slug": "snowflake/snowflake",
+  "href": "https://cursor.com/marketplace/snowflake/snowflake",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/20a59a785ecdac2076ae8c27bcd952b9/256.png",
+  "local": "/hackathon/plugins/snowflake.svg",
+  "glyph": "simple-icons@16.39.0 icons/snowflake.svg (CC0)"
+ },
+ {
+  "name": "Docker",
+  "slug": "docker",
+  "href": "https://cursor.com/marketplace/docker",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/uploaded/8e3826a469901989c9cfc009546d6f86/256.png",
+  "local": "/hackathon/plugins/docker.svg",
+  "glyph": "simple-icons@16.39.0 icons/docker.svg (CC0)"
+ },
+ {
+  "name": "Playwright",
+  "slug": "cursor/playwright",
+  "href": "https://cursor.com/marketplace/cursor/playwright",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/imported/795e9a06b24efc72e326946b7366c17b/256.png",
+  "local": "/hackathon/plugins/playwright.webp",
+  "glyph": "white mask cut from the Marketplace logo"
+ },
+ {
+  "name": "Neon",
+  "slug": "neon",
+  "href": "https://cursor.com/marketplace/neon",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/imported/4ecb81fa8b3a24df022995e1cfc832a8/256.png",
+  "local": "/hackathon/plugins/neon.svg",
+  "glyph": "simple-icons@16.39.0 icons/neon.svg (CC0)"
+ },
+ {
+  "name": "Pinecone",
+  "slug": "pinecone",
+  "href": "https://cursor.com/marketplace/pinecone",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/fbf3a564ba196df224dc483d73be818a/256.png",
+  "local": "/hackathon/plugins/pinecone.webp",
+  "glyph": "white mask cut from the Marketplace logo"
+ },
+ {
+  "name": "ElevenLabs",
+  "slug": "elevenlabs",
+  "href": "https://cursor.com/marketplace/elevenlabs",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/eaf618787390f0b7b5b654258b3d4546/256.png",
+  "local": "/hackathon/plugins/elevenlabs.svg",
+  "glyph": "simple-icons@16.39.0 icons/elevenlabs.svg (CC0)"
+ },
+ {
+  "name": "Cloudflare",
+  "slug": "cloudflare",
+  "href": "https://cursor.com/marketplace/cloudflare",
+  "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/44ede27fd619c65f5c7e2ab384329abc/256.png",
+  "local": "/hackathon/plugins/cloudflare.svg",
+  "glyph": "simple-icons@16.39.0 icons/cloudflare.svg (CC0)"
+ }
+]
