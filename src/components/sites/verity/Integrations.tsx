@@ -58,16 +58,20 @@ function PluginTile({ plugin, hidden }: { plugin: Plugin; hidden?: boolean }) {
   );
 }
 
-/** Endless row: the list is rendered twice and the track slides by one copy. */
+/** List repeats per half: one pass of nine tiles is ~1050px, narrower than the 1300px container, which left a gap before the loop wrapped. */
+const REPEATS_PER_HALF = 2;
+
+/** Endless row: two identical halves, each wider than the container, and the track slides by exactly one half. */
 function PluginRow({ plugins, reverse }: { plugins: readonly Plugin[]; reverse?: boolean }) {
+  const copies = Array.from({ length: REPEATS_PER_HALF * 2 }, (_, copy) => copy);
   return (
-    <div className="group flex overflow-hidden">
+    <div className="flex overflow-hidden">
       <div
-        className={cn("v-marquee flex w-max gap-2 pr-2 group-hover:[animation-play-state:paused]", reverse && "[animation-direction:reverse]")}
-        style={{ "--marquee-duration": `${plugins.length * 4.5}s` } as CSSProperties}
+        className={cn("v-marquee flex w-max gap-2 pr-2", reverse && "[animation-direction:reverse]")}
+        style={{ "--marquee-duration": `${plugins.length * REPEATS_PER_HALF * 4.5}s` } as CSSProperties}
       >
-        {[0, 1].map((copy) =>
-          plugins.map((plugin) => <PluginTile key={`${copy}-${plugin.slug}`} plugin={plugin} hidden={copy === 1} />),
+        {copies.map((copy) =>
+          plugins.map((plugin) => <PluginTile key={`${copy}-${plugin.slug}`} plugin={plugin} hidden={copy > 0} />),
         )}
       </div>
     </div>
