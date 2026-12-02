@@ -1,25 +1,11 @@
+/* Start state until GSAP takes over after hydration, so revealed content never flashes in. */
 [data-reveal] {
-  transition:
-    opacity var(--rv-duration) var(--rv-ease) var(--rv-delay),
-    transform var(--rv-duration) var(--rv-ease) var(--rv-delay);
-}
-
-[data-reveal="hidden"] {
   opacity: 0.001;
   transform: translate(var(--rv-x), var(--rv-y)) scale(var(--rv-scale));
 }
 
-[data-reveal="shown"] {
-  opacity: 1;
-  transform: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] {
-    transition: none;
-  }
-
-  [data-reveal="hidden"] {
     opacity: 1;
     transform: none;
   }

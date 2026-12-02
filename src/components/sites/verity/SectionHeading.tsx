@@ -19,10 +19,12 @@ export interface SectionHeadingProps {
 export function SectionHeading({ eyebrow, title, subtitle, align = "left", className }: SectionHeadingProps) {
   return (
     <Reveal
-      y={12}
-      delay={0.1}
-      duration={1}
+      y={14}
+      blur={6}
+      delay={0.05}
+      duration={1.1}
       ease="tween"
+      stagger={0.1}
       className={cn("flex flex-col gap-3", align === "center" ? "items-center text-center" : "items-start", className)}
     >
       <Eyebrow>{eyebrow}</Eyebrow>

@@ -65,34 +65,36 @@ export function Tracks() {
       <SectionHeading eyebrow="Tracks" title="No pitch decks. No slideware." subtitle="Just agents that work, in any field." />
       <Reveal y={16} delay={0.15} duration={1} ease="tween">
         <Card className="grid overflow-hidden tab:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
-          <Accordion
-            value={[active]}
-            onValueChange={(value) => {
-              if (value.length) setActive(value[0] as number);
-            }}
-            className="gap-1 p-2"
-          >
-            {TRACKS.map((t, i) => (
-              <AccordionItem
-                key={t.title}
-                value={i}
-                className="rounded-[8px] not-last:border-b-0 transition-colors duration-200 not-data-open:hover:bg-v-card-2 data-open:bg-v-card-3"
-              >
-                <AccordionTrigger className="cursor-pointer items-center gap-3 px-4 py-4 text-base font-normal text-v-fg hover:no-underline tab:px-5 tab:py-5 **:data-[slot=accordion-trigger-icon]:text-v-muted">
-                  <span className="flex items-center gap-3">
-                    <span className={cn("transition-colors duration-200", i === active ? "text-v-fg" : "text-v-muted")}>
-                      <Icon icon={t.icon} />
+          <Reveal y={12} blur={4} delay={0.35} duration={0.9} ease="tween" stagger={0.07} targets="[data-slot=accordion-item]">
+            <Accordion
+              value={[active]}
+              onValueChange={(value) => {
+                if (value.length) setActive(value[0] as number);
+              }}
+              className="gap-1 p-2"
+            >
+              {TRACKS.map((t, i) => (
+                <AccordionItem
+                  key={t.title}
+                  value={i}
+                  className="rounded-[8px] not-last:border-b-0 transition-colors duration-200 not-data-open:hover:bg-v-card-2 data-open:bg-v-card-3"
+                >
+                  <AccordionTrigger className="cursor-pointer items-center gap-3 px-4 py-4 text-base font-normal text-v-fg hover:no-underline tab:px-5 tab:py-5 **:data-[slot=accordion-trigger-icon]:text-v-muted">
+                    <span className="flex items-center gap-3">
+                      <span className={cn("transition-colors duration-200", i === active ? "text-v-fg" : "text-v-muted")}>
+                        <Icon icon={t.icon} />
+                      </span>
+                      {t.title}
                     </span>
-                    {t.title}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="px-4 pb-2 tab:px-5 tab:pb-3">
-                  <p className="max-w-[40ch] pl-8 text-sm leading-[1.5] text-v-muted">{t.description}</p>
-                  <div className="relative mt-4 h-[300px] tab:hidden">{!desktop && i === active ? <TrackArt track={t} /> : null}</div>
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-4 pb-2 tab:px-5 tab:pb-3">
+                    <p className="max-w-[40ch] pl-8 text-sm leading-[1.5] text-v-muted">{t.description}</p>
+                    <div className="relative mt-4 h-[300px] tab:hidden">{!desktop && i === active ? <TrackArt track={t} /> : null}</div>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </Reveal>
           <div className="relative hidden border-l border-v-line tab:block">
             <div className="relative h-full min-h-[520px]">{desktop ? <TrackArt track={TRACKS[active]} /> : null}</div>
           </div>

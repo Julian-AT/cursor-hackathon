@@ -43,7 +43,7 @@ export function Faq() {
   return (
     <Section id="faq">
       <SectionHeading eyebrow="FAQ" title="Questions." subtitle="Answers, straight from the event page." />
-      <Reveal y={16} delay={0.15} duration={1} ease="tween" threshold={0}>
+      <Reveal y={16} blur={4} delay={0.15} duration={1} ease="tween" threshold={0} stagger={0.06} targets="[data-slot=accordion-item]">
         <div className="grid items-start gap-3 tab:grid-cols-2">
           {[LEFT, RIGHT].map((column) => (
             <Accordion key={column[0].question} multiple className="gap-3">
