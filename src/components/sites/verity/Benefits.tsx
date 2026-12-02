@@ -32,7 +32,7 @@ export function Benefits() {
       <div className="grid gap-3 desk:grid-cols-[minmax(0,1fr)_380px]">
         <div className="grid grid-cols-1 gap-3 tab:grid-cols-2">
           {FACTS.map((fact, i) => (
-            <Reveal key={fact.title} y={16} delay={0.05 + (i % 2) * 0.1} duration={1} ease="tween" className="flex">
+            <Reveal key={fact.title} y={32} scale={0.97} blur={6} duration={1.4} delay={0.05 + (i % 2) * 0.1} ease="tween" className="flex">
               <Card className="flex w-full flex-col gap-8 p-6 transition-colors duration-150 hover:bg-v-card-2">
                 <span className="flex size-10 items-center justify-center rounded-[8px] bg-v-card-3 text-v-fg">
                   <Icon icon={fact.icon} />
@@ -45,7 +45,7 @@ export function Benefits() {
             </Reveal>
           ))}
         </div>
-        <Reveal y={16} delay={0.2} duration={1} ease="tween" className="flex">
+        <Reveal y={32} scale={0.97} blur={6} duration={1.4} delay={0.2} ease="tween" className="flex">
           <Card className="flex min-h-[420px] w-full flex-col justify-between overflow-hidden p-6">
             <div className="relative -mx-6 -mt-6 h-[260px] desk:h-[300px]">
               <VenueAscii src="/hackathon/ascii/three-hundred.png" label="300 in ASCII characters" color="#ededed" fit="contain" anchorY={0.5} />

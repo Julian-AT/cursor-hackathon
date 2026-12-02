@@ -85,7 +85,7 @@ export function Integrations() {
           </CursorButton>
         </Reveal>
       </div>
-      <Reveal y={16} delay={0.2} duration={1} ease="tween">
+      <Reveal y={32} scale={0.97} blur={6} duration={1.4} delay={0.2} ease="tween">
         <div className="flex flex-col gap-2 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
           <PluginRow plugins={ROWS[0]} />
           <PluginRow plugins={ROWS[1]} reverse />

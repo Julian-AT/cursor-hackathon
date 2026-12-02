@@ -56,7 +56,7 @@ export function HowItWorks() {
       <SectionHeading eyebrow="Schedule · Friday, December 18" title="From doors open to demos." subtitle="One day, six hours of building." />
       <div className="grid grid-cols-1 gap-3 tab:grid-cols-3">
         {PHASES.map((phase, i) => (
-          <Reveal key={phase.title} y={16} delay={0.1 + i * 0.12} duration={1} ease="tween" className={cn("flex", phase.offset)}>
+          <Reveal key={phase.title} y={32} scale={0.97} blur={6} duration={1.4} delay={0.1 + i * 0.12} ease="tween" className={cn("flex", phase.offset)}>
             <Card className="flex min-h-[340px] w-full flex-col justify-between gap-10 p-6 tab:min-h-[400px]">
               <div className="flex items-start justify-between">
                 <span className="flex size-11 items-center justify-center rounded-[8px] bg-v-card-3 text-v-fg">

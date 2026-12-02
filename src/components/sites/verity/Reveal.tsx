@@ -5,7 +5,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 
 const EASE = {
   spring: "expo.out",
-  tween: "power3.out",
+  tween: "power4.out",
 } as const;
 
 export interface RevealProps {
@@ -78,7 +78,7 @@ export function Reveal({
           ease: EASE[ease],
           stagger,
           clearProps: "filter",
-          scrollTrigger: onMount ? undefined : { trigger: el, start: threshold === 0 ? "top bottom" : "top 85%", once: true },
+          scrollTrigger: onMount ? undefined : { trigger: el, start: threshold === 0 ? "top bottom" : "top 88%", once: true },
         },
       );
     },

@@ -7,7 +7,7 @@ import { Card, Section } from "./Section";
 export function Cta() {
   return (
     <Section>
-      <Reveal y={16} duration={1} ease="tween">
+      <Reveal y={32} scale={0.97} blur={6} duration={1.4} ease="tween">
         <Card className="grid items-center gap-10 overflow-hidden p-8 tab:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] tab:gap-12 tab:p-12">
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3">
