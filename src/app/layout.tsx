@@ -1,5 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import {
+  EMBED_COLOR,
+  OG_IMAGE,
+  OG_IMAGE_ALT,
+  OG_IMAGE_STATIC,
+  PAGE_COLOR,
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/lib/site";
 import "./globals.css";
 
 const onest = localFont({
@@ -18,9 +30,39 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Cursor Hackathon Vienna — December 18, WU Library & Learning Center",
-  description:
-    "300 builders take over the WU Library & Learning Center for one day to build AI agents that work. Friday, December 18, Vienna.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s — ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  keywords: [...SITE_KEYWORDS],
+  applicationName: SITE_NAME,
+  category: "technology",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [{ ...OG_IMAGE, alt: OG_IMAGE_ALT }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [{ ...OG_IMAGE_STATIC, alt: OG_IMAGE_ALT }],
+  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: PAGE_COLOR },
+    { media: "(prefers-color-scheme: light)", color: PAGE_COLOR },
+    { color: EMBED_COLOR },
+  ],
 };
 
 export default function RootLayout({

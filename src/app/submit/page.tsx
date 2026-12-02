@@ -9,7 +9,10 @@ import { Card, Section } from "@/components/sites/verity/Section";
 import { Eyebrow } from "@/components/sites/verity/SectionHeading";
 
 export const metadata: Metadata = {
-  title: "Submit your project — Cursor Hackathon Vienna",
+  title: "Submit your project",
+  description: "Project submission for the Cursor Hackathon Vienna on December 18, 2026. Submissions open on event day.",
+  alternates: { canonical: "/submit" },
+  openGraph: { url: "/submit", title: "Submit your project — Cursor Hackathon Vienna" },
 };
 
 export default function SubmitPage() {
