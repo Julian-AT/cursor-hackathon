@@ -17,7 +17,7 @@ interface Plugin {
 /** Plugins listed on cursor.com/marketplace. Glyphs: Simple Icons (CC0), Slack/Playwright/Pinecone cut from the Marketplace logos. */
 const PLUGINS: readonly Plugin[] = [
   { name: "GitHub", slug: "cursor/github", logo: "github.svg" },
-  { name: "Slack", slug: "slack", logo: "slack.png" },
+  { name: "Slack", slug: "slack", logo: "slack.webp" },
   { name: "Linear", slug: "linear", logo: "linear.svg" },
   { name: "Notion", slug: "notion", logo: "notion.svg" },
   { name: "Figma", slug: "figma", logo: "figma.svg" },
@@ -29,9 +29,9 @@ const PLUGINS: readonly Plugin[] = [
   { name: "Databricks", slug: "databricks", logo: "databricks.svg" },
   { name: "Snowflake", slug: "snowflake/snowflake", logo: "snowflake.svg" },
   { name: "Docker", slug: "docker", logo: "docker.svg" },
-  { name: "Playwright", slug: "cursor/playwright", logo: "playwright.png" },
+  { name: "Playwright", slug: "cursor/playwright", logo: "playwright.webp" },
   { name: "Neon", slug: "neon", logo: "neon.svg" },
-  { name: "Pinecone", slug: "pinecone", logo: "pinecone.png" },
+  { name: "Pinecone", slug: "pinecone", logo: "pinecone.webp" },
   { name: "ElevenLabs", slug: "elevenlabs", logo: "elevenlabs.svg" },
   { name: "Cloudflare", slug: "cloudflare", logo: "cloudflare.svg" },
 ];

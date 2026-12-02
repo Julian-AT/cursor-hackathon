@@ -49,7 +49,7 @@ function PartnerLogo({ partner }: { partner: Partner }) {
             "shrink-0 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]",
             partner.logo.aspect > 6 ? "h-5" : "h-6",
           )}
-          style={{ aspectRatio: partner.logo.aspect, maskImage: `url(/hackathon/partners/${partner.logo.file}.png)` } as CSSProperties}
+          style={{ aspectRatio: partner.logo.aspect, maskImage: `url(/hackathon/partners/${partner.logo.file}.webp)` } as CSSProperties}
         />
       ) : null}
       {partner.label ? (

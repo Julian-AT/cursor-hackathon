@@ -12,7 +12,7 @@
   "slug": "slack",
   "href": "https://cursor.com/marketplace/slack",
   "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/ee203272aca8d639c9ce162ccef3461e/256.png",
-  "local": "/hackathon/plugins/slack.png",
+  "local": "/hackathon/plugins/slack.webp",
   "glyph": "white mask cut from the Marketplace logo"
  },
  {
@@ -108,7 +108,7 @@
   "slug": "cursor/playwright",
   "href": "https://cursor.com/marketplace/cursor/playwright",
   "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/imported/795e9a06b24efc72e326946b7366c17b/256.png",
-  "local": "/hackathon/plugins/playwright.png",
+  "local": "/hackathon/plugins/playwright.webp",
   "glyph": "white mask cut from the Marketplace logo"
  },
  {
@@ -124,7 +124,7 @@
   "slug": "pinecone",
   "href": "https://cursor.com/marketplace/pinecone",
   "logoSrc": "https://marketplace.cursor-cdn.com/plugin-logos/production/backfill/fbf3a564ba196df224dc483d73be818a/256.png",
-  "local": "/hackathon/plugins/pinecone.png",
+  "local": "/hackathon/plugins/pinecone.webp",
   "glyph": "white mask cut from the Marketplace logo"
  },
  {

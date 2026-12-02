@@ -250,7 +250,6 @@ export function VenueAscii({
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const img = new Image();
     img.decoding = "async";
-    img.src = src;
 
     let grids: Grid[] = [];
     let grid: Grid | null = null;
@@ -532,8 +531,17 @@ export function VenueAscii({
       start = performance.now();
       kick();
     };
-    if (img.complete) void onLoad();
-    else img.addEventListener("load", onLoad, { once: true });
+    /** Art further down the page is fetched and converted only once it comes near the viewport, keeping first load light. */
+    const nearby = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        nearby.disconnect();
+        img.addEventListener("load", onLoad, { once: true });
+        img.src = src;
+      },
+      { rootMargin: "300px 0px" },
+    );
+    nearby.observe(wrap);
 
     const resizeObserver = new ResizeObserver(() => {
       layout();
@@ -576,6 +584,7 @@ export function VenueAscii({
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
+      nearby.disconnect();
       resizeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener("pointermove", onPointer);

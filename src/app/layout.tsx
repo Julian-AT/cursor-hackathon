@@ -23,12 +23,6 @@ const onest = localFont({
   display: "swap",
 });
 
-const inter = localFont({
-  src: [{ path: "../../public/sites/verity/fonts/inter-500-latin.woff2", weight: "500", style: "normal" }],
-  variable: "--font-inter-local",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_TITLE, template: `%s — ${SITE_NAME}` },
@@ -71,7 +65,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${onest.variable} ${inter.variable} h-full bg-v-bg antialiased`}>
+    <html lang="en" className={`${onest.variable} h-full bg-v-bg antialiased`}>
       <body className="flex min-h-full flex-col bg-v-bg">{children}</body>
     </html>
   );

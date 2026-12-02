@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { preload } from "react-dom";
 import { cn } from "@/lib/utils";
 import { HeroBackground } from "./HeroBackground";
 import { HeroBirds } from "./HeroBirds";
@@ -14,7 +15,11 @@ const BANNER_HEIGHT = "min(calc(100vw * 899 / 2000), 100%)";
 const PILL =
   "pointer-events-auto inline-flex items-center justify-center rounded-full border px-[21.6px] pt-[12.48px] pb-[12.8px] text-base leading-4 tracking-[0.08px] whitespace-nowrap transition-colors duration-150";
 
+/** First frame of the lockup animation: painted at once and the page's LCP element, before the video has loaded. */
+const LOCKUP_POSTER = "/hackathon/grok-build-lockup-poster.webp";
+
 export function Hero() {
+  preload(LOCKUP_POSTER, { as: "image", fetchPriority: "high" });
   return (
     <section
       className="relative h-svh min-h-[560px] overflow-hidden [--banner-h:40%] tab:[--banner-h:var(--banner-h-wide)]"
@@ -49,6 +54,7 @@ export function Hero() {
               playsInline
               width={816}
               height={120}
+              poster={LOCKUP_POSTER}
               className="block h-full w-auto invert-[0.95]"
             >
               <source src="/hackathon/grok-build-lockup.webm" type="video/webm" />
