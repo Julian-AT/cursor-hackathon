@@ -16,6 +16,7 @@ export function HeroBackground() {
           anchorX={0.75}
           anchorY={0}
           keySky
+          glyphPx={5}
         />
       </Reveal>
     </div>
