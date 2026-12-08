@@ -112,10 +112,10 @@ function buildGrid(
   keySky: boolean,
   minRows: number,
   revealSpeed: number,
+  glyphPx: number,
   norm?: Norm,
 ): Grid {
-  /** Smallest sizes that still render distinct glyph shapes on retina screens. */
-  const preferred = width >= 810 ? 6 : 5;
+  const preferred = width >= 810 ? glyphPx : glyphPx - 1;
   const fontSize = Math.max(3, Math.min(preferred, Math.floor(height / (minRows * 1.25))));
   ctx.font = `${fontSize}px ${fontFamily}`;
   const charW = ctx.measureText("M").width;
@@ -215,6 +215,8 @@ export interface VenueAsciiProps {
   minRows?: number;
   /** Multiplier on how fast the art writes itself in; 1 takes about two seconds. */
   revealSpeed?: number;
+  /** Glyph size in px on boxes 810px and wider (1px less below). Below 6 the glyphs are drawn semibold so the thinner strokes keep the art's brightness. */
+  glyphPx?: number;
   /** `src` is a sheet of this many equal frames, 8 per row, played as a loop. */
   frames?: number;
   /** Playback rate of `frames`. */
@@ -234,6 +236,7 @@ export function VenueAscii({
   keySky = false,
   minRows = 0,
   revealSpeed = 1,
+  glyphPx = 6,
   frames = 1,
   fps = 12,
   className,
@@ -301,7 +304,7 @@ export function VenueAscii({
       sheet.height = tileH;
       const sctx = sheet.getContext("2d");
       if (!sctx) return;
-      sctx.font = `${fontSize * pixelRatio}px ${getComputedStyle(canvas).fontFamily}`;
+      sctx.font = `${glyphPx < 6 ? 600 : 400} ${fontSize * pixelRatio}px ${getComputedStyle(canvas).fontFamily}`;
       sctx.textBaseline = "top";
       sctx.fillStyle = color;
       atlasIndex.clear();
@@ -329,13 +332,14 @@ export function VenueAscii({
       grids = [];
       for (let f = 0; f < frames; f++) {
         const rect = { x: (f % FRAME_COLUMNS) * frameW, y: Math.floor(f / FRAME_COLUMNS) * frameH, w: frameW, h: frameH };
-        grids.push(buildGrid(img, rect, width, height, ctx, fontFamily, fit, anchorX, anchorY, keySky, minRows, revealSpeed, grids[0]?.norm));
+        grids.push(buildGrid(img, rect, width, height, ctx, fontFamily, fit, anchorX, anchorY, keySky, minRows, revealSpeed, glyphPx, grids[0]?.norm));
       }
       grid = grids[0];
       fluid = createFluid(Math.ceil(width / FLUID_CELL_PX), Math.ceil(height / FLUID_CELL_PX));
       swaps.clear();
       buildAtlas(grid.charW, grid.cellH, grid.fontSize);
       base = null;
+      settling = null;
     };
 
     const neighbourGlyph = (glyph: string) => {
@@ -347,28 +351,26 @@ export function VenueAscii({
 
     const snap = (v: number) => Math.round(v * pixelRatio) / pixelRatio;
     /** Returns true while something is moving fast enough to need the active frame rate. */
-    /** The settled art without any animation, drawn once after the reveal; frames copy it instead of redrawing ~36k glyphs. */
+    /** The settled art without any animation; once the reveal is over, frames copy it instead of redrawing ~36k glyphs. */
     let base: HTMLCanvasElement | null = null;
-    const renderBase = () => {
-      if (!grid || !atlas) return;
-      const { cols, rows, charW, cellH, cells } = grid;
+    /**
+     * Still art is built into `base` during the reveal: each glyph is drawn onto it once its fade-in ends,
+     * so a frame only draws the layer plus the glyphs still fading in, not every revealed glyph again.
+     */
+    let settling: { layer: HTMLCanvasElement; lctx: CanvasRenderingContext2D; order: number[]; next: number } | null = null;
+    const startSettling = (cells: readonly (Cell | null)[]) => {
       const layer = document.createElement("canvas");
       layer.width = canvas.width;
       layer.height = canvas.height;
       const lctx = layer.getContext("2d");
-      if (!lctx) return;
+      if (!lctx) return null;
       lctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const cell = cells[y * cols + x];
-          if (!cell) continue;
-          const tile = atlasIndex.get(cell.glyph);
-          if (tile === undefined) continue;
-          lctx.globalAlpha = Math.min(1, cell.weight);
-          lctx.drawImage(atlas, tile * tileW, 0, tileW, tileH, snap(x * charW), y * cellH, tileW / pixelRatio, tileH / pixelRatio);
-        }
-      }
-      base = layer;
+      const order: number[] = [];
+      cells.forEach((cell, i) => {
+        if (cell && atlasIndex.has(cell.glyph)) order.push(i);
+      });
+      order.sort((a, b) => (cells[a]?.revealAt ?? 0) - (cells[b]?.revealAt ?? 0));
+      return { layer, lctx, order, next: 0 };
     };
 
     /** Brightness factor of the idle wave at a cell: 1 - A·(1 - sin θ). */
@@ -418,7 +420,7 @@ export function VenueAscii({
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, cssW, cssH);
 
-      if (!base) {
+      if (animated) {
         let revealing = false;
         for (let y = 0; y < rows; y++) {
           for (let x = 0; x < cols; x++) {
@@ -428,7 +430,7 @@ export function VenueAscii({
             if (t < cell.revealAt) continue;
             let glyph = cell.glyph;
             let weight = cell.weight * waveFactor(x, y);
-            const k = animated ? smokeAt(x, y) : 0;
+            const k = smokeAt(x, y);
             if (k > SMOKE_THRESHOLD) {
               glyph = smokeGlyph(Math.min(1, 0.6 * cell.tone + 0.5 * k));
               weight += (1 - weight) * Math.min(0.5, k);
@@ -440,8 +442,44 @@ export function VenueAscii({
           }
         }
         ctx.globalAlpha = 1;
-        if (animated) return revealing || gusting || smoke > 0;
-        if (!revealing) renderBase();
+        return revealing || gusting || smoke > 0;
+      }
+
+      if (!base) {
+        settling ??= startSettling(cells);
+        if (!settling) return false;
+        const { layer, lctx, order } = settling;
+        const cellAt = (n: number) => {
+          const i = order[n];
+          const x = i % cols;
+          return { cell: cells[i], x, y: (i - x) / cols };
+        };
+        for (; settling.next < order.length; settling.next++) {
+          const { cell, x, y } = cellAt(settling.next);
+          const tile = cell ? atlasIndex.get(cell.glyph) : undefined;
+          if (!cell || tile === undefined || t < cell.revealAt + REVEAL_FADE_MS) break;
+          lctx.globalAlpha = Math.min(1, cell.weight);
+          lctx.drawImage(sheet, tile * tileW, 0, tileW, tileH, snap(x * charW), y * cellH, drawW, drawH);
+        }
+        ctx.drawImage(layer, 0, 0, cssW, cssH);
+        if (!reduceMotion) {
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.fillStyle = waveGradient(phase, cssW, cssH, charW, cellH);
+          ctx.fillRect(0, 0, cssW, cssH);
+          ctx.globalCompositeOperation = "source-over";
+        }
+        for (let n = settling.next; n < order.length; n++) {
+          const { cell, x, y } = cellAt(n);
+          const tile = cell ? atlasIndex.get(cell.glyph) : undefined;
+          if (!cell || tile === undefined || t < cell.revealAt) break;
+          ctx.globalAlpha = Math.min(1, cell.weight * waveFactor(x, y)) * Math.min(1, (t - cell.revealAt) / REVEAL_FADE_MS);
+          ctx.drawImage(sheet, tile * tileW, 0, tileW, tileH, snap(x * charW), y * cellH, drawW, drawH);
+        }
+        ctx.globalAlpha = 1;
+        if (settling.next === order.length) {
+          base = layer;
+          settling = null;
+        }
         return true;
       }
 
@@ -590,7 +628,7 @@ export function VenueAscii({
       window.removeEventListener("pointermove", onPointer);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
-  }, [src, color, fit, anchorX, anchorY, keySky, minRows, revealSpeed, frames, fps]);
+  }, [src, color, fit, anchorX, anchorY, keySky, minRows, revealSpeed, glyphPx, frames, fps]);
 
   return (
     <div
