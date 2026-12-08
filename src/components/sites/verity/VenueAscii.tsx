@@ -5,8 +5,6 @@ import { cn } from "@/lib/utils";
 import { createFluid, type Fluid, fluidDensityAt, maxDensity, splatFluid, stepFluid } from "./asciiFluid";
 
 const RAMP = " .:-=+*#%@";
-/** Ramp for rendered art (the track frame sheets): no `-`/`=`, whose bars join across cells into ruled lines on flat faces. */
-const RENDER_RAMP = " .:;+*x#%@";
 const ACTIVE_FPS = 30;
 const IDLE_FPS = 18;
 const REVEAL_FADE_MS = 300;
@@ -83,9 +81,6 @@ interface SourceRect {
 /** Stable per-cell jitter, so every frame of an animation reveals each cell at the same moment. */
 const cellNoise = (x: number, y: number) => (((x * 73856093) ^ (y * 19349663)) >>> 0) % 1000 / 1000;
 
-/** Ramp steps of per-cell tone jitter for rendered art, so a flat face becomes a mix of glyphs rather than one repeated glyph. */
-const DITHER_SPREAD = 1.6;
-
 const edgeGlyph = (gx: number, gy: number) => {
   const angle = ((Math.atan2(-gy, gx) * 180) / Math.PI + 90 + 180) % 180;
   if (angle < 22.5 || angle >= 157.5) return "-";
@@ -118,7 +113,6 @@ function buildGrid(
   minRows: number,
   revealSpeed: number,
   glyphPx: number,
-  rendered: boolean,
   norm?: Norm,
 ): Grid {
   const preferred = width >= 810 ? glyphPx : glyphPx - 1;
@@ -195,9 +189,7 @@ function buildGrid(
       const tone = Math.min(1, Math.max(0, (lum[i] - lo) / Math.max(1, hi - lo))) ** 1.3;
       const isEdge = Math.hypot(gxs[i], gys[i]) > edgeThreshold;
       const dark = !isEdge && tone < MIN_TONE;
-      const ramp = rendered ? RENDER_RAMP : RAMP;
-      const level = tone * (ramp.length - 1) + (rendered ? (cellNoise(y, x) - 0.5) * DITHER_SPREAD : 0);
-      const glyph = isEdge ? edgeGlyph(gxs[i], gys[i]) : dark ? DARK_FILL : ramp[Math.min(ramp.length - 1, Math.max(1, Math.round(level)))];
+      const glyph = isEdge ? edgeGlyph(gxs[i], gys[i]) : dark ? DARK_FILL : RAMP[Math.max(1, Math.round(tone * (RAMP.length - 1)))];
       const revealAt = (150 + (x / cols) * 1100 + (y / rows) * 250 + cellNoise(x, y) * 450) / revealSpeed;
       cells[i] = { glyph, weight: isEdge ? 0.95 : dark ? DARK_FILL_WEIGHT : 0.35 + tone * 0.65, tone, revealAt };
     }
@@ -304,7 +296,7 @@ export function VenueAscii({
     const atlasIndex = new Map<string, number>();
 
     const buildAtlas = (charW: number, cellH: number, fontSize: number) => {
-      const glyphs = [...new Set([...RAMP.slice(1), ...RENDER_RAMP.slice(1), "-", "/", "|", "\\", DARK_FILL, ...SMOKE_CHARSET])];
+      const glyphs = [...new Set([...RAMP.slice(1), "-", "/", "|", "\\", DARK_FILL, ...SMOKE_CHARSET])];
       tileW = Math.ceil(charW * pixelRatio) + 1;
       tileH = Math.ceil(cellH * pixelRatio);
       const sheet = document.createElement("canvas");
@@ -340,7 +332,7 @@ export function VenueAscii({
       grids = [];
       for (let f = 0; f < frames; f++) {
         const rect = { x: (f % FRAME_COLUMNS) * frameW, y: Math.floor(f / FRAME_COLUMNS) * frameH, w: frameW, h: frameH };
-        grids.push(buildGrid(img, rect, width, height, ctx, fontFamily, fit, anchorX, anchorY, keySky, minRows, revealSpeed, glyphPx, animated, grids[0]?.norm));
+        grids.push(buildGrid(img, rect, width, height, ctx, fontFamily, fit, anchorX, anchorY, keySky, minRows, revealSpeed, glyphPx, grids[0]?.norm));
       }
       grid = grids[0];
       fluid = createFluid(Math.ceil(width / FLUID_CELL_PX), Math.ceil(height / FLUID_CELL_PX));
