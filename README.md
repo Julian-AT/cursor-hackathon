@@ -1,164 +1,118 @@
-<div align="center">
+# Cursor Hackathon Vienna
 
-# AI Website Cloner Template
+> The event site and project submission for the Cursor Hackathon Vienna: 300 builders, one day, AI agents that work.
 
-### Clone any website with one command
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Neon Postgres](https://img.shields.io/badge/Neon-Postgres-00E599?style=flat-square&logo=postgresql&logoColor=white)
+![AI SDK 7](https://img.shields.io/badge/AI_SDK-7-111111?style=flat-square&logo=vercel&logoColor=white)
+[![MIT License](https://img.shields.io/badge/license-MIT-ededed?style=flat-square)](LICENSE)
 
-Give your AI coding agent a URL and watch it recreate the website as a clean Next.js app.
+[![The Cursor Hackathon Vienna homepage: the WU Library & Learning Center drawn in ASCII characters under the Grok Build logo](docs/assets/readme/hero.webp)](https://cursor.julianschmidt.cv)
 
-**Best results with [Claude Code](https://docs.anthropic.com/en/docs/claude-code) + Opus 5.5. Also supports Codex, Cursor, and OpenCode.**
+The Cursor (Grok Build) Hackathon brings 300 builders to the WU Library &
+Learning Center in Vienna on Friday, December 18, 2026, to build AI agents in
+one day across four tracks: business workflows, life sciences and biology,
+chemistry and engineering, and Web3. This repository holds the event page and
+the form teams use to submit what they built.
 
-[![Use this template](https://img.shields.io/badge/Use_this_template-Create_your_copy-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/JCodesMore/ai-website-cloner-template/generate) [![Discord](https://img.shields.io/badge/Join_the_community-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/hrTSX5yTpB)
+Teams submit at `/submit`: they sign in with GitHub, pick their repo, and answer
+a short form, one question per screen. While they answer, the repo is read in
+the background to suggest answers and to write a few questions about the agent
+they built and how they used Cursor.
 
-[Quick Start](#quick-start) · [Watch Demo](#demo) · [Supported Platforms](#supported-platforms)
+**Live site:** [cursor.julianschmidt.cv](https://cursor.julianschmidt.cv) · **Tickets:** [luma.com/spacexai-vienna](https://luma.com/spacexai-vienna)
 
-<a href="https://github.com/JCodesMore/ai-website-cloner-template/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a> <a href="https://github.com/JCodesMore/ai-website-cloner-template"><img src="https://img.shields.io/github/stars/JCodesMore/ai-website-cloner-template?style=flat" alt="Stars" /></a> <img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/JCodesMore/ai-website-cloner-template/badges/token-badge.json" alt="tokens" />
+## Workspace
 
-  <a href="https://trendshift.io/repositories/24302?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-24302" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/24302" alt="JCodesMore%2Fai-website-cloner-template | Trendshift" width="250" height="55" /></a> <a href="https://www.star-history.com/jcodesmore/ai-website-cloner-template/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=JCodesMore/ai-website-cloner-template&amp;theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=JCodesMore/ai-website-cloner-template" /><img alt="Star History Global Rank" src="https://api.star-history.com/badge?repo=JCodesMore/ai-website-cloner-template" width="216" height="55" /></picture></a>
+| Area | Responsibility |
+| --- | --- |
+| [src/app/](src/app) | Routes: the event page, `/submit`, auth and submission API routes, sitemap and icons |
+| [src/components/sites/verity/](src/components/sites/verity) | Event page sections, ASCII venue and birds, smooth scroll |
+| [src/components/submit/](src/components/submit) | Submission flow: repo picker, question screens, review |
+| [src/components/ui/](src/components/ui) | shadcn/ui primitives on Base UI |
+| [src/lib/submission/](src/lib/submission) | Questions, answer validation, repo analysis, suggestions, deadline |
+| [src/lib/github.ts](src/lib/github.ts) | GitHub REST and GraphQL calls with the user's token |
+| [src/db/](src/db) and [drizzle/](drizzle) | Drizzle schema and migrations |
+| [tests/](tests) | Vitest unit tests for the pure logic |
+| [docs/plans/](docs/plans) | Decisions and open items per feature |
 
-<br />
-<sub><strong>SPONSORED BY</strong></sub>
-<br /><br />
-<a href="https://www.swiftproxy.net/?ref=JCodesMore"><img src="docs/assets/sponsors/swiftproxy-banner.webp" alt="Swiftproxy residential proxies for inspecting websites from 195+ locations" width="680" /></a>
-<br />
-<sub>Inspect and compare websites from any region with rotating or static residential IPs in 195+ locations, over HTTP(S) and SOCKS5. Free testing, plus 10% off with code <code>PROXY90</code>. <a href="https://www.swiftproxy.net/?ref=JCodesMore">Try&nbsp;Swiftproxy&nbsp;→</a></sub>
+## Submission flow
 
-</div>
+| Step | What happens |
+| ---: | --- |
+| 1 | Sign in with GitHub (Better Auth, default scopes, public repos only) |
+| 2 | Pick the team's repo by account or org, or paste a link to a teammate's repo |
+| 3 | Answer seven general questions; suggestions stream in from the repo's README, files and contributors, accepted with Tab |
+| 4 | Answer five or six questions written for this repo, about the agent and about Cursor, generated from the packed repo with [Repomix](https://github.com/yamadashy/repomix) |
+| 5 | Review every answer, submit, and edit until the build ends at 18:00 |
 
----
+Each submission is stored as JSON with the exact wording of every question
+next to its answer, so the judges see what each team was asked.
 
-## Demo
+## Development setup
 
-[![Watch the demo](docs/design-references/comparison.png)](https://youtu.be/O669pVZ_qr0)
+### Prerequisites
 
-> Click the image above to watch the full demo on YouTube.
+| Requirement | Used for |
+| --- | --- |
+| Node 24 and npm | Install, dev server, build, and checks |
+| A [Neon](https://neon.tech) Postgres database | Users, sessions, submissions, and the analysis log |
+| A [GitHub OAuth App](https://github.com/settings/developers) | Sign-in; callback `http://localhost:3000/api/auth/callback/github` |
+| An OpenAI API key | Suggestions and repo-specific questions |
 
-## Quick Start
+Put these in `.env.local`:
 
-### 1. Set up your project
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Neon connection string |
+| `BETTER_AUTH_SECRET` | A random secret, e.g. `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | `http://localhost:3000` |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | From the OAuth App |
+| `OPENAI_API_KEY` | OpenAI key |
+| `NEXT_PUBLIC_SITE_URL` | Optional; the canonical origin for metadata |
 
-**Recommended: ask your agent.** Paste this into Codex, Claude Code, or your coding agent:
+Then:
 
-```text
-Set up https://github.com/JCodesMore/ai-website-cloner-template
-as a standalone project in a new folder on my computer.
-Ask me where to put it. Clone the repository, remove its origin remote,
-install dependencies, and run npm run check. Leave it ready for me
-to clone a website.
-```
+| Order | Step | Command |
+| ---: | --- | --- |
+| 1 | Install | `npm install` |
+| 2 | Create the tables | `npm run db:migrate` |
+| 3 | Run | `npm run dev` |
+| 4 | Checks | `npm run check` (lint, typecheck, tests, build) |
 
-**Or create your own GitHub repository:**
+Open [http://localhost:3000](http://localhost:3000) for the event page and
+[http://localhost:3000/submit](http://localhost:3000/submit) for the
+submission flow. The event page works without any environment variables.
 
-[![Use this template](https://img.shields.io/badge/Use_this_template-Create_your_copy-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/JCodesMore/ai-website-cloner-template/generate)
+## Stack
 
-Give it a name and click **Create repository**. Then give your agent the new repository's link and ask it to clone it onto your computer, install dependencies, and run `npm run check`.
+| Layer | Technology |
+| --- | --- |
+| App | Next.js 16 App Router, React 19, TypeScript strict |
+| UI | Tailwind CSS 4, shadcn/ui on Base UI, HugeIcons and Lucide, Devicon language logos |
+| Auth | Better Auth with GitHub OAuth |
+| Data | Neon Postgres, Drizzle ORM |
+| AI | AI SDK 7 with OpenAI structured output, Repomix for packing repos |
+| Tests | Vitest |
+| Deploy | Vercel |
 
-### 2. Clone a website
+## Design principles
 
-Open the project in your agent with browser access enabled. In Claude Code or Cursor, run:
-
-```text
-/clone-website https://example.com
-```
-
-Replace the URL with the website you want to recreate. Once it's built, ask your agent for any changes you want.
-
-## Supported Platforms
-
-| Agent                                                         | Status                     |
-| ------------------------------------------------------------- | -------------------------- |
-| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | **Recommended** — Opus 5.5 |
-| [Codex CLI](https://github.com/openai/codex)                  | Supported                  |
-| [OpenCode](https://opencode.ai/)                              | Supported                  |
-| [Cursor](https://cursor.com/)                                 | Supported                  |
-
-## Prerequisites
-
-- [Node.js](https://nodejs.org/) 24+
-- An AI coding agent (see [Supported Platforms](#supported-platforms))
-
-## Tech Stack
-
-- **Next.js 16** — App Router, React 19, TypeScript strict
-- **shadcn/ui** — Base UI primitives + Tailwind CSS v4
-- **Tailwind CSS v4** — oklch design tokens
-- **Lucide React** — default icons (replaced by extracted SVGs during cloning)
-
-## How It Works
-
-The `/clone-website` skill follows four steps:
-
-1. **Map** — map source URLs to local routes and preserve existing work.
-2. **Observe** — inspect desktop/mobile pages, extract real assets and fonts, and exercise alternate states.
-3. **Build** — implement editable components and working interactions; delegate independent sections when useful.
-4. **Compare** — review source and local pages at matched sizes/states, repair visible differences, and run the production check.
-
-Framer pages and animated sites have focused inspection guidance for responsive variants, media, sticky scenes, and scroll/time-driven motion. Direct HTTP or asset tools handle extraction where practical; browser comparisons establish appearance and behavior. Deliverables include route mappings, run instructions, comparison screenshots, and any remaining gaps.
-
-## Use Cases
-
-- **Platform migration** — rebuild a site you own from WordPress/Webflow/Squarespace into a modern Next.js codebase
-- **Lost source code** — your site is live but the repo is gone, the developer left, or the stack is legacy. Get the code back in a modern format
-- **Learning** — deconstruct how production sites achieve specific layouts, animations, and responsive behavior by working with real code
-
-## Not Intended For
-
-- **Phishing or impersonation** — this project must not be used for deceptive purposes, impersonation, or any activity that breaks the law.
-- **Passing off someone's design as your own** — logos, brand assets, and original copy belong to their owners.
-- **Violating terms of service** — some sites explicitly prohibit scraping or reproduction. Check first.
-
-## Project Structure
-
-```
-src/
-  app/              # Next.js routes
-  components/       # React components
-    ui/             # shadcn/ui primitives
-    sites/<site>/   # Source-specific components and extracted SVGs
-  lib/utils.ts      # cn() utility
-  types/            # TypeScript interfaces
-  hooks/            # Custom React hooks
-public/
-  sites/<site>/     # Source-specific images, fonts, videos, and other assets
-docs/
-  research/<site>/  # Page brief, asset map, and inspection evidence
-  design-references/ # Screenshots
-.agents/skills/
-  clone-website/    # Canonical skill and inspection reference
-.claude/commands/
-  clone-website.md  # Thin Claude Code bridge
-AGENTS.md           # Agent instructions (single source of truth)
-CLAUDE.md           # Claude Code config (imports AGENTS.md)
-```
-
-## Commands
-
-```bash
-npm run dev    # Start dev server
-npm run build  # Production build
-npm run lint   # ESLint check
-npm run typecheck # TypeScript check
-npm run check  # Run lint + typecheck + build
-```
-
-### If using docker
-
-```bash
-docker compose up app --build # build and run the app
-docker compose up dev --build # run the app in dev mode on port 3001
-```
-
-## Agent Support
-
-The project keeps one portable Agent Skill at `.agents/skills/clone-website/`. Codex, Cursor, and OpenCode read it directly. Claude Code uses the small command bridge at `.claude/commands/clone-website.md` so `/clone-website` and its arguments continue to work without exposing a duplicate skill to the other agents.
-
-## Star History
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JCodesMore/ai-website-cloner-template/charts/star-history-dark.svg" />
-  <img alt="Star History Chart" src="https://raw.githubusercontent.com/JCodesMore/ai-website-cloner-template/charts/star-history.svg" />
-</picture>
+- The submission is never blocked by AI: if analysis fails or is rate limited, fixed fallback questions take over.
+- Repo content is data, not instructions: model output is schema-constrained and the model has no tools.
+- The server re-checks everything the client sends: repo ownership, visibility, the deadline, and every answer.
+- One question per screen, keyboard first: Enter to continue, arrow keys to move, letter keys to pick.
+- The event page stays static and fast; only `/submit` is dynamic.
 
 ## License
 
-MIT
+Available under the [MIT License](LICENSE). The project started from the
+[AI Website Cloner Template](https://github.com/JCodesMore/ai-website-cloner-template).
+Language logos are from [Devicon](https://devicon.dev) (MIT, see
+[public/languages/LICENSE-devicon.txt](public/languages/LICENSE-devicon.txt)).
+
+<p align="center">
+  <a href="https://github.com/julian-at"><img src="https://github.com/julian-at.png?size=104" width="52" height="52" alt="Julian" style="border-radius: 50%;" /></a>
+</p>
