@@ -3,10 +3,10 @@ name: CI
 on:
   push:
     branches:
-      - master
+      - main
   pull_request:
     branches:
-      - master
+      - main
 
 jobs:
   quality:
@@ -32,5 +32,12 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Test
+        run: npm run test
+
       - name: Build
         run: npm run build
+        env:
+          # Placeholders so Better Auth doesn't log errors while pages are collected; nothing runs against them.
+          BETTER_AUTH_SECRET: ci-build-placeholder-not-a-real-secret
+          BETTER_AUTH_URL: http://localhost:3000

@@ -77,16 +77,17 @@ in Neon Postgres as JSONB. Branch `feat/submission`.
   run at the 120k cap; requests use `store: false`.
 
 ## Next
-Slice 5 done locally (phone layout at 390 px, ARIA pass, reduced motion,
-review fixes in `0a638e3`). The analyze route's trace includes the
-tree-sitter wasm and repomix workers, but it has never run on Vercel.
-A preview can't test it (no Preview env vars, no OAuth app for preview
-URLs), so it is verified on production after merge: the pass criterion
-is `analysis.status = 'ready'` and the `analysis_run` row `ready`, with
-no `[analysis]` lines in `vercel logs`. Fallback questions appearing is
-not proof, since every failure falls back silently.
+Live on production since 2026-12-09 (`main`, Vercel). Verified there:
+pages, metadata, sitemap and robots; unauthenticated API calls get 401;
+the GitHub OAuth redirect uses the production callback and default
+scopes. The one submission so far (Julian-AT/medlyn, 2026-12-09 12:22
+UTC) came from a non-local address: sign-in, a 120k-token analysis in
+19 s (`analysis_run` ready) and submit, which points to the analyze route
+working on Vercel. Its runtime logs were not read.
 
-Open: OG images are stale; a submission made before AI questions
-existed (only the test row) shows as submitted with unanswered AI
-questions; Lighthouse on the homepage not rerun (homepage code only
-changed a constant import).
+Open:
+- OG share images show the hero's coarser ASCII from before `9b19b9b`
+  (same Cursor frame of the lockup); regenerate if it matters.
+- Arrow-left, suggestion reuse and large-repo packing items above.
+- The model sometimes writes three longtext questions (prompt says at most
+  two); not enforced.

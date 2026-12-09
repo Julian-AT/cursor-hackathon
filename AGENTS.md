@@ -8,24 +8,26 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Website Reverse-Engineer Template
+# Cursor Hackathon Vienna
 
 ## What This Is
-A reusable template for reverse-engineering any website into a clean, modern Next.js codebase using AI coding agents. The Next.js + shadcn/ui + Tailwind v4 base is pre-scaffolded — just run `/clone-website <url1> [<url2> ...]`.
+The event site (`/`) and the project submission flow (`/submit`) for the Cursor Hackathon Vienna on December 18, 2026. Live at https://cursor.julianschmidt.cv. See `README.md` for setup and `docs/plans/` for decisions and open items.
 
 ## Tech Stack
 - **Framework:** Next.js 16 (App Router, React 19, TypeScript strict)
-- **UI:** shadcn/ui (Base UI primitives, Tailwind CSS v4, `cn()` utility)
-- **Icons:** Lucide React (default — will be replaced/supplemented by extracted SVGs)
-- **Styling:** Tailwind CSS v4 with oklch design tokens
-- **Deployment:** Vercel
+- **UI:** shadcn/ui (Base UI primitives, Tailwind CSS v4, `cn()` utility); HugeIcons on the event page, Lucide in `/submit`
+- **Data:** Neon Postgres with Drizzle; Better Auth with GitHub OAuth
+- **AI:** AI SDK 7 with OpenAI; Repomix packs repos for analysis
+- **Deployment:** Vercel, from `main`
 
 ## Commands
 - `npm run dev` — Start dev server
 - `npm run build` — Production build
 - `npm run lint` — ESLint check
 - `npm run typecheck` — TypeScript check
-- `npm run check` — Run lint + typecheck + build
+- `npm run test` — Vitest
+- `npm run check` — Run lint + typecheck + test + build
+- `npm run db:generate` / `npm run db:migrate` — Drizzle migrations
 
 ## Code Style
 - TypeScript strict mode, no `any`
@@ -34,37 +36,23 @@ A reusable template for reverse-engineering any website into a clean, modern Nex
 - 2-space indentation
 - Responsive: mobile-first
 
-## Design Principles
-- **Pixel-perfect emulation** — match the target's spacing, colors, typography exactly
-- **No personal aesthetic changes during emulation phase** — match 1:1 first, customize later
-- **Real content** — use actual text and assets from the target site, not placeholders
-- **Beauty-first** — every pixel matters
-
 ## Project Structure
 ```
 src/
-  app/              # Next.js routes
-  components/       # React components
-    ui/             # shadcn/ui primitives
-    sites/<site>/   # Source-specific components, including extracted SVGs
-  lib/
-    utils.ts        # cn() utility (shadcn)
-  types/            # TypeScript interfaces
-  hooks/            # Custom React hooks
-public/
-  sites/<site>/     # Source-specific images, fonts, video, and other assets
-docs/
-  research/<site>/  # Page brief, asset map, and inspection evidence
-  design-references/ # Screenshots and visual references
-scripts/            # Asset download scripts
-.agents/
-  skills/
-    clone-website/  # Canonical cross-agent cloning workflow
-.claude/
-  commands/
-    clone-website.md # Thin Claude Code invocation bridge
+  app/                  # Routes: /, /submit, API routes, metadata
+  components/
+    ui/                 # shadcn/ui primitives
+    sites/verity/       # Event page sections
+    submit/             # Submission flow
+  db/                   # Drizzle schema and client
+  lib/                  # GitHub, session, site facts, submission logic
+public/                 # Fonts, images, OG images, language logos
+drizzle/                # Migrations
+tests/                  # Vitest unit tests
+docs/plans/             # Decisions, done, open, next per feature
 ```
 
-## Agent Workflow
-- Edit `.agents/skills/clone-website/` for cloning-workflow changes. It is the canonical skill used by Codex, Cursor, and OpenCode.
-- Keep `.claude/commands/clone-website.md` as a thin Claude Code bridge to the canonical skill; do not duplicate the workflow there.
+## Pitfalls
+- `npx shadcn add` installs the unrelated npm package `cn` and imports from `"cn"`. After every add: `npm uninstall cn`, point the import at `@/lib/utils`, and check `git diff` on existing `src/components/ui` files.
+- Portalled popups (Select, Combobox) render outside the `.dark` wrapper in `SubmitShell`; give them the `dark` class themselves.
+- `next.config.ts` keeps `repomix` in `serverExternalPackages` and ships the tree-sitter `.wasm` files to the analyze route; keep both when that route changes.
