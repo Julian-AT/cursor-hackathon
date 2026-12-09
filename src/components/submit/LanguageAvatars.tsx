@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 /** GitHub language name → Devicon file in public/languages (MIT, see LICENSE-devicon.txt there). */
@@ -52,11 +53,11 @@ function initials(language: string): string {
 export function LanguageAvatars({ languages }: { languages: readonly string[] }) {
   if (!languages.length) return null;
   return (
-    <AvatarGroup aria-label={languages.join(", ")} role="img" className="shrink-0 -space-x-1">
+    <AvatarGroup aria-label={languages.join(", ")} role="img" className="shrink-0 -space-x-1.5 *:data-[slot=avatar]:ring-0">
       {languages.map((language) => {
         const logo = LOGOS[language];
         return (
-          <Avatar key={language} size="sm" title={language} className="bg-secondary after:border-transparent">
+          <Avatar key={language} size="sm" title={language} className="bg-secondary">
             {logo ? (
               <AvatarImage src={`/languages/${logo}.svg`} alt="" className={cn("rounded-none object-contain p-1", DARK_LOGOS.has(logo) && "invert")} />
             ) : null}
@@ -66,4 +67,9 @@ export function LanguageAvatars({ languages }: { languages: readonly string[] })
       })}
     </AvatarGroup>
   );
+}
+
+/** Stands in for the logos while the languages load. */
+export function LanguageAvatarsSkeleton() {
+  return <Skeleton aria-hidden="true" className="h-6 w-12 shrink-0 rounded-full bg-foreground/10" />;
 }

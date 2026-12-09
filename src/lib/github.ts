@@ -6,6 +6,7 @@ export interface Repo {
   /** GraphQL id, for looking up more about many repos in one call. */
   nodeId: string;
   fullName: string;
+  ownerAvatarUrl: string;
   description: string | null;
   pushedAt: string | null;
   language: string | null;
@@ -21,6 +22,7 @@ interface GithubRepo {
   id: number;
   node_id: string;
   full_name: string;
+  owner: { login: string; avatar_url: string };
   description: string | null;
   pushed_at: string | null;
   language: string | null;
@@ -33,6 +35,40 @@ interface GithubRepo {
 export interface GithubViewer {
   id: number;
   login: string;
+}
+
+/** An account or org that owns repos in the picker. */
+export interface RepoScope {
+  login: string;
+  avatarUrl: string;
+}
+
+/**
+ * The owners of the listed repos, the viewer first and the rest by their latest push (the list's own order).
+ * The viewer is left out when they own none of the repos, so no scope is ever empty.
+ */
+export function repoScopes(repos: readonly Repo[], viewer: string): RepoScope[] {
+  const scopes = new Map<string, RepoScope>();
+  for (const repo of repos) {
+    const login = repo.fullName.split("/")[0];
+    const key = login.toLowerCase();
+    if (!scopes.has(key)) scopes.set(key, { login, avatarUrl: repo.ownerAvatarUrl });
+  }
+  const own = scopes.get(viewer.toLowerCase());
+  if (!own) return [...scopes.values()];
+  scopes.delete(viewer.toLowerCase());
+  return [own, ...scopes.values()];
+}
+
+/** The scope to open on: the current repo's owner when listed, else the first scope (the viewer when they own any). */
+export function defaultScope(scopes: readonly RepoScope[], current: string | null): string | null {
+  const owner = current?.split("/")[0].toLowerCase();
+  return scopes.find((scope) => scope.login.toLowerCase() === owner)?.login ?? scopes[0]?.login ?? null;
+}
+
+/** Whether a repo belongs to the scope, by owner login. */
+export function inScope(repo: Repo, scope: string | null): boolean {
+  return scope === null || repo.fullName.split("/")[0].toLowerCase() === scope.toLowerCase();
 }
 
 const REPO_SEGMENT = /^[A-Za-z0-9_.-]{1,100}$/;
@@ -66,6 +102,7 @@ function toRepo(repo: GithubRepo): Repo {
     id: repo.id,
     nodeId: repo.node_id,
     fullName: repo.full_name,
+    ownerAvatarUrl: repo.owner.avatar_url,
     description: repo.description,
     pushedAt: repo.pushed_at,
     language: repo.language,
@@ -134,6 +171,18 @@ export async function listPublicRepos(token: string): Promise<Repo[]> {
     if (batch.length < 100) break;
   }
   return repos;
+}
+
+export interface RepoPicker {
+  /** The signed-in user's GitHub login. */
+  viewer: string;
+  repos: Repo[];
+}
+
+/** Everything the repo picker needs: the user's login (its default scope) and their public repos. */
+export async function listRepoPicker(token: string): Promise<RepoPicker> {
+  const [viewer, repos] = await Promise.all([getViewer(token), listPublicRepos(token)]);
+  return { viewer: viewer.login, repos };
 }
 
 /** A repo by `owner/repo`, or null when it doesn't exist or isn't visible to the token. */

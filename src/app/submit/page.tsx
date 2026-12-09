@@ -8,7 +8,7 @@ import { EYEBROW, HEADING } from "@/components/submit/styles";
 import { buttonVariants } from "@/components/ui/button";
 import { db } from "@/db";
 import { submission } from "@/db/schema";
-import { listPublicRepos } from "@/lib/github";
+import { listRepoPicker } from "@/lib/github";
 import { getGithubToken, getSession } from "@/lib/session";
 import { toAnalysisView } from "@/lib/submission/analysis";
 import { isSubmissionOpen } from "@/lib/submission/deadline";
@@ -32,13 +32,13 @@ export default async function SubmitPage() {
 
   const [mine] = await db.select().from(submission).where(eq(submission.submitterId, session.user.id));
   const token = mine ? null : await getGithubToken();
-  const repos = token ? await listPublicRepos(token) : undefined;
+  const picker = token ? await listRepoPicker(token) : undefined;
 
   return (
     <SubmitFlow
       userName={session.user.name}
       repoFullName={mine?.repoFullName ?? null}
-      repos={repos}
+      picker={picker}
       initialAnalysis={toAnalysisView(mine?.analysis ?? null, mine?.payload.ai.questions ?? [])}
       initialSuggestions={mine && mine.payload.suggestions?.repo === mine.repoFullName ? mine.payload.suggestions.values : {}}
       initialAnswers={mine ? payloadAnswers(mine.payload) : {}}

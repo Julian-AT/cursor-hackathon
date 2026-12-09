@@ -4,7 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { submission } from "@/db/schema";
-import { getRepo, getTopLanguages, getViewer, listPublicRepos, parseRepoInput, type Repo } from "@/lib/github";
+import { getRepo, getTopLanguages, getViewer, listRepoPicker, parseRepoInput, type RepoPicker } from "@/lib/github";
 import { getGithubToken, getSession } from "@/lib/session";
 import { type AnalysisView, toAnalysisView } from "@/lib/submission/analysis";
 import { isSubmissionOpen } from "@/lib/submission/deadline";
@@ -82,11 +82,11 @@ async function ownSubmission(userId: string) {
 }
 
 /** The signed-in user's public repos, for switching repo mid-flow. */
-export async function listMyRepos(): Promise<Repo[]> {
+export async function listMyRepos(): Promise<RepoPicker> {
   const session = await getSession();
-  if (!session) return [];
+  if (!session) return { viewer: "", repos: [] };
   const token = await getGithubToken();
-  return token ? listPublicRepos(token) : [];
+  return token ? listRepoPicker(token) : { viewer: "", repos: [] };
 }
 
 const NODE_ID = /^[A-Za-z0-9_=-]{1,100}$/;

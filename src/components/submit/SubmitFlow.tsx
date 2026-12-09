@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, useTransition } from "react"
 import { CircleAlertIcon } from "lucide-react";
 import { saveAnswer, submitSubmission } from "@/app/submit/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import type { Repo } from "@/lib/github";
+import type { RepoPicker } from "@/lib/github";
 import type { AnalysisView } from "@/lib/submission/analysis";
 import { answerKey, type Answers, firstIncomplete, formFields, type SectionField, validateAnswer } from "@/lib/submission/fields";
 import type { Answer } from "@/lib/submission/question";
@@ -27,7 +27,7 @@ interface SubmitFlowProps {
   /** Null until the user has picked a repo; only the repo question is reachable then. */
   repoFullName: string | null;
   /** Server-fetched for the first repo pick. */
-  repos?: readonly Repo[];
+  picker?: RepoPicker;
   initialAnalysis: AnalysisView;
   /** Stored suggestions for the current repo, empty when none were generated yet. */
   initialSuggestions: Suggestions;
@@ -49,7 +49,7 @@ const DONE = "done";
 
 /** The whole submission, one question per page, under a slim back-and-progress bar. */
 export function SubmitFlow(props: SubmitFlowProps) {
-  const { userName, repoFullName, repos, initialAnalysis, initialAnswers, initiallySubmitted, initialSubmittedAt, open } = props;
+  const { userName, repoFullName, picker, initialAnalysis, initialAnswers, initiallySubmitted, initialSubmittedAt, open } = props;
   const { view, failed: analysisFailed, retry } = useAnalysis(repoFullName, initialAnalysis);
   // The repo being picked right now, so suggestions start before the pick is saved.
   const [pickingRepo, setPickingRepo] = useState<string | null>(null);
@@ -237,7 +237,7 @@ export function SubmitFlow(props: SubmitFlowProps) {
       <div key={activeId} className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 flex min-h-0 flex-col">
         {activeId === REPO ? (
           <div className="flex flex-col gap-10">
-            <RepoStep repos={repos} current={repoFullName} onPicking={setPickingRepo} onChosen={() => go(answerKey("fixed", fields[0].field.id))} />
+            <RepoStep picker={picker} current={repoFullName} onPicking={setPickingRepo} onChosen={() => go(answerKey("fixed", fields[0].field.id))} />
             <UserMenu name={userName} />
           </div>
         ) : null}
