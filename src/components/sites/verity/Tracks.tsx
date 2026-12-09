@@ -5,6 +5,7 @@ import type { IconSvgElement } from "@hugeicons/react";
 import { useState } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { TRACK_TITLES } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 import { Icon } from "./Icon";
 import { Reveal } from "./Reveal";
@@ -29,7 +30,7 @@ interface Track {
 /** Domains named on the Luma event page. */
 const TRACKS: readonly Track[] = [
   {
-    title: "Business workflows",
+    title: TRACK_TITLES[0],
     description: "Agents that use tools, organize information and run entire processes on their own until the job is done.",
     details:
       "Inbox triage that answers for you, invoicing that closes itself, research that ends in a finished report. If a team does it by hand every week, an agent should be able to take it over.",
@@ -40,7 +41,7 @@ const TRACKS: readonly Track[] = [
     artLabel: "ASCII animation of two meshing gears turning",
   },
   {
-    title: "Life sciences & biology",
+    title: TRACK_TITLES[1],
     description: "Point an agent at the lab: literature, sequences, experiments. See how far it goes.",
     details:
       "Read a field overnight, design primers, plan the next experiment or turn raw data into an analysis you could publish. Real data beats toy demos.",
@@ -51,7 +52,7 @@ const TRACKS: readonly Track[] = [
     artLabel: "ASCII animation of a spinning DNA double helix",
   },
   {
-    title: "Chemistry & engineering",
+    title: TRACK_TITLES[2],
     description: "Molecules, materials, simulations and systems. Something of value has to come out the other end.",
     details:
       "Run simulations, screen candidates, size a part or check a design against its spec. Agents that drive real tools and hand back results you can build on.",
@@ -62,7 +63,7 @@ const TRACKS: readonly Track[] = [
     artLabel: "ASCII animation of a lab flask with rising bubbles",
   },
   {
-    title: "Web3 & beyond",
+    title: TRACK_TITLES[3],
     description: "Web3, and whatever else you can point an agent at.",
     details:
       "Agents that read the chain, manage wallets or audit contracts, or something no track has a name for yet. If it's ambitious and it works, it belongs here.",

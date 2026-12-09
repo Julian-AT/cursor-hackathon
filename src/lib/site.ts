@@ -40,3 +40,6 @@ export const OG_IMAGE = { url: "/og/hero.gif", width: 1200, height: 630, type: "
 export const OG_IMAGE_STATIC = { url: "/og/hero.png", width: 1200, height: 630, type: "image/png" } as const;
 export const OG_IMAGE_ALT =
   "Cursor Hackathon Vienna: the WU Library & Learning Center drawn in ASCII characters under the Cursor logo, with ASCII birds flying overhead.";
+
+/** Submissions close when the build ends (18:00 Vienna). Checked on the server in every submission action. */
+export const SUBMISSION_DEADLINE = "2026-12-18T18:00:00+01:00";

@@ -1,53 +1,67 @@
+import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
-import "@/components/sites/verity/verity.css";
-import { CursorButton } from "@/components/sites/verity/CursorButton";
-import { Footer } from "@/components/sites/verity/Footer";
-import { LUMA_URL } from "@/components/sites/verity/links";
-import { Nav } from "@/components/sites/verity/Nav";
-import { SmoothScroll } from "@/components/sites/verity/SmoothScroll";
-import { Card, Section } from "@/components/sites/verity/Section";
-import { Eyebrow } from "@/components/sites/verity/SectionHeading";
+import Link from "next/link";
+import { SignInScreen } from "@/components/submit/SignInScreen";
+import { SubmitFlow } from "@/components/submit/SubmitFlow";
+import { SubmitShell } from "@/components/submit/SubmitShell";
+import { EYEBROW, HEADING } from "@/components/submit/styles";
+import { buttonVariants } from "@/components/ui/button";
+import { db } from "@/db";
+import { submission } from "@/db/schema";
+import { listPublicRepos } from "@/lib/github";
+import { getGithubToken, getSession } from "@/lib/session";
+import { toAnalysisView } from "@/lib/submission/analysis";
+import { isSubmissionOpen } from "@/lib/submission/deadline";
+import { payloadAnswers } from "@/lib/submission/fields";
 
 export const metadata: Metadata = {
   title: "Submit your project",
-  description: "Project submission for the Cursor Hackathon Vienna on December 18, 2026. Submissions open on event day.",
+  description:
+    "Submit your Cursor Hackathon Vienna project: sign in with GitHub, pick your team's repo and answer a few short questions. Open until 18:00 on December 18, 2026.",
   alternates: { canonical: "/submit" },
   openGraph: { url: "/submit", title: "Submit your project — Cursor Hackathon Vienna" },
 };
 
-export default function SubmitPage() {
+export default async function SubmitPage() {
+  const open = isSubmissionOpen();
+  const session = await getSession();
+
+  if (!session) {
+    return <SubmitShell>{open ? <SignInScreen /> : <ClosedScreen />}</SubmitShell>;
+  }
+
+  const [mine] = await db.select().from(submission).where(eq(submission.submitterId, session.user.id));
+  const token = mine ? null : await getGithubToken();
+  const repos = token ? await listPublicRepos(token) : undefined;
+
   return (
-    <SmoothScroll>
-      <div className="relative flex min-h-screen w-full flex-col overflow-x-clip bg-v-bg font-sans text-v-fg">
-        <Nav />
-        <main className="flex-1 pt-[52px]">
-          <Section>
-            <div className="flex flex-col items-start gap-3">
-              <Eyebrow>Submit</Eyebrow>
-              <h1 className="text-[28px] leading-[1.2] tracking-[-0.02em] tab:text-[36px]">
-                Submit your project. <span className="text-v-muted">Coming soon.</span>
-              </h1>
-              <p className="max-w-[52ch] text-base leading-6 text-v-muted">
-                This is where teams will submit their projects. The submission form isn&apos;t open yet.
-              </p>
-            </div>
-            <Card className="flex flex-col items-start gap-6 p-6 tab:p-8">
-              <p className="max-w-[60ch] text-sm leading-[1.6] text-v-muted">
-                Not registered yet? Request a ticket on Luma first. Teams are locked once the build starts at 12:00 on Friday,
-                December 18.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <CursorButton href={LUMA_URL}>Register on Luma</CursorButton>
-                <CursorButton href="/" variant="secondary">
-                  Back to the event
-                </CursorButton>
-              </div>
-            </Card>
-          </Section>
-        </main>
-        <Footer />
-        <div aria-hidden="true" className="v-noise pointer-events-none absolute inset-0 z-10 opacity-5" />
+    <SubmitFlow
+      userName={session.user.name}
+      repoFullName={mine?.repoFullName ?? null}
+      repos={repos}
+      initialAnalysis={toAnalysisView(mine?.analysis ?? null, mine?.payload.ai.questions ?? [])}
+      initialSuggestions={mine && mine.payload.suggestions?.repo === mine.repoFullName ? mine.payload.suggestions.values : {}}
+      initialAnswers={mine ? payloadAnswers(mine.payload) : {}}
+      initiallySubmitted={mine?.status === "submitted"}
+      initialSubmittedAt={mine?.submittedAt?.toISOString() ?? null}
+      open={open}
+    />
+  );
+}
+
+function ClosedScreen() {
+  return (
+    <section aria-labelledby="closed-heading" className="flex flex-col items-start gap-8">
+      <div className="flex flex-col gap-2">
+        <p className={EYEBROW}>Submit</p>
+        <h1 id="closed-heading" className={HEADING}>
+          Submissions are closed.
+        </h1>
+        <p className="text-base text-muted-foreground">The build ended at 18:00 on Friday, December 18. Thanks to every team that shipped something.</p>
       </div>
-    </SmoothScroll>
+      <Link href="/" className={buttonVariants({ variant: "outline", size: "lg" })}>
+        Back to the event
+      </Link>
+    </section>
   );
 }

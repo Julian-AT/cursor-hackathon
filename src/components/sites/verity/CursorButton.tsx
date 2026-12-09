@@ -23,13 +23,18 @@ export interface CursorButtonProps {
   className?: string;
 }
 
-export function CursorButton({ href, children, variant = "primary", size = "md", className }: CursorButtonProps) {
-  const classes = cn(
+/** The pill classes, for elements that aren't links (e.g. form buttons). */
+export function cursorButtonClasses(variant: keyof typeof VARIANTS = "primary", size: keyof typeof SIZES = "md", className?: string) {
+  return cn(
     "inline-flex items-center justify-center gap-1.5 rounded-full border whitespace-nowrap transition-colors duration-150",
     VARIANTS[variant],
     SIZES[size],
     className,
   );
+}
+
+export function CursorButton({ href, children, variant = "primary", size = "md", className }: CursorButtonProps) {
+  const classes = cursorButtonClasses(variant, size, className);
   if (href.startsWith("/") || href.startsWith("#")) {
     return (
       <Link href={href} className={classes}>
