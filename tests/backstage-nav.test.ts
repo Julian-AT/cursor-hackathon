@@ -21,7 +21,7 @@ describe("navFor", () => {
     expect(labels(["admin"])).toEqual([
       "Overview: Now, Insights",
       "Teams: All teams, Participants, Help queue",
-      "Admin · Judging: Judging control, MC sheet, Reveal",
+      "Admin · Judging: Judging control, MC sheet, Pitch deck, Reveal",
       "Admin · Staff & event: Staff & Mentors, Access, Activity, Settings",
     ]);
   });

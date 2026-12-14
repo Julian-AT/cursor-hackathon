@@ -40,7 +40,7 @@ export default async function PreviewPage() {
           </AlertTitle>
           {ready.blocker || ready.summary ? <AlertDescription>{ready.blocker ?? `${ready.summary}; these scores aren't in the preview.`}</AlertDescription> : null}
         </Alert>
-        <ResultsView results={results} />
+        <ResultsView results={results} prizes={state.prizes} />
       </PageBody>
     </>
   );

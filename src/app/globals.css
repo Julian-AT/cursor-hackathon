@@ -143,6 +143,45 @@ html:has(.backstage-shell) body {
   background-color: var(--color-v-card);
 }
 
+/*
+ * Stage type scale (projector slides): the landing page's proportions, normal weight and muted-continuation style,
+ * scaled with the viewport width so 1280x720 and 1920x1080 match. At 1920: eyebrow 17, meta 19, body 25, lead 34,
+ * title 68, display 112 px. Slides use only these six.
+ */
+@utility stage-eyebrow {
+  font-family: var(--font-mono);
+  font-size: clamp(0.75rem, 0.55rem + 0.45vw, 1.125rem);
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-v-accent);
+}
+@utility stage-meta {
+  font-size: clamp(0.875rem, 0.7rem + 0.4vw, 1.25rem);
+  line-height: 1.4;
+}
+@utility stage-body {
+  font-size: clamp(1rem, 0.75rem + 0.7vw, 1.625rem);
+  line-height: 1.5;
+}
+@utility stage-lead {
+  font-size: clamp(1.125rem, 0.7rem + 1.2vw, 2.125rem);
+  line-height: 1.3;
+  letter-spacing: -0.0125em;
+}
+@utility stage-title {
+  font-size: clamp(2rem, 0.9rem + 2.8vw, 4.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+@utility stage-display {
+  font-size: clamp(2.75rem, 1rem + 5vw, 7.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+
 /* Onest's tabular figures are wide enough to read as letter-spaced; numbers use its proportional ones. */
 @utility num {
   font-variant-numeric: lining-nums proportional-nums;

@@ -1,6 +1,6 @@
 import type { Role } from "@/lib/roles";
 
-export type NavIcon = "now" | "insights" | "score" | "stats" | "control" | "mc" | "reveal" | "teams" | "participants" | "help" | "staff" | "access" | "activity" | "settings";
+export type NavIcon = "now" | "insights" | "score" | "stats" | "control" | "mc" | "pitch" | "reveal" | "teams" | "participants" | "help" | "staff" | "access" | "activity" | "settings";
 
 export interface NavItem {
   href: string;
@@ -51,6 +51,7 @@ export const NAV: readonly NavGroup[] = [
     items: [
       { href: "/backstage/admin/judging", label: "Judging control", icon: "control", roles: ADMIN },
       { href: "/backstage/mc", label: "MC sheet", icon: "mc", roles: ADMIN, external: true },
+      { href: "/backstage/pitch", label: "Pitch deck", icon: "pitch", roles: ADMIN, external: true },
       { href: "/backstage/reveal", label: "Reveal", icon: "reveal", roles: ADMIN, external: true },
     ],
   },

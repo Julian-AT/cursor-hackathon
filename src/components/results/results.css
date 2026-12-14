@@ -1,0 +1,84 @@
+/* Light sweeping across muted text, for the place labels. */
+.r-shiny {
+  color: transparent;
+  background-image: linear-gradient(
+    100deg,
+    color-mix(in oklab, #ededed 62%, transparent) 0%,
+    color-mix(in oklab, #ededed 62%, transparent) 40%,
+    #ffffff 50%,
+    color-mix(in oklab, #ededed 62%, transparent) 60%,
+    color-mix(in oklab, #ededed 62%, transparent) 100%
+  );
+  background-size: 250% 100%;
+  background-clip: text;
+  animation: r-shiny 4.5s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+
+@keyframes r-shiny {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+/* Registered so the border's conic gradient can turn smoothly; browsers without @property keep a static border. */
+@property --r-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* The overall winner's card: a slow light travelling around its hairline border, and a faint glow under the top edge. */
+.r-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.r-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--r-angle),
+    color-mix(in oklab, #ededed 12%, transparent) 0deg,
+    color-mix(in oklab, #ededed 12%, transparent) 250deg,
+    #ededed 310deg,
+    color-mix(in oklab, #ededed 12%, transparent) 360deg
+  );
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: r-turn 7s linear infinite;
+}
+
+.r-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(120% 70% at 50% 0%, color-mix(in oklab, #ededed 7%, transparent), transparent 60%);
+  pointer-events: none;
+}
+
+@keyframes r-turn {
+  to {
+    --r-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r-shiny,
+  .r-glow::before {
+    animation: none;
+  }
+
+  .r-shiny {
+    background-position: 0 0;
+  }
+}

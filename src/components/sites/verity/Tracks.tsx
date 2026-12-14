@@ -28,7 +28,7 @@ interface Track {
 }
 
 /** Domains named on the Luma event page. */
-const TRACKS: readonly Track[] = [
+export const TRACKS: readonly Track[] = [
   {
     title: TRACK_TITLES[0],
     description: "Agents that use tools, organize information and run entire processes on their own until the job is done.",

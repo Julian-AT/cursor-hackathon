@@ -13,7 +13,7 @@ interface Partner {
 }
 
 /** Logos taken from each partner's own website; WU Ignite Ventures publishes no logo, so it is set as text. */
-const PARTNERS: readonly Partner[] = [
+export const PARTNERS: readonly Partner[] = [
   { name: "SpaceXSI", href: "https://spacexsi.com", logo: { file: "spacexsi", aspect: 783 / 96 } },
   { name: "Mazed", href: "https://www.mazed.ai", logo: { file: "mazed", aspect: 488 / 96 } },
   { name: "Imploa AI", href: "https://imploa.ai", logo: { file: "imploa", aspect: 371 / 96 } },
@@ -33,7 +33,8 @@ const ROWS = [PARTNERS.slice(0, 4), PARTNERS.slice(4)] as const;
 /** Logos start 24px low inside a 48px clip, so the ticker copies sit at exactly 50% visibility. */
 const TICKER_THRESHOLD = 0.4;
 
-function PartnerLogo({ partner }: { partner: Partner }) {
+/** One partner's logo (and label), linked; `size="lg"` is for the projector slides. */
+export function PartnerLogo({ partner, size = "md" }: { partner: Partner; size?: "md" | "lg" }) {
   return (
     <a
       href={partner.href}
@@ -47,13 +48,13 @@ function PartnerLogo({ partner }: { partner: Partner }) {
           aria-hidden="true"
           className={cn(
             "shrink-0 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]",
-            partner.logo.aspect > 6 ? "h-5" : "h-6",
+            size === "lg" ? (partner.logo.aspect > 6 ? "h-[clamp(1.25rem,3vh,2.25rem)]" : "h-[clamp(1.5rem,3.8vh,2.75rem)]") : partner.logo.aspect > 6 ? "h-5" : "h-6",
           )}
           style={{ aspectRatio: partner.logo.aspect, maskImage: `url(/hackathon/partners/${partner.logo.file}.webp)` } as CSSProperties}
         />
       ) : null}
       {partner.label ? (
-        <span className="text-lg leading-[1.2] font-medium tracking-[-0.03em] whitespace-pre">{partner.label}</span>
+        <span className={cn("leading-[1.2] font-medium tracking-[-0.03em] whitespace-pre", size === "lg" ? "text-[clamp(1.125rem,2.6vh,2rem)]" : "text-lg")}>{partner.label}</span>
       ) : null}
     </a>
   );

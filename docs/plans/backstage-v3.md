@@ -88,3 +88,22 @@ Production data (2026-12-14):
 1. Squash-merge into `main` on the organiser's go, then watch the production deploy.
 2. Set the three env vars, send one real invite to check Gmail, and remove the medlyn test submission.
 3. The Dec 17 rehearsal, as in `docs/plans/backstage-v2.md`.
+
+## Stage slides and 404 (branch `feat/stage-slides`, 2026-12-14)
+- **Done:**
+  - `/backstage/reveal` as an animated deck: ASCII title, a track intro and reveal per track (spotlight, glyph scramble, burst), finalists, places, the overall winner and a closing slide with partner logos. It's driven by keyboard or a clicker, and the blocker and publish states are kept.
+  - `/backstage/pitch` (new): an intro, the line-up, and a "Now pitching" slide per finalist with a pitch timer (amber at 30 s, red with overtime), plus a jury slide.
+  - `/results` in the homepage style.
+  - A 404 page in the hero design.
+  - Effects are written with GSAP and CSS in `src/components/stage/effects`; no new dependency.
+- **Decided:**
+  - The pitch deck and `/results` use the landing page's type system: stage utilities in `globals.css` for slides, the landing's web sizes for `/results`. The organiser preferred the reveal's original, larger type, so the reveal was reverted to it (`a0e1593`).
+  - The Cursor × SpaceX art is shifted right by 17.5%, because the swoosh's faint tail fills the image's right third.
+- **Verified:**
+  - Lint, typecheck, tests and the build pass.
+  - The real reveal, pitch empty state, `/results` before publication and the 404 page were checked in Chrome.
+  - Winners, ties and finalists were checked on temporary fixture routes only, because dev has no finalists or results.
+- **Open:**
+  - Run on the venue projector, the clicker and the venue laptop at the Dec 17 rehearsal; frame rate there is unknown.
+  - Set `RESEND_API_KEY`, `EMAIL_FROM` and `ADMIN_USER_IDS` in Vercel Production.
+  - Remove the `Julian-AT/medlyn` test submission on prod.
