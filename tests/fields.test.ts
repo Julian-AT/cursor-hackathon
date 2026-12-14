@@ -10,6 +10,7 @@ import {
   otherAnswer,
   payloadAnswers,
   type SectionField,
+  staffLabel,
   validateAnswer,
 } from "@/lib/submission/fields";
 import type { Question } from "@/lib/submission/question";
@@ -178,5 +179,24 @@ describe("typed Other answers", () => {
     const fields = formFields([generated]);
     expect(fields.find((entry) => entry.field.id === "track")?.field.other).toBeUndefined();
     expect(fields.find((entry) => entry.field.id === "gen")?.field.other).toBe(true);
+  });
+});
+
+describe("staffLabel", () => {
+  it("gives the fixed questions short staff labels", () => {
+    expect(FIXED_FIELDS.map(staffLabel)).toEqual(["Name", "One-liner", "Track", "Team", "How it works", "Demo", "Notes for judges"]);
+  });
+
+  it("keeps an AI question's own prompt, even when its id matches a fixed one", () => {
+    expect(staffLabel({ ...FIXED_FIELDS[0], id: "agent_loop", prompt: "How does the agent loop?" })).toBe("How does the agent loop?");
+    expect(staffLabel({ ...FIXED_FIELDS[0], prompt: "Name the model?" })).toBe("Name the model?");
+  });
+});
+
+describe("the demo question", () => {
+  it("asks for a short video or a live URL and stays optional", () => {
+    const demo = FIXED_FIELDS.find((field) => field.id === "demo");
+    expect(demo?.required).toBe(false);
+    expect(demo?.help).toContain("2-minute video");
   });
 });

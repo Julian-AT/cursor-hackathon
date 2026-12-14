@@ -5,7 +5,7 @@ import { SignInScreen } from "@/components/submit/SignInScreen";
 import { SubmitFlow } from "@/components/submit/SubmitFlow";
 import { SubmitShell } from "@/components/submit/SubmitShell";
 import { EYEBROW, HEADING } from "@/components/submit/styles";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { db } from "@/db";
 import { submission } from "@/db/schema";
 import { listRepoPicker } from "@/lib/github";
@@ -23,14 +23,14 @@ export const metadata: Metadata = {
 };
 
 export default async function SubmitPage() {
-  const open = isSubmissionOpen();
   const session = await getSession();
 
   if (!session) {
-    return <SubmitShell>{open ? <SignInScreen /> : <ClosedScreen />}</SubmitShell>;
+    return <SubmitShell>{isSubmissionOpen() ? <SignInScreen /> : <ClosedScreen />}</SubmitShell>;
   }
 
   const [mine] = await db.select().from(submission).where(eq(submission.submitterId, session.user.id));
+  const open = isSubmissionOpen(mine?.reopenedUntil ?? null);
   const token = mine ? null : await getGithubToken();
   const picker = token ? await listRepoPicker(token) : undefined;
 

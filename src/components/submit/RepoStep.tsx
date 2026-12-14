@@ -38,6 +38,8 @@ function failureMessage(result: Exclude<ChooseRepoResult, { ok: true }>): string
       return "That repo is private. Make it public to submit it.";
     case "taken":
       return `@${result.by} already submitted this repo. Ask them to add you as a teammate.`;
+    case "judged":
+      return "Your project is already with the judges, so the repo can't change. Ask an organiser.";
   }
 }
 

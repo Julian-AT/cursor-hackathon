@@ -48,7 +48,7 @@ export const FIXED_FIELDS: readonly Field[] = [
     id: "pitch",
     type: "text",
     prompt: "Describe it in one line.",
-    help: "The sentence you'd say to a judge walking past your table.",
+    help: "The first sentence a judge reads about your project.",
     max: 140,
     required: true,
   },
@@ -76,7 +76,7 @@ export const FIXED_FIELDS: readonly Field[] = [
     id: "demo",
     type: "url",
     prompt: "Where can we see it?",
-    help: "A demo video or a deployed URL. Optional.",
+    help: "A 2-minute video (Loom or YouTube) or a live URL. Judges score remotely, so this is what they see of your demo.",
     max: 300,
     required: false,
   },
@@ -90,6 +90,21 @@ export const FIXED_FIELDS: readonly Field[] = [
     required: false,
   },
 ];
+
+const STAFF_LABELS: Record<string, string> = {
+  name: "Name",
+  pitch: "One-liner",
+  track: "Track",
+  teammates: "Team",
+  what: "How it works",
+  demo: "Demo",
+  notes: "Notes for judges",
+};
+
+/** Short labels for staff screens; the fixed questions are written to the team ("What's your project called?"). */
+export function staffLabel(field: Field): string {
+  return FIXED_FIELDS.includes(field) && Object.hasOwn(STAFF_LABELS, field.id) ? STAFF_LABELS[field.id] : field.prompt;
+}
 
 /** Answers are keyed by section too, so an AI question id can never overwrite a fixed answer. */
 export function answerKey(section: Section, id: string): string {

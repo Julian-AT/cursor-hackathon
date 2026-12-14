@@ -18,6 +18,11 @@ const MAX_HELP_CHARS = 300;
 const MAX_PACK_CHARS = 600_000;
 const TEXT_LIMITS = { text: { fallback: 300, min: 20, max: 500 }, longtext: { fallback: 1000, min: 50, max: 2000 } } as const;
 
+/** Event-day kill switch: with `SUBMISSION_AI_DISABLED=1` no repo is packed or sent to the model; every team gets the fallback questions. */
+export function aiDisabled(): boolean {
+  return process.env.SUBMISSION_AI_DISABLED === "1";
+}
+
 /** Asked when the repo can't be analysed (failure, timeout, rate limit) so a submission is never blocked. */
 export const FALLBACK_QUESTIONS: Question[] = [
   {

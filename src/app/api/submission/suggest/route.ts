@@ -4,6 +4,7 @@ import { submission } from "@/db/schema";
 import { getContributorLogins, getFilePaths, getReadme, getRepo, parseRepoInput } from "@/lib/github";
 import { getGithubToken, getSession } from "@/lib/session";
 import { isSubmissionOpen } from "@/lib/submission/deadline";
+import { aiDisabled } from "@/lib/submission/generate";
 import { MAX_FILE_PATHS, README_CHARS, streamSuggestions, toSuggestions } from "@/lib/submission/suggest";
 import { SUGGEST_CLAIM_MS, type StoredSuggestions, type Suggestions, suggestionState } from "@/lib/submission/suggestions";
 
@@ -107,7 +108,7 @@ export async function POST(request: Request): Promise<Response> {
     if (state === "done" && stored) return once(stored.values);
     if (state === "running") return waitForOtherRun(first.id, first.repoFullName);
   }
-  if (!isSubmissionOpen()) return once({});
+  if (aiDisabled() || !isSubmissionOpen(first?.reopenedUntil ?? null)) return once({});
 
   const lookup = lookUp(target, token);
   const mine = await waitForPick(session.user.id, target, first);

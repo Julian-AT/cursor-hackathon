@@ -50,7 +50,7 @@ const DONE = "done";
 /** The whole submission, one question per page, under a slim back-and-progress bar. */
 export function SubmitFlow(props: SubmitFlowProps) {
   const { userName, repoFullName, picker, initialAnalysis, initialAnswers, initiallySubmitted, initialSubmittedAt, open } = props;
-  const { view, failed: analysisFailed, retry } = useAnalysis(repoFullName, initialAnalysis);
+  const { view, failed: analysisFailed, retry, skip: skipAnalysis } = useAnalysis(repoFullName, initialAnalysis);
   // The repo being picked right now, so suggestions start before the pick is saved.
   const [pickingRepo, setPickingRepo] = useState<string | null>(null);
   const suggestions = useSuggestions(pickingRepo ?? repoFullName, props.initialSuggestions);
@@ -261,7 +261,7 @@ export function SubmitFlow(props: SubmitFlowProps) {
           </QuestionShell>
         ) : null}
 
-        {activeId === WAITING ? <AnalysisWaiting failed={analysisFailed} onRetry={retry} /> : null}
+        {activeId === WAITING ? <AnalysisWaiting failed={analysisFailed} onRetry={retry} onSkip={skipAnalysis} /> : null}
 
         {activeId === REVIEW && repoFullName ? (
           <div className="flex min-h-0 flex-col gap-10">

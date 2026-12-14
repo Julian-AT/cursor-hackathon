@@ -7,7 +7,7 @@ import { packRepo } from "@/lib/repo-pack";
 import { getGithubToken, getSession } from "@/lib/session";
 import { ANALYSIS_RUNS_PER_HOUR, ANALYSIS_STALE_MS, type AnalysisView, toAnalysisView } from "@/lib/submission/analysis";
 import { isSubmissionOpen } from "@/lib/submission/deadline";
-import { FALLBACK_QUESTIONS, generateQuestions } from "@/lib/submission/generate";
+import { aiDisabled, FALLBACK_QUESTIONS, generateQuestions } from "@/lib/submission/generate";
 import type { Question } from "@/lib/submission/question";
 
 // Packing (~15 s) plus generation runs in after(), which shares this route's duration budget.
@@ -77,10 +77,11 @@ export async function POST(): Promise<Response> {
   if (!mine) return Response.json({ error: "Pick a repo first" }, { status: 409 });
 
   const current = toAnalysisView(mine.analysis, mine.payload.ai.questions);
-  if (current.status !== "idle" || !isSubmissionOpen()) return Response.json(current);
+  if (current.status !== "idle" || !isSubmissionOpen(mine.reopenedUntil)) return Response.json(current);
 
-  const token = await getGithubToken();
-  if (!token) return Response.json({ error: "Signed out" }, { status: 401 });
+  // With AI off no repo is read, so a missing GitHub token doesn't matter.
+  const token = aiDisabled() ? "" : await getGithubToken();
+  if (token === null) return Response.json({ error: "Signed out" }, { status: 401 });
 
   const runId = crypto.randomUUID();
   const base: Analysis = { status: "running", runId, commitSha: "", startedAt: new Date().toISOString() };
@@ -105,8 +106,8 @@ export async function POST(): Promise<Response> {
     .returning({ id: submission.id });
   if (!claimed.length) return Response.json(await currentView(mine.id));
 
-  if (recent >= ANALYSIS_RUNS_PER_HOUR) {
-    await finishRun(mine.id, base, { status: "failed", questions: FALLBACK_QUESTIONS, error: "rate-limited" });
+  if (aiDisabled() || recent >= ANALYSIS_RUNS_PER_HOUR) {
+    await finishRun(mine.id, base, { status: "failed", questions: FALLBACK_QUESTIONS, error: aiDisabled() ? "disabled" : "rate-limited" });
     return Response.json(await currentView(mine.id));
   }
 
@@ -131,8 +132,17 @@ export async function POST(): Promise<Response> {
     return Response.json(await currentView(mine.id));
   }
   const started: Analysis = { ...base, commitSha: commitSha ?? "" };
-  await db.update(submission).set({ analysis: started }).where(and(eq(submission.id, mine.id), sql`${submission.analysis}->>'runId' = ${runId}`));
+  const owned = await db
+    .update(submission)
+    .set({ analysis: started })
+    .where(and(eq(submission.id, mine.id), sql`${submission.analysis}->>'runId' = ${runId}`))
+    .returning({ id: submission.id });
   await db.update(analysisRun).set({ commitSha: started.commitSha }).where(eq(analysisRun.id, runId));
+  // The team skipped to the general questions (or switched repo) during the GitHub lookups: don't spend a run.
+  if (!owned.length) {
+    await db.update(analysisRun).set({ status: "failed", finishedAt: new Date() }).where(eq(analysisRun.id, runId));
+    return Response.json(await currentView(mine.id));
+  }
 
   if (!repo || repo.isPrivate || !commitSha) {
     await finishRun(mine.id, started, {

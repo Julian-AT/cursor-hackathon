@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getAnalysis } from "@/app/submit/actions";
+import { getAnalysis, skipAnalysis } from "@/app/submit/actions";
 import { ANALYSIS_STALE_MS, type AnalysisView } from "@/lib/submission/analysis";
 
 const POLL_MS = 2000;
@@ -39,8 +39,9 @@ export function useAnalysis(repoFullName: string | null, initial: AnalysisView) 
   }, [repoFullName]);
 
   // Results are applied only if they still belong to the repo they were requested for.
+  // A late "running" (e.g. the first start request returning after a skip) never replaces questions already shown.
   const apply = useCallback((repo: string, next: AnalysisView) => {
-    setView((prev) => (repo === repoRef.current ? next : prev));
+    setView((prev) => (repo !== repoRef.current || (next.status === "running" && (prev.status === "ready" || prev.status === "failed")) ? prev : next));
   }, []);
   const fail = useCallback((repo: string) => {
     if (repo === repoRef.current) setFailed(true);
@@ -102,5 +103,17 @@ export function useAnalysis(repoFullName: string | null, initial: AnalysisView) 
     setAttempt((n) => n + 1);
   }, []);
 
-  return { view, failed, retry };
+  /** Gives up on the repo analysis and moves on with the general questions; false when the server refused. */
+  const skip = useCallback(async (): Promise<boolean> => {
+    const repo = repoRef.current;
+    if (!repo) return false;
+    const next = await skipAnalysis(repo);
+    if (next.status !== "ready" && next.status !== "failed") return false;
+    waitingSince.current = null;
+    setFailed(false);
+    apply(repo, next);
+    return true;
+  }, [apply]);
+
+  return { view, failed, retry, skip };
 }
