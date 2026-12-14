@@ -1,4 +1,4 @@
-import { SUBMISSION_DEADLINE } from "@/lib/site";
+import { effectiveDeadline } from "@/lib/event-settings";
 
 export type Phase = "build" | "judging" | "final" | "ceremony";
 
@@ -8,6 +8,8 @@ export interface PhaseState {
   judgingStartedAt: string | null;
   finalStartedAt: string | null;
   results: unknown;
+  /** An admin's submission deadline; the default `deadline` follows it. */
+  deadlineOverride?: string | null;
 }
 
 export interface EventPhase {
@@ -18,7 +20,7 @@ export interface EventPhase {
 }
 
 /** The one phase the whole day runs on: Build → Judging → Final → Ceremony (results published). */
-export function eventPhase(state: PhaseState, now: Date = new Date(), deadline: string = SUBMISSION_DEADLINE): EventPhase {
+export function eventPhase(state: PhaseState, now: Date = new Date(), deadline: string = effectiveDeadline(state.deadlineOverride)): EventPhase {
   if (state.results) return { phase: "ceremony", open: false, label: "Published" };
   if (state.finalStartedAt) return { phase: "final", open: state.judgingOpen, label: state.judgingOpen ? "Final open" : "Final closed" };
   if (state.judgingOpen) return { phase: "judging", open: true, label: "Judging open" };

@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type KeyboardEvent, useEffect, useRef, useState, useTransition } from "react";
 import { finalizeEvaluation, reopenOwnEvaluation, saveScores } from "@/app/backstage/(app)/judging/actions";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { FieldError } from "@/components/ui/field";
+import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -203,24 +205,39 @@ export function ScoreForm({ evaluationId, final, open, initialScores, initialNot
     });
 
   return (
-    <section aria-labelledby="score-heading" className="flex flex-col gap-6">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 id="score-heading" className="text-sm font-medium text-foreground">
-          Score
-        </h2>
-        <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
-          {percent === null ? `${CRITERIA.length - missing.length}/${CRITERIA.length}` : `${percent.toFixed(1)}%`}
+    <section aria-labelledby="score-heading" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="score-heading" className="text-sm font-medium text-foreground">
+            Your score
+          </h2>
+          <p className="num text-sm text-muted-foreground">
+            {CRITERIA.length - missing.length} of {CRITERIA.length} criteria
+          </p>
+        </div>
+        <p className="num text-3xl font-semibold tracking-tight text-foreground" aria-live="polite">
+          {percent === null ? <span className="text-muted-foreground">–</span> : `${percent.toFixed(1)}%`}
         </p>
+        <Progress value={((CRITERIA.length - missing.length) / CRITERIA.length) * 100} aria-label="Criteria scored" />
       </div>
 
       {CRITERIA.map((criterion) => {
         const value = scores[criterion.id];
         return (
-          <fieldset key={criterion.id} id={`criterion-${criterion.id}`} className="flex scroll-mt-24 flex-col gap-2" disabled={!editable} onKeyDown={typeScore(criterion.id)}>
-            <legend className="flex w-full items-baseline gap-2">
-              <span className="text-base text-foreground">{criterion.label}</span>
-              <span className="text-xs text-muted-foreground tabular-nums">{criterion.weight}%</span>
-              <span className="ml-auto text-lg leading-none text-foreground tabular-nums" aria-hidden={value === undefined}>
+          <fieldset
+            key={criterion.id}
+            id={`criterion-${criterion.id}`}
+            className="flex scroll-mt-24 flex-col gap-2 rounded-xl border border-border p-4 data-[scored=true]:border-foreground/25"
+            data-scored={value !== undefined}
+            disabled={!editable}
+            onKeyDown={typeScore(criterion.id)}
+          >
+            <legend className="float-left flex w-full items-center gap-2">
+              <span className="text-base font-medium text-foreground">{criterion.label}</span>
+              <Badge variant="outline" className="num">
+                {criterion.weight}%
+              </Badge>
+              <span className="num ml-auto text-xl leading-none font-semibold text-foreground" aria-hidden={value === undefined}>
                 {value ?? ""}
               </span>
             </legend>
@@ -238,7 +255,7 @@ export function ScoreForm({ evaluationId, final, open, initialScores, initialNot
                   key={score}
                   value={score}
                   variant="outline"
-                  className="h-12 w-full font-mono text-base tabular-nums data-pressed:border-foreground data-pressed:bg-foreground data-pressed:text-background lg:h-10"
+                  className="num h-12 w-full text-base font-medium data-pressed:border-foreground data-pressed:bg-foreground data-pressed:text-background lg:h-10"
                 >
                   {score}
                 </ToggleGroupItem>
@@ -273,8 +290,8 @@ export function ScoreForm({ evaluationId, final, open, initialScores, initialNot
 
       <FieldError>{error}</FieldError>
 
-      <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t border-v-line bg-background/95 px-4 py-3 backdrop-blur tab:-mx-6 tab:px-6 lg:static lg:mx-0 lg:border-t-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
-        <p className="text-sm text-muted-foreground tabular-nums" role="status">
+      <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:static lg:mx-0 lg:border-t-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none">
+        <p className="num text-sm text-muted-foreground" role="status">
           {final
             ? `Final${percent === null ? "" : ` · ${percent.toFixed(0)}%`}`
             : !open

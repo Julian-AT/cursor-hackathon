@@ -8,27 +8,31 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { BULK_UNLOCK_MINUTES, type BulkScope } from "@/lib/admin/submissions";
-import { cn } from "@/lib/utils";
 
 function Choice<T extends string | number>({ legend, options, value, onChange }: { legend: string; options: { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
   return (
     <FieldSet>
       <FieldLegend variant="label">{legend}</FieldLegend>
-      <div role="radiogroup" aria-label={legend} className="inline-flex w-fit rounded-md p-0.5 ring-1 ring-v-line">
+      <ToggleGroup
+        aria-label={legend}
+        value={[String(value)]}
+        onValueChange={(next) => {
+          const picked = options.find((option) => String(option.value) === next[0]);
+          if (picked) onChange(picked.value);
+        }}
+        variant="outline"
+        size="sm"
+        spacing={1}
+        className="flex-wrap"
+      >
         {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={option.value === value}
-            onClick={() => onChange(option.value)}
-            className={cn("h-7 rounded-[5px] px-3 text-[13px]", option.value === value ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground")}
-          >
+          <ToggleGroupItem key={option.value} value={String(option.value)} className="num font-normal text-muted-foreground data-pressed:border-foreground/30 data-pressed:bg-secondary data-pressed:text-foreground">
             {option.label}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </FieldSet>
   );
 }
@@ -79,7 +83,7 @@ export function BulkUnlockDialog({ drafts, total }: { drafts: number; total: num
           <form onSubmit={submit} className="flex flex-col gap-5">
             <DialogHeader>
               <DialogTitle>Unlock teams</DialogTitle>
-              <DialogDescription>Every team in the event, whatever the list shows. They can edit and hand in until the time runs out, counted from 18:00 or from now if later.</DialogDescription>
+              <DialogDescription>Every team in the event, whatever the list shows. They can edit and hand in until the time runs out, counted from the deadline or from now if later.</DialogDescription>
             </DialogHeader>
             <Choice
               legend="Who"

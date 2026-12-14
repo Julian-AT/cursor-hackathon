@@ -27,7 +27,7 @@ interface Choice {
 function failureMessage(result: Exclude<ChooseRepoResult, { ok: true }>): string {
   switch (result.reason) {
     case "closed":
-      return "Submissions closed at 18:00.";
+      return "Submissions are closed.";
     case "signed-out":
       return "Your GitHub session expired. Sign out and sign in again.";
     case "invalid":

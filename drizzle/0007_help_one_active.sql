@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "help_request_one_active_idx" ON "help_request" USING btree ("submission_id") WHERE "help_request"."status" in ('open', 'claimed');

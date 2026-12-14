@@ -3,8 +3,7 @@ import { cn } from "@/lib/utils";
 
 const LABEL: Record<DotState, string> = { final: "final", draft: "draft", assigned: "to score" };
 
-/** One dot per judge: ● final, ◐ draft, ○ to score. */
-/** One evaluation's state; it reads its state to screen readers unless `decorative`. */
+/** One evaluation's state (● final, ◐ draft, ○ to score); it reads its state to screen readers unless `decorative`. */
 export function Dot({ state, className, decorative = false }: { state: DotState; className?: string; decorative?: boolean }) {
   return (
     <span
@@ -20,6 +19,7 @@ export function Dot({ state, className, decorative = false }: { state: DotState;
   );
 }
 
+/** One dot per judge on a team. */
 export function StatusDots({ states }: { states: readonly DotState[] }) {
   if (states.length === 0) return <span className="text-muted-foreground">—</span>;
   const done = states.filter((state) => state === "final").length;

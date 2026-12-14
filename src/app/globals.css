@@ -121,11 +121,12 @@
   --border: var(--color-v-line);
   --input: var(--color-v-line-strong);
   --ring: var(--color-v-faint);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  /* Categorical order validated for colour-blind separation on the card surface (#161618); slot 5 is the neutral "rest". */
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: oklch(0.439 0 0);
   --sidebar: var(--color-v-card);
   --sidebar-foreground: var(--color-v-fg);
   --sidebar-primary: var(--color-v-fg);
@@ -134,6 +135,18 @@
   --sidebar-accent-foreground: var(--color-v-fg);
   --sidebar-border: var(--color-v-line);
   --sidebar-ring: var(--color-v-faint);
+}
+
+/* Backstage's inset frame is the sidebar colour; overscroll and the area under short pages show it too, not the page black. */
+html:has(.backstage-shell),
+html:has(.backstage-shell) body {
+  background-color: var(--color-v-card);
+}
+
+/* Onest's tabular figures are wide enough to read as letter-spaced; numbers use its proportional ones. */
+@utility num {
+  font-variant-numeric: lining-nums proportional-nums;
+  letter-spacing: -0.01em;
 }
 
 @layer base {

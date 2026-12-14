@@ -1,4 +1,5 @@
-import { bigint, index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { bigint, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { Answer, Question } from "@/lib/submission/question";
 import type { StoredSuggestions } from "@/lib/submission/suggestions";
 import { user } from "./auth-schema";
@@ -26,6 +27,18 @@ export interface Analysis {
   error?: string;
 }
 
+/** What Backstage knows about a team's repo from GitHub, refreshed on demand. */
+export interface RepoFacts {
+  /** Languages by bytes of code, largest first. */
+  languages: { name: string; bytes: number }[];
+  /** ISO time of the last push to the default branch. */
+  pushedAt: string | null;
+  /** ISO times of the commits on the default branch since the event started, newest first (at most 100). */
+  commits: string[];
+  /** ISO time these facts were fetched. */
+  fetchedAt: string;
+}
+
 export const EMPTY_PAYLOAD: SubmissionPayload = { version: 1, fixed: {}, ai: { questions: [], answers: {} } };
 
 /** One per team: unique per repo and per submitter. Questions are stored next to their answers in `payload`. */
@@ -51,6 +64,8 @@ export const submission = pgTable("submission", {
   tableLabel: text("table_label"),
   /** Admin unlock after the deadline: the team can edit until then. */
   reopenedUntil: timestamp("reopened_until"),
+  /** Repo facts fetched from GitHub for Backstage (languages, pushes, commits); null until first fetched. */
+  github: jsonb("github").$type<RepoFacts>(),
 });
 
 /** Every repo analysis started; backs the per-user rate limit and shows token spend. */
@@ -138,3 +153,49 @@ export const eventState = pgTable("event_state", {
     .$onUpdate(() => new Date())
     .notNull(),
 });
+
+/** A team asking for a mentor: open until a mentor claims it, then done. One open request per team at a time. */
+export const helpRequest = pgTable(
+  "help_request",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    submissionId: uuid("submission_id")
+      .notNull()
+      .references(() => submission.id, { onDelete: "cascade" }),
+    requesterId: text("requester_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** What they're stuck on, in their words. */
+    message: text("message").notNull(),
+    /** Where to find them, e.g. "by the window, table 12". */
+    location: text("location"),
+    status: text("status", { enum: ["open", "claimed", "done", "cancelled"] }).notNull().default("open"),
+    mentorId: text("mentor_id").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    claimedAt: timestamp("claimed_at"),
+    closedAt: timestamp("closed_at"),
+  },
+  (table) => [
+    index("help_request_status_idx").on(table.status, table.createdAt),
+    index("help_request_submission_idx").on(table.submissionId),
+    // One open or claimed request per team, held by the database too, not only by the insert's own check.
+    uniqueIndex("help_request_one_active_idx")
+      .on(table.submissionId)
+      .where(sql`${table.status} in ('open', 'claimed')`),
+  ],
+);
+
+/** Staff notes on a team (mentors and admins), visible to staff who can read the team, never to the team. */
+export const teamNote = pgTable(
+  "team_note",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    submissionId: uuid("submission_id")
+      .notNull()
+      .references(() => submission.id, { onDelete: "cascade" }),
+    authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("team_note_submission_idx").on(table.submissionId, table.createdAt)],
+);

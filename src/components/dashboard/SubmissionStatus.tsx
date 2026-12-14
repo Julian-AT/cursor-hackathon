@@ -1,3 +1,5 @@
+import { Badge } from "@/components/ui/badge";
+
 interface SubmissionStatusProps {
   status: "draft" | "submitted";
   reopenedUntil: Date | null;
@@ -6,21 +8,26 @@ interface SubmissionStatusProps {
   now: Date;
 }
 
-/** Exceptions only: a handed-in team with nothing unusual shows nothing. */
+interface Flag {
+  text: string;
+  tone: "secondary" | "outline" | "destructive";
+}
+
+/** The team's state as badges: handed in or draft, then any exception (unlocked, analysis failed, general questions). */
 export function SubmissionStatus({ status, reopenedUntil, analysis, now }: SubmissionStatusProps) {
-  const flags = [
-    status === "draft" ? { text: "Draft", tone: "text-foreground" } : null,
-    reopenedUntil && reopenedUntil > now ? { text: "Unlocked", tone: "text-foreground" } : null,
-    analysis === "failed" ? { text: "Analysis failed", tone: "text-destructive" } : null,
-    analysis === "fallback" ? { text: "General questions", tone: "text-muted-foreground" } : null,
-  ].filter((flag) => flag !== null);
-  if (flags.length === 0) return null;
+  const candidates: (Flag | null)[] = [
+    status === "draft" ? { text: "Draft", tone: "outline" } : { text: "Handed in", tone: "secondary" },
+    reopenedUntil && reopenedUntil > now ? { text: "Unlocked", tone: "secondary" } : null,
+    analysis === "failed" ? { text: "Analysis failed", tone: "destructive" } : null,
+    analysis === "fallback" ? { text: "General questions", tone: "outline" } : null,
+  ];
+  const flags = candidates.filter((flag) => flag !== null);
   return (
-    <span className="flex flex-wrap gap-x-2 text-[13px]">
+    <span className="flex flex-wrap gap-1.5">
       {flags.map((flag) => (
-        <span key={flag.text} className={flag.tone}>
+        <Badge key={flag.text} variant={flag.tone} className="font-normal">
           {flag.text}
-        </span>
+        </Badge>
       ))}
     </span>
   );

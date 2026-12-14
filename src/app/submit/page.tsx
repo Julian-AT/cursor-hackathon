@@ -8,11 +8,14 @@ import { EYEBROW, HEADING } from "@/components/submit/styles";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { db } from "@/db";
 import { submission } from "@/db/schema";
+import { submissionDeadline } from "@/lib/event-state";
+import { deadlineDay } from "@/lib/event-settings";
 import { listRepoPicker } from "@/lib/github";
 import { getGithubToken, getSession } from "@/lib/session";
 import { toAnalysisView } from "@/lib/submission/analysis";
 import { isSubmissionOpen } from "@/lib/submission/deadline";
 import { payloadAnswers } from "@/lib/submission/fields";
+import { clockVienna } from "@/lib/vienna-time";
 
 export const metadata: Metadata = {
   title: "Submit your project",
@@ -23,14 +26,14 @@ export const metadata: Metadata = {
 };
 
 export default async function SubmitPage() {
-  const session = await getSession();
+  const [session, deadline] = await Promise.all([getSession(), submissionDeadline()]);
 
   if (!session) {
-    return <SubmitShell>{isSubmissionOpen() ? <SignInScreen /> : <ClosedScreen />}</SubmitShell>;
+    return <SubmitShell>{isSubmissionOpen(null, new Date(), deadline) ? <SignInScreen deadline={deadline} /> : <ClosedScreen deadline={deadline} />}</SubmitShell>;
   }
 
   const [mine] = await db.select().from(submission).where(eq(submission.submitterId, session.user.id));
-  const open = isSubmissionOpen(mine?.reopenedUntil ?? null);
+  const open = isSubmissionOpen(mine?.reopenedUntil ?? null, new Date(), deadline);
   const token = mine ? null : await getGithubToken();
   const picker = token ? await listRepoPicker(token) : undefined;
 
@@ -45,11 +48,12 @@ export default async function SubmitPage() {
       initiallySubmitted={mine?.status === "submitted"}
       initialSubmittedAt={mine?.submittedAt?.toISOString() ?? null}
       open={open}
+      deadline={deadline}
     />
   );
 }
 
-function ClosedScreen() {
+function ClosedScreen({ deadline }: { deadline: string }) {
   return (
     <section aria-labelledby="closed-heading" className="flex flex-col items-start gap-8">
       <div className="flex flex-col gap-2">
@@ -57,7 +61,7 @@ function ClosedScreen() {
         <h1 id="closed-heading" className={HEADING}>
           Submissions are closed.
         </h1>
-        <p className="text-base text-muted-foreground">The build ended at 18:00 on Friday, December 18. Thanks to every team that shipped something.</p>
+        <p className="text-base text-muted-foreground">The build ended at {clockVienna(new Date(deadline))} on {deadlineDay(deadline)}. Thanks to every team that shipped something.</p>
       </div>
       <Link href="/" className={buttonVariants({ variant: "outline", size: "lg" })}>
         Back to the event

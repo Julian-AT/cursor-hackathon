@@ -37,10 +37,10 @@ export function PitchOrder({ finalists }: { finalists: { id: string; name: strin
   };
   return (
     <div className="flex flex-col gap-2">
-      <ol className="divide-y divide-v-line border-y border-v-line text-[13px]">
+      <ol className="divide-y divide-border text-[13px]">
         {order.map((team, index) => (
           <li key={team.id} className="flex h-10 items-center gap-3">
-            <span className="w-5 text-right text-muted-foreground tabular-nums">{index + 1}</span>
+            <span className="w-5 text-right text-muted-foreground num">{index + 1}</span>
             <span className="min-w-0 flex-1 truncate">{team.name}</span>
             <span className="text-muted-foreground">{team.track}</span>
             <Button variant="ghost" size="icon-sm" aria-label={`Move ${team.name} up`} disabled={index === 0} onClick={() => move(index, -1)}>

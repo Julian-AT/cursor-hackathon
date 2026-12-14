@@ -1,6 +1,7 @@
 import { completeness, matchesView, teamFlags, type TeamView, visibleFlags } from "@/lib/admin/flags";
 import { teamDirectory } from "@/lib/admin/queries";
 import type { SubmissionFilters } from "@/lib/admin/submissions";
+import { submissionDeadline } from "@/lib/event-state";
 import { listJudges, roundEvaluations } from "@/lib/judging/queries";
 import { coverage, type TeamCoverage } from "@/lib/judging/progress";
 
@@ -12,7 +13,7 @@ const NO_JUDGES: TeamCoverage = { assigned: 0, done: 0, states: [], full: false,
  * towards a team's coverage, as in `distribute()`; `admin` false keeps the judging and unlock flags out.
  */
 export async function loadTeams(filters: SubmissionFilters, admin: boolean, now: Date = new Date()) {
-  const [rows, all, judges] = await Promise.all([teamDirectory(filters), roundEvaluations("track"), listJudges()]);
+  const [rows, all, judges, deadline] = await Promise.all([teamDirectory(filters), roundEvaluations("track"), listJudges(), submissionDeadline()]);
   const current = new Set(judges.map((judge) => judge.id));
   const evaluations = all.filter((evaluation) => current.has(evaluation.judgeId));
   const cover = coverage(
@@ -21,7 +22,7 @@ export async function loadTeams(filters: SubmissionFilters, admin: boolean, now:
   );
   const teams = rows.map(({ payload, ...row }) => {
     const judgesOfTeam = cover.get(row.id) ?? NO_JUDGES;
-    const flags = visibleFlags(teamFlags({ ...row, judges: judgesOfTeam.assigned }, now), admin);
+    const flags = visibleFlags(teamFlags({ ...row, judges: judgesOfTeam.assigned }, now, deadline), admin);
     return { ...row, judges: judgesOfTeam, flags, completeness: row.status === "draft" ? completeness(payload) : null };
   });
   return { teams, evaluations };

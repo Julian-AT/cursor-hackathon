@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { setUnlock } from "@/app/backstage/(app)/admin/submissions/actions";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { UNLOCK_MINUTES } from "@/lib/admin/submissions";
@@ -23,30 +24,27 @@ export function UnlockControl({ submissionId, left }: UnlockControlProps) {
     });
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       {left ? (
-        <p className="flex items-center justify-between gap-2 text-sm">
-          <span>Unlocked · {left}</span>
-          <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(0)}>
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <Badge variant="secondary" className="font-normal">
+              Unlocked
+            </Badge>
+            <span className="num text-muted-foreground">{left}</span>
+          </span>
+          <Button variant="outline" size="sm" disabled={pending} onClick={() => run(0)}>
             Lock
           </Button>
-        </p>
+        </div>
       ) : null}
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-muted-foreground" title="From 18:00, or from now if later">
-          {left ? "Extend" : "Unlock for"}
-        </span>
-        <div role="group" aria-label="Unlock for" className="inline-flex divide-x divide-v-line rounded-md ring-1 ring-v-line">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted-foreground">{left ? "Extend" : "Unlock for"}</span>
+        <div role="group" aria-label={left ? "Extend by" : "Unlock for"} className="flex flex-wrap gap-1.5">
           {UNLOCK_MINUTES.map((minutes) => (
-            <button
-              key={minutes}
-              type="button"
-              disabled={pending}
-              onClick={() => run(minutes)}
-              className="h-7 px-2.5 text-[13px] tabular-nums transition-colors duration-150 first:rounded-l-md last:rounded-r-md hover:bg-muted disabled:opacity-50"
-            >
+            <Button key={minutes} variant="outline" size="sm" disabled={pending} onClick={() => run(minutes)} className="num">
               {minutes < 60 ? `${minutes}m` : `${minutes / 60}h`}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

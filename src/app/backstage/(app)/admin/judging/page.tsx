@@ -5,7 +5,6 @@ import { PhaseControl } from "@/components/dashboard/judging/PhaseControl";
 import { ProgressTab } from "@/components/dashboard/judging/ProgressTab";
 import { RankingTab } from "@/components/dashboard/judging/RankingTab";
 import { PageBody, PageHeader } from "@/components/dashboard/PageHeader";
-import { Progress } from "@/components/ui/progress";
 import { requireStaff } from "@/lib/access";
 import { loadJudgingBoard } from "@/lib/judging/board";
 import { eventPhase } from "@/lib/phase";
@@ -24,24 +23,24 @@ export default async function JudgingPage({ searchParams }: { searchParams: Prom
   const params = await searchParams;
   const tab: Tab = TABS.find((t) => t.id === params.tab)?.id ?? "progress";
   const board = await loadJudgingBoard();
-  const { state, trackEvaluations, teams, cover, now } = board;
+  const { state, trackEvaluations, now } = board;
   const finals = trackEvaluations.filter((e) => e.status === "final").length;
-  const full = teams.filter((team) => cover.get(team.id)?.full).length;
 
   return (
     <>
       <PageHeader
-        title="Judging"
-        meta={`${eventPhase(state, now).label} · ${finals}/${trackEvaluations.length} scores · ${full}/${teams.length} teams done`}
+        title="Judging control"
+        meta={`${eventPhase(state, now).label} · ${finals}/${trackEvaluations.length} scores final`}
         actions={
           <>
-            <Freshness seconds={15} renderedAt={now.toISOString()} />
+            <span className="hidden sm:contents">
+              <Freshness seconds={15} renderedAt={now.toISOString()} />
+            </span>
             <PhaseControl next={board.next} canReopen={board.canReopen} />
           </>
         }
         tabs={TABS.map((t) => ({ href: `/backstage/admin/judging${t.id === "progress" ? "" : `?tab=${t.id}`}`, label: t.label, active: tab === t.id }))}
       />
-      <Progress value={trackEvaluations.length ? (finals / trackEvaluations.length) * 100 : 0} aria-label={`${finals} of ${trackEvaluations.length} track scores final`} />
       <PageBody>
         {tab === "progress" ? <ProgressTab board={board} view={params.view === "judges" ? "judges" : "teams"} /> : null}
         {tab === "ranking" ? <RankingTab board={board} /> : null}

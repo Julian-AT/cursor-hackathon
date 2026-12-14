@@ -14,6 +14,7 @@ export default async function RevealPage() {
     <RevealStage
       steps={revealSteps(state.results ?? results)}
       published={state.results !== null}
+      prizes={state.prizes}
       fingerprint={resultsFingerprint(results)}
       blocker={ready.blocker}
       missing={ready.summary}

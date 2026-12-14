@@ -4,6 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { type Analysis, analysisRun, evaluation, eventState, submission } from "@/db/schema";
+import { submissionDeadline } from "@/lib/event-state";
 import { getRepo, getTopLanguages, getViewer, listRepoPicker, parseRepoInput, type RepoPicker } from "@/lib/github";
 import { getGithubToken, getSession } from "@/lib/session";
 import { type AnalysisView, toAnalysisView } from "@/lib/submission/analysis";
@@ -36,12 +37,13 @@ export async function chooseRepo(input: string): Promise<ChooseRepoResult> {
   const token = tokenResult.value;
   if (!token) return { ok: false, reason: "signed-out" };
 
-  const [repo, { login }, [mine]] = await Promise.all([
+  const [repo, { login }, [mine], deadline] = await Promise.all([
     getRepo(fullName, token),
     getViewer(token),
     db.select().from(submission).where(eq(submission.submitterId, session.user.id)),
+    submissionDeadline(),
   ]);
-  if (!isSubmissionOpen(mine?.reopenedUntil ?? null)) return { ok: false, reason: "closed" };
+  if (!isSubmissionOpen(mine?.reopenedUntil ?? null, new Date(), deadline)) return { ok: false, reason: "closed" };
   // Scores belong to the project the judges saw; a new repo under the same submission would inherit them.
   if (mine && mine.repoId !== repo?.id && (await db.select({ id: evaluation.id }).from(evaluation).where(eq(evaluation.submissionId, mine.id)).limit(1)).length) {
     return { ok: false, reason: "judged" };
@@ -88,6 +90,16 @@ async function ownSubmission(userId: string) {
   return mine ?? null;
 }
 
+/** The signed-in user's submission and whether it can still change, read together. */
+async function ownOpenSubmission(userId: string) {
+  const [mine, deadline] = await Promise.all([ownSubmission(userId), submissionDeadline()]);
+  return { mine, open: isSubmissionOpen(mine?.reopenedUntil ?? null, new Date(), deadline) };
+}
+
+async function signedOutError(stillOpen: string): Promise<string> {
+  return isSubmissionOpen(null, new Date(), await submissionDeadline()) ? stillOpen : "Submissions are closed.";
+}
+
 /** The signed-in user's public repos, for switching repo mid-flow. */
 export async function listMyRepos(): Promise<RepoPicker> {
   const session = await getSession();
@@ -114,9 +126,9 @@ export type SaveResult = { ok: true } | { ok: false; error: string };
 /** Validates and stores one answer in place (jsonb_set), so concurrent saves of different questions don't overwrite each other. */
 export async function saveAnswer(section: Section, fieldId: string, raw: unknown): Promise<SaveResult> {
   const session = await getSession();
-  if (!session) return { ok: false, error: isSubmissionOpen() ? "You're signed out. Sign in again to keep going." : "Submissions are closed." };
-  const mine = await ownSubmission(session.user.id);
-  if (!isSubmissionOpen(mine?.reopenedUntil ?? null)) return { ok: false, error: "Submissions are closed." };
+  if (!session) return { ok: false, error: await signedOutError("You're signed out. Sign in again to keep going.") };
+  const { mine, open } = await ownOpenSubmission(session.user.id);
+  if (!open) return { ok: false, error: "Submissions are closed." };
   if (!mine) return { ok: false, error: "Pick your repo first." };
   const entry = formFields(mine.payload.ai.questions).find((e) => e.section === section && e.field.id === fieldId);
   if (!entry) return { ok: false, error: "That question isn't part of your submission any more." };
@@ -145,9 +157,9 @@ export type SubmitResult = { ok: true; submittedAt: string } | { ok: false; erro
 /** Re-validates every stored answer and marks the submission as submitted. Stays editable until the deadline. */
 export async function submitSubmission(): Promise<SubmitResult> {
   const session = await getSession();
-  if (!session) return { ok: false, error: isSubmissionOpen() ? "You're signed out. Sign in again to submit." : "Submissions are closed." };
-  const mine = await ownSubmission(session.user.id);
-  if (!isSubmissionOpen(mine?.reopenedUntil ?? null)) return { ok: false, error: "Submissions are closed." };
+  if (!session) return { ok: false, error: await signedOutError("You're signed out. Sign in again to submit.") };
+  const { mine, open } = await ownOpenSubmission(session.user.id);
+  if (!open) return { ok: false, error: "Submissions are closed." };
   if (!mine) return { ok: false, error: "Pick your repo first." };
   if (mine.payload.ai.questions.length === 0) return { ok: false, error: "We're still writing the questions about your repo." };
 
@@ -184,10 +196,10 @@ export async function getAnalysis(): Promise<AnalysisView> {
 export async function skipAnalysis(expectedRepo: string): Promise<AnalysisView> {
   const session = await getSession();
   if (!session) return { status: "idle" };
-  const mine = await ownSubmission(session.user.id);
+  const { mine, open } = await ownOpenSubmission(session.user.id);
   // Another tab may have switched repo: never install questions for a repo this page isn't showing.
   if (!mine || mine.repoFullName !== expectedRepo) return { status: "idle" };
-  if (isSubmissionOpen(mine.reopenedUntil) && mine.payload.ai.questions.length === 0) {
+  if (open && mine.payload.ai.questions.length === 0) {
     const analysis: Analysis = {
       status: "failed",
       runId: crypto.randomUUID(),

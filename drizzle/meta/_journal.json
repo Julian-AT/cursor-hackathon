@@ -43,6 +43,20 @@
       "when": 1797182250016,
       "tag": "0005_judging",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797275283121,
+      "tag": "0006_help_notes_github",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797276253186,
+      "tag": "0007_help_one_active",
+      "breakpoints": true
     }
   ]
 }

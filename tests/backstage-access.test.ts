@@ -1,9 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const session = vi.hoisted(() => ({ current: null as null | { user: Record<string, unknown> } }));
+const viewAs = vi.hoisted(() => ({ current: undefined as string | undefined }));
 
 vi.mock("@/lib/session", () => ({ getSession: async () => session.current, getGithubToken: async () => null }));
 vi.mock("@/lib/auth", () => ({ ADMIN_USER_IDS: ["env-admin"], auth: { api: {} } }));
+vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => (viewAs.current ? { value: viewAs.current } : undefined), set: () => undefined, delete: () => undefined }),
+  headers: async () => new Headers(),
+}));
 /** Any query chain is accepted and only rejects when awaited, so a call that got past the gate fails with "db touched". */
 vi.mock("@/db", () => {
   const chain: object = new Proxy(() => chain, {
@@ -24,6 +30,8 @@ const routeModules = import.meta.glob<Record<string, Action>>("../src/app/backst
 /** Which of the four non-admin roles may call each module's actions; everything else must be refused. */
 const ALLOWED: Record<string, string[]> = {
   "../src/app/backstage/(app)/judging/actions.ts": ["judge"],
+  "../src/app/backstage/(app)/help/actions.ts": ["mentor"],
+  "../src/app/backstage/(app)/search/actions.ts": ["judge", "mentor", "crew"],
 };
 
 const ROLES = ["user", "crew", "mentor", "judge"];
@@ -31,6 +39,33 @@ const DUMMY = ["00000000-0000-0000-0000-000000000000", 15, {}, null, "a reason"]
 
 beforeEach(() => {
   session.current = null;
+  viewAs.current = undefined;
+});
+
+describe("previewing another role", () => {
+  it("narrows an admin previewing as judge: admin actions refuse, scoring passes the gate", async () => {
+    const admin = await actionModules["../src/app/backstage/(app)/admin/judging/actions.ts"]();
+    const judging = await actionModules["../src/app/backstage/(app)/judging/actions.ts"]();
+    signInAs("admin");
+    viewAs.current = "judge";
+    await expect(admin.setJudgingOpen(true)).rejects.toThrow("Not allowed");
+    await expect(judging.saveScores("00000000-0000-0000-0000-000000000000", {}, "")).rejects.toThrow("db touched");
+  });
+
+  it("ignores a forged preview cookie on a judge", async () => {
+    const admin = await actionModules["../src/app/backstage/(app)/admin/judging/actions.ts"]();
+    signInAs("judge");
+    viewAs.current = "admin";
+    await expect(admin.setJudgingOpen(true)).rejects.toThrow("Not allowed");
+  });
+
+  it("lets an admin switch back while previewing, and refuses a role it may not preview", async () => {
+    const { setViewAs } = await actionModules["../src/app/backstage/(app)/actions.ts"]();
+    signInAs("admin");
+    viewAs.current = "judge";
+    await expect(setViewAs(null)).resolves.toEqual({ ok: true });
+    await expect(setViewAs("admin")).resolves.toMatchObject({ ok: false });
+  });
 });
 
 describe("backstage server actions", () => {

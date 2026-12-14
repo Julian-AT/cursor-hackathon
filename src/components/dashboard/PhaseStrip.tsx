@@ -1,31 +1,47 @@
+import { CheckIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import type { EventPhase, Phase } from "@/lib/phase";
 import { cn } from "@/lib/utils";
 
-const STEPS: { phase: Phase; label: string }[] = [
-  { phase: "build", label: "Build" },
-  { phase: "judging", label: "Track judging" },
-  { phase: "final", label: "Final" },
-  { phase: "ceremony", label: "Ceremony" },
+const STEPS: { phase: Phase; label: string; time: string }[] = [
+  { phase: "build", label: "Build", time: "until the deadline" },
+  { phase: "judging", label: "Track judging", time: "after the build" },
+  { phase: "final", label: "Final", time: "finalists pitch" },
+  { phase: "ceremony", label: "Ceremony", time: "results" },
 ];
 
-/** Build → Track judging → Final → Ceremony, the current step in white with its detail. */
+/** Build → Track judging → Final → Ceremony as a vertical stepper; the current step carries its detail. */
 export function PhaseStrip({ phase, detail }: { phase: EventPhase; detail: string | null }) {
   const current = STEPS.findIndex((step) => step.phase === phase.phase);
+  const live = phase.open || phase.phase === "build";
   return (
-    <ol aria-label="Event phase" className="grid grid-cols-2 gap-px overflow-hidden border-y border-v-line sm:grid-cols-4">
+    <ol aria-label="Event phase" className="flex flex-col">
       {STEPS.map((step, index) => {
         const active = index === current;
+        const done = index < current;
         return (
-          <li
-            key={step.phase}
-            aria-current={active ? "step" : undefined}
-            className={cn("flex flex-col gap-0.5 py-2.5 pr-4 text-sm", active ? "text-foreground" : index < current ? "text-muted-foreground" : "text-muted-foreground/60")}
-          >
-            <span className="flex items-center gap-2">
-              <span aria-hidden="true" className={cn("size-1.5 rounded-full", active ? (phase.open || step.phase === "build" ? "bg-foreground" : "ring-1 ring-foreground") : "bg-v-line")} />
-              {step.label}
+          <li key={step.phase} aria-current={active ? "step" : undefined} className="relative flex gap-3 pb-4 last:pb-0">
+            {index < STEPS.length - 1 ? (
+              <span aria-hidden="true" className={cn("absolute top-6 bottom-0 left-[11px] w-px", done ? "bg-foreground/40" : "bg-border")} />
+            ) : null}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "relative flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] ring-1",
+                active ? "bg-foreground text-background ring-foreground" : done ? "bg-muted text-foreground ring-foreground/30" : "text-muted-foreground ring-border",
+              )}
+            >
+              {done ? <CheckIcon className="size-3.5" /> : index + 1}
             </span>
-            {active ? <span className="pl-3.5 text-xs text-muted-foreground tabular-nums">{detail ?? phase.label}</span> : null}
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
+              <span className="flex items-center gap-2 text-sm">
+                <span className={active ? "font-medium text-foreground" : "text-muted-foreground"}>{step.label}</span>
+                {active ? (
+                  <Badge variant={live ? "default" : "outline"}>{live ? "Live" : step.phase === "ceremony" ? "Published" : "Closed"}</Badge>
+                ) : null}
+              </span>
+              <span className="num text-xs text-muted-foreground">{active ? (detail ?? phase.label) : step.time}</span>
+            </div>
           </li>
         );
       })}

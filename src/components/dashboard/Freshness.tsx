@@ -11,7 +11,7 @@ import { AutoRefresh } from "@/components/dashboard/AutoRefresh";
  */
 export function Freshness({ seconds, renderedAt }: { seconds: number; renderedAt: string }) {
   return (
-    <span className="inline-flex items-center gap-1 text-xs tabular-nums">
+    <span className="inline-flex items-center gap-1 text-xs num">
       <AutoRefresh seconds={seconds} />
       <Clock key={renderedAt} seconds={seconds} />
       <RefreshButton />
@@ -30,7 +30,7 @@ function Clock({ seconds }: { seconds: number }) {
 
   const age = Math.max(0, Math.floor((now - stamp) / 1000));
   const text = age < 5 ? "Updated just now" : age < 60 ? `Updated ${age} s ago` : `Updated ${Math.floor(age / 60)} min ago`;
-  return <span className={age > seconds * 3 ? "text-destructive" : "text-muted-foreground"}>{text}</span>;
+  return <span className={age > seconds * 3 ? "text-destructive" : "hidden text-muted-foreground sm:inline"}>{text}</span>;
 }
 
 function RefreshButton() {

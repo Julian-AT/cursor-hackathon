@@ -5,7 +5,7 @@ import { admin, magicLink } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/schema";
-import { inviteEmail, magicLinkEmail, sendEmail } from "@/lib/email";
+import { type Inviter, inviteEmail, magicLinkEmail, sendEmail } from "@/lib/email";
 import { ac, effectiveRoles, isStaff, roles } from "@/lib/roles";
 
 /** Users who are admins regardless of their stored role; bootstraps the first admin on an existing account. */
@@ -13,6 +13,13 @@ export const ADMIN_USER_IDS = (process.env.ADMIN_USER_IDS ?? "")
   .split(",")
   .map((id) => id.trim())
   .filter(Boolean);
+
+function parseInviter(value: unknown): Inviter | null {
+  if (!value || typeof value !== "object") return null;
+  const { name, email, image } = value as Record<string, unknown>;
+  if (typeof name !== "string" || typeof email !== "string") return null;
+  return { name, email, image: typeof image === "string" ? image : null };
+}
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg" }),
@@ -68,10 +75,15 @@ export const auth = betterAuth({
         if (!known || known.banned || !isStaff(effectiveRoles(known.role, known.id, ADMIN_USER_IDS))) return;
         try {
           // Only the invite action (a server call, no Request) may ask for the briefing email.
-          const invite = !ctx?.request && metadata?.invite && typeof metadata.invite === "object" ? (metadata.invite as { name?: unknown; roles?: unknown }) : null;
+          const invite = !ctx?.request && metadata?.invite && typeof metadata.invite === "object" ? (metadata.invite as { name?: unknown; roles?: unknown; inviter?: unknown }) : null;
           const content =
             invite && typeof invite.name === "string" && Array.isArray(invite.roles)
-              ? inviteEmail(invite.name, invite.roles.filter((role): role is string => typeof role === "string"), url)
+              ? inviteEmail(
+                  invite.name,
+                  invite.roles.filter((role): role is string => typeof role === "string"),
+                  url,
+                  parseInviter(invite.inviter),
+                )
               : magicLinkEmail(url);
           await sendEmail({ to: email, ...content });
         } catch (error) {

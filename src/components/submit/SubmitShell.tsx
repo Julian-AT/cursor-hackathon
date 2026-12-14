@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import "@/components/sites/verity/verity.css";
+import { HelpButton } from "./HelpButton";
 
 interface SubmitShellProps {
   /** Back goes to the previous screen when given, otherwise to the homepage. */
@@ -54,7 +55,8 @@ export function SubmitShell({ onBack, onNext, progress, step, section, wide, chi
             {back}
           </Link>
         )}
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <HelpButton />
           {step ? (
             <p className="font-mono text-xs text-muted-foreground tabular-nums">
               {section ? <span className="hidden sm:inline">{section} · </span> : null}

@@ -2,6 +2,7 @@ import { and, count, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { db } from "@/db";
 import { type Analysis, analysisRun, submission } from "@/db/schema";
+import { submissionDeadline } from "@/lib/event-state";
 import { getHeadSha, getRepo, type Repo } from "@/lib/github";
 import { packRepo } from "@/lib/repo-pack";
 import { getGithubToken, getSession } from "@/lib/session";
@@ -73,11 +74,11 @@ async function runAnalysis(submissionId: string, base: Analysis, repo: Repo, tok
 export async function POST(): Promise<Response> {
   const session = await getSession();
   if (!session) return Response.json({ error: "Signed out" }, { status: 401 });
-  const [mine] = await db.select().from(submission).where(eq(submission.submitterId, session.user.id));
+  const [[mine], deadline] = await Promise.all([db.select().from(submission).where(eq(submission.submitterId, session.user.id)), submissionDeadline()]);
   if (!mine) return Response.json({ error: "Pick a repo first" }, { status: 409 });
 
   const current = toAnalysisView(mine.analysis, mine.payload.ai.questions);
-  if (current.status !== "idle" || !isSubmissionOpen(mine.reopenedUntil)) return Response.json(current);
+  if (current.status !== "idle" || !isSubmissionOpen(mine.reopenedUntil, new Date(), deadline)) return Response.json(current);
 
   // With AI off no repo is read, so a missing GitHub token doesn't matter.
   const token = aiDisabled() ? "" : await getGithubToken();

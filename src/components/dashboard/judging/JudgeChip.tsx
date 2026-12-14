@@ -34,7 +34,7 @@ export function JudgeChip({ evaluationId, judge, state, score, canReopen }: Judg
       >
         <Dot state={state} />
         <span className="max-w-28 truncate">{judge}</span>
-        {score ? <span className="text-muted-foreground tabular-nums">{score}</span> : null}
+        {score ? <span className="text-muted-foreground num">{score}</span> : null}
       </PopoverTrigger>
       <PopoverContent align="start" className="dark w-56 font-sans">
         <p className="text-sm">

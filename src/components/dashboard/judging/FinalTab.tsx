@@ -1,38 +1,39 @@
+import { CheckIcon } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { publishResults, resetFinal, startFinal, unpublishResults } from "@/app/backstage/(app)/admin/judging/actions";
 import { ActionButton, ConfirmDialog } from "@/components/dashboard/Actions";
 import { EmptyLine } from "@/components/dashboard/EmptyLine";
 import { FinalistsForm } from "@/components/dashboard/JudgingAdmin";
+import { Section } from "@/components/dashboard/Section";
 import { Dot } from "@/components/dashboard/StatusDots";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { JudgingBoard } from "@/lib/judging/board";
 import { topPerTrack } from "@/lib/judging/results";
 import { TRACK_TITLES, trackShort } from "@/lib/tracks";
-import { cn } from "@/lib/utils";
 import { relativeVienna } from "@/lib/vienna-time";
 import { PitchOrder } from "./JudgeControls";
 
-function Step({ n, title, meta, done, action, children }: { n: number; title: string; meta?: ReactNode; done?: boolean; action?: ReactNode; children: ReactNode }) {
+function Step({ n, title, done }: { n: number; title: string; done: boolean }) {
   return (
-    <section className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 gap-y-2">
-      <span
-        aria-hidden="true"
-        className={cn("flex size-6 items-center justify-center rounded-full text-xs tabular-nums ring-1", done ? "bg-foreground text-background ring-foreground" : "text-muted-foreground ring-v-line")}
-      >
-        {n}
-      </span>
-      <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h2 className="flex items-baseline gap-2 text-sm font-medium">
-          {title}
-          {meta ? <span className="font-normal text-muted-foreground tabular-nums">{meta}</span> : null}
-        </h2>
-        {action}
-      </div>
-      <div className="col-start-2 flex min-w-0 flex-col gap-3">{children}</div>
-    </section>
+    <span className="flex items-center gap-2">
+      <Badge variant={done ? "default" : "outline"} className="size-5 px-0 num">
+        {done ? (
+          <>
+            <CheckIcon aria-hidden="true" />
+            <span className="sr-only">{n}, done:</span>
+          </>
+        ) : (
+          n
+        )}
+      </Badge>
+      {title}
+    </span>
   );
 }
+
+const LINK = buttonVariants({ variant: "outline", size: "sm" });
 
 export function FinalTab({ board }: { board: JudgingBoard }) {
   const { state, judges, finalists, finalEvaluations, finalRank, finalCover, trackRanks, teamById, cover, ready, now } = board;
@@ -40,10 +41,16 @@ export function FinalTab({ board }: { board: JudgingBoard }) {
   const ordered = finalists.map((id) => teamById.get(id)).filter((team) => team !== undefined);
   const finalScores = finalEvaluations.filter((e) => e.status === "final").length;
   const judgesInFinal = judges.filter((judge) => finalEvaluations.some((e) => e.judgeId === judge.id));
+  const startBlocker = finalists.length === 0 ? "Pick finalists first." : state.judgingOpen ? "Close judging first." : null;
+  const publishable = ready.blocker === null && ready.complete;
 
   return (
-    <div className="flex max-w-5xl flex-col gap-10">
-      <Step n={1} title="Finalists" meta={`${finalists.length} picked${started ? " · fixed" : ""}`} done={finalists.length > 0}>
+    <>
+      <Section
+        title={<Step n={1} title="Finalists" done={finalists.length > 0} />}
+        meta={`${finalists.length} picked`}
+        description={started ? "Fixed: the final has started." : "Tick teams by hand, or take the top 1, 2 or 3 of every track. Partial: not every judge has finalized, so the rank may still move."}
+      >
         <FinalistsForm
           key={`${state.finalists.join(",")}:${state.finalStartedAt ?? ""}`}
           locked={started}
@@ -55,25 +62,29 @@ export function FinalTab({ board }: { board: JudgingBoard }) {
               track,
               rank: row.rank,
               partial: !cover.get(row.submissionId)?.full,
-              label: `${teamById.get(row.submissionId)?.name ?? "Untitled"}${row.average === null ? "" : ` · ${row.average.toFixed(1)}%`}`,
+              label: teamById.get(row.submissionId)?.name ?? "Untitled",
+              score: row.average === null ? null : `${row.average.toFixed(1)}%`,
             })),
           )}
         />
-      </Step>
+      </Section>
 
-      <Step n={2} title="Pitch order" meta="judges' final queue and the MC sheet follow it" done={finalists.length > 0}>
+      <Section title={<Step n={2} title="Pitch order" done={finalists.length > 0} />} description="The judges' final queue and the MC sheet follow this order.">
         {ordered.length === 0 ? (
           <EmptyLine>Pick finalists first.</EmptyLine>
         ) : (
           <PitchOrder key={finalists.join(",")} finalists={ordered.map((team) => ({ id: team.id, name: team.name ?? "Untitled", track: trackShort(team.track) }))} />
         )}
-      </Step>
+      </Section>
 
-      <Step
-        n={3}
-        title="Start final"
-        meta={started && state.finalStartedAt ? `started ${relativeVienna(new Date(state.finalStartedAt), now)} · ${finalEvaluations.length} assignments` : null}
-        done={started}
+      <Section
+        title={<Step n={3} title="Start final" done={started} />}
+        meta={started ? `${finalEvaluations.length} assignments` : null}
+        description={
+          started && state.finalStartedAt
+            ? `Started ${relativeVienna(new Date(state.finalStartedAt), now)}.`
+            : "Every present judge gets every finalist except their own team."
+        }
         action={
           started || state.finalists.length ? (
             <ConfirmDialog
@@ -98,14 +109,19 @@ export function FinalTab({ board }: { board: JudgingBoard }) {
               label="Start final"
               title="Start the final?"
               consequence="Every present judge gets every finalist except their own team; finalists and track scores are frozen. Scoring stays closed until you open it."
-              disabled={finalists.length === 0 || state.judgingOpen}
+              variant={startBlocker ? "outline" : "default"}
+              disabled={startBlocker !== null}
             />
-            {state.judgingOpen ? <span className="text-sm text-muted-foreground">Close judging first.</span> : null}
+            {startBlocker ? <span className="text-sm text-muted-foreground">{startBlocker}</span> : null}
           </div>
         )}
-      </Step>
+      </Section>
 
-      <Step n={4} title="Final scoring" meta={started ? `${finalScores}/${finalEvaluations.length} scores · ${state.judgingOpen ? "open" : "closed"}` : null} done={started && finalScores === finalEvaluations.length && finalScores > 0}>
+      <Section
+        title={<Step n={4} title="Final scoring" done={started && finalScores === finalEvaluations.length && finalScores > 0} />}
+        meta={started ? `${finalScores}/${finalEvaluations.length} final` : null}
+        action={started ? <Badge variant={state.judgingOpen ? "default" : "outline"}>{state.judgingOpen ? "Open" : "Closed"}</Badge> : null}
+      >
         {!started ? (
           <EmptyLine>Starts with the final.</EmptyLine>
         ) : (
@@ -128,9 +144,11 @@ export function FinalTab({ board }: { board: JudgingBoard }) {
               <TableBody>
                 {ordered.map((team) => (
                   <TableRow key={team.id} className="h-10">
-                    <TableCell className="max-w-56 truncate pl-0">
+                    <TableCell className="max-w-40 truncate pl-0 md:max-w-56">
                       {team.name ?? "Untitled"}
-                      <span className="ml-2 text-muted-foreground">{finalCover.get(team.id)?.done ?? 0}/{finalCover.get(team.id)?.assigned ?? 0}</span>
+                      <span className="ml-2 text-muted-foreground num">
+                        {finalCover.get(team.id)?.done ?? 0}/{finalCover.get(team.id)?.assigned ?? 0}
+                      </span>
                     </TableCell>
                     {judgesInFinal.map((judge) => {
                       const cell = finalEvaluations.find((e) => e.judgeId === judge.id && e.submissionId === team.id);
@@ -146,14 +164,12 @@ export function FinalTab({ board }: { board: JudgingBoard }) {
             </Table>
           </div>
         )}
-      </Step>
+      </Section>
 
-      <Step
-        n={5}
-        title="Final ranking"
-        done={finalRank.some((row) => row.rank !== null)}
+      <Section
+        title={<Step n={5} title="Final ranking" done={finalRank.some((row) => row.rank !== null)} />}
         action={
-          <Link href="/backstage/admin/judging/export?round=final" className="text-xs text-muted-foreground underline underline-offset-4" prefetch={false}>
+          <Link href="/backstage/admin/judging/export?round=final" className={LINK} prefetch={false}>
             Final CSV
           </Link>
         }
@@ -162,46 +178,41 @@ export function FinalTab({ board }: { board: JudgingBoard }) {
           <EmptyLine>No finalists yet.</EmptyLine>
         ) : (
           <Table className="text-[13px]">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="w-10 pl-0">#</TableHead>
+                <TableHead>Finalist</TableHead>
+                <TableHead className="hidden md:table-cell">Track</TableHead>
+                <TableHead className="hidden md:table-cell">Scores</TableHead>
+                <TableHead className="pr-0 text-right">Score</TableHead>
+              </TableRow>
+            </TableHeader>
             <TableBody>
               {finalRank.map((row) => {
                 const team = teamById.get(row.submissionId);
                 return (
                   <TableRow key={row.submissionId} className="h-10">
-                    <TableCell className="w-10 pl-0 tabular-nums">{row.rank ?? "—"}</TableCell>
-                    <TableCell>{team?.name ?? "Untitled"}</TableCell>
-                    <TableCell className="text-muted-foreground">{trackShort(team?.track)}</TableCell>
-                    <TableCell className="text-muted-foreground tabular-nums">
+                    <TableCell className="pl-0 num">{row.rank ?? "—"}</TableCell>
+                    <TableCell className="max-w-40 truncate md:max-w-72">{team?.name ?? "Untitled"}</TableCell>
+                    <TableCell className="hidden text-muted-foreground md:table-cell">{trackShort(team?.track)}</TableCell>
+                    <TableCell className="hidden text-muted-foreground num md:table-cell">
                       {row.done}/{row.assigned}
                     </TableCell>
-                    <TableCell className="pr-0 text-right tabular-nums">{row.average === null ? "—" : `${row.average.toFixed(1)}%`}</TableCell>
+                    <TableCell className="pr-0 text-right num">{row.average === null ? "—" : `${row.average.toFixed(1)}%`}</TableCell>
                   </TableRow>
                 );
               })}
             </TableBody>
           </Table>
         )}
-      </Step>
+      </Section>
 
-      <Step
-        n={6}
-        title="Publish to /results"
-        meta={state.results ? `live since ${relativeVienna(new Date(state.results.publishedAt), now)}` : null}
-        done={state.results !== null}
-        action={
-          <span className="flex gap-4 text-xs text-muted-foreground">
-            <Link href="/backstage/admin/judging/preview" className="underline underline-offset-4">
-              Preview
-            </Link>
-            <Link href="/backstage/mc" className="underline underline-offset-4">
-              MC sheet
-            </Link>
-            <Link href="/backstage/reveal" className="underline underline-offset-4">
-              Reveal
-            </Link>
-          </span>
-        }
+      <Section
+        title={<Step n={6} title="Publish to /results" done={state.results !== null} />}
+        description={ready.blocker ?? ready.summary ?? undefined}
+        action={state.results ? <Badge>Live</Badge> : <Badge variant="outline">Not public</Badge>}
+        contentClassName="flex flex-col gap-4"
       >
-        {ready.blocker ? <p className="text-sm text-muted-foreground">{ready.blocker}</p> : ready.summary ? <p className="text-sm text-foreground">{ready.summary}</p> : null}
         <div className="flex flex-wrap items-center gap-3">
           <ConfirmDialog
             key={state.results ? "republish" : "publish"}
@@ -209,7 +220,8 @@ export function FinalTab({ board }: { board: JudgingBoard }) {
             label={state.results ? "Publish again" : "Publish results"}
             title={state.results ? "Replace the published results?" : "Publish the results?"}
             consequence={state.results ? "/results switches to the winners from the current scores." : "/results shows the track winners and the final's top three to everyone."}
-            disabled={ready.blocker !== null || !ready.complete}
+            variant={publishable ? "default" : "outline"}
+            disabled={!publishable}
           />
           {!ready.blocker && !ready.complete ? (
             <ConfirmDialog
@@ -218,19 +230,31 @@ export function FinalTab({ board }: { board: JudgingBoard }) {
               label="Publish anyway…"
               title="Publish with scores missing?"
               consequence={`${ready.summary}. The winners come from the scores that are final now.`}
-              variant="link"
+              variant="ghost"
             />
           ) : null}
           {state.results ? (
-            <>
-              <ConfirmDialog key="unpublish" action={unpublishResults} label="Unpublish…" title="Unpublish the results?" consequence="/results shows “coming” again." variant="ghost" destructive />
-              <Link href="/results" className="text-sm text-muted-foreground underline underline-offset-4">
-                /results
-              </Link>
-            </>
+            <ConfirmDialog key="unpublish" action={unpublishResults} label="Unpublish…" title="Unpublish the results?" consequence="/results shows “coming” again." variant="ghost" destructive />
+          ) : null}
+          {state.results ? <span className="text-sm text-muted-foreground">Live since {relativeVienna(new Date(state.results.publishedAt), now)}</span> : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+          <Link href="/backstage/admin/judging/preview" className={LINK}>
+            Preview
+          </Link>
+          <Link href="/backstage/mc" className={LINK}>
+            MC sheet
+          </Link>
+          <Link href="/backstage/reveal" className={LINK}>
+            Reveal
+          </Link>
+          {state.results ? (
+            <Link href="/results" className={LINK}>
+              /results
+            </Link>
           ) : null}
         </div>
-      </Step>
-    </div>
+      </Section>
+    </>
   );
 }

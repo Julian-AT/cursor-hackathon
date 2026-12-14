@@ -31,6 +31,15 @@ const VIEWBOX = "0 0 4901.29 532.09";
 const SIZES = { md: "h-6", lg: "h-8" } as const;
 
 
+/** The Cursor cube alone (the lockup's first path), transparent, in the current text colour. */
+export function CursorMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 466.73 532.09" className={className} fill="currentColor" aria-hidden="true">
+      <path d={LOCKUP_PATHS[0]} />
+    </svg>
+  );
+}
+
 /** Cursor lockup extended with HACKATHON in matching lettering. */
 export function Logo({ size = "md", className }: { size?: keyof typeof SIZES; className?: string }) {
   return (

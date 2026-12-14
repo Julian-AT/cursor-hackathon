@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from "@/components/ui/item";
 import { Spinner } from "@/components/ui/spinner";
+import { SUBMISSION_DEADLINE } from "@/lib/site";
 import { answerKey, type Answers, formatAnswer, type SectionField } from "@/lib/submission/fields";
+import { clockVienna } from "@/lib/vienna-time";
 import { EnterHint } from "./EnterHint";
 import { HEADING } from "./styles";
 
@@ -19,6 +21,8 @@ interface ReviewScreenProps {
   submitting: boolean;
   submitted: boolean;
   error: string | null;
+  /** The effective deadline (ISO). */
+  deadline?: string;
 }
 
 interface Row {
@@ -29,7 +33,7 @@ interface Row {
 }
 
 /** Every answer, grouped like the form, each with its own Edit; then Submit. */
-export function ReviewScreen({ repoFullName, fields, answers, onEdit, onEditRepo, onSubmit, submitting, submitted, error }: ReviewScreenProps) {
+export function ReviewScreen({ repoFullName, fields, answers, onEdit, onEditRepo, onSubmit, submitting, submitted, error, deadline = SUBMISSION_DEADLINE }: ReviewScreenProps) {
   const row = ({ section, field }: SectionField, index: number): Row => ({
     key: answerKey(section, field.id),
     prompt: field.prompt,
@@ -54,7 +58,7 @@ export function ReviewScreen({ repoFullName, fields, answers, onEdit, onEditRepo
           {onSubmit ? "Everything look right?" : "Your submission"}
         </h2>
         <p className="text-muted-foreground">
-          {onSubmit ? "Check your answers before you send them. You can still change them until 18:00." : "Submissions are closed."}
+          {onSubmit ? `Check your answers before you send them. You can still change them until ${clockVienna(new Date(deadline))}.` : "Submissions are closed."}
         </p>
       </div>
       <div className="-mx-1 flex min-h-0 flex-col gap-6 overflow-y-auto overscroll-contain px-1 pb-4 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]">

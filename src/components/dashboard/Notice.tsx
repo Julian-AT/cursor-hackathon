@@ -12,10 +12,10 @@ import { NOTICE_MAX } from "@/lib/event-state";
 /** The staff notice line shown on top of every backstage page. */
 export function NoticeBar({ text, time }: { text: string; time: string }) {
   return (
-    <div role="status" className="flex items-center gap-2 border-b border-v-line bg-muted/40 px-4 py-2 text-sm text-foreground tab:px-6">
+    <div role="status" className="flex items-center gap-2 border-b border-border bg-muted/60 px-4 py-2 text-sm text-foreground md:rounded-t-xl md:px-6">
       <MegaphoneIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1">{text}</span>
-      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{time}</span>
+      <span className="shrink-0 text-xs text-muted-foreground num">{time}</span>
     </div>
   );
 }
@@ -38,7 +38,7 @@ export function NoticeForm({ current }: { current: string | null }) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-1">
       <div className="flex gap-2">
-        <Input aria-label="Notice for all staff" maxLength={NOTICE_MAX} placeholder="Notice for all staff, e.g. Final starts 19:15 in H1" value={text} onChange={(event) => setText(event.target.value)} className="h-8" />
+        <Input aria-label="Notice for all staff" maxLength={NOTICE_MAX} placeholder="e.g. Final starts 19:15 in H1" value={text} onChange={(event) => setText(event.target.value)} className="h-8" />
         <Button type="submit" size="sm" disabled={pending || text.trim() === (current ?? "")} className="h-8">
           {pending ? <Spinner data-icon="inline-start" /> : null}
           Post

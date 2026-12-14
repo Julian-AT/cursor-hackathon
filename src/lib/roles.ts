@@ -91,3 +91,17 @@ export function roleLabel(userRoles: readonly Role[]): string {
   const staff = userRoles.filter((role) => role !== "user");
   return (staff.length > 0 ? staff : userRoles).map((role) => ROLE_LABELS[role]).join(" · ");
 }
+
+/**
+ * The staff roles an admin may preview Backstage as: the other staff roles, each only if one of the account's own roles
+ * already holds every permission it has, so a preview only ever narrows. Nobody else may preview.
+ */
+export function previewableRoles(actual: readonly Role[]): StaffRole[] {
+  if (!actual.includes("admin")) return [];
+  return STAFF_ROLES.filter((role) => role !== "admin" && actual.some((own) => roles[own].authorize(roles[role].statements).success));
+}
+
+/** The role to preview as, if `requested` names one the account may preview; null means its own view. */
+export function previewRole(actual: readonly Role[], requested: string | null | undefined): StaffRole | null {
+  return previewableRoles(actual).find((role) => role === requested) ?? null;
+}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { EmptyLine } from "@/components/dashboard/EmptyLine";
+import { AUDIT_ACTIONS } from "@/lib/audit-actions";
 import { clockVienna, formatVienna, relativeVienna } from "@/lib/vienna-time";
 
 export interface AuditEntry {
@@ -14,36 +15,6 @@ export interface AuditEntry {
   targetName: string | null;
 }
 
-const ACTIONS: Record<string, string> = {
-  "submission.correct": "corrected",
-  "submission.unlock": "unlocked",
-  "submission.lock": "locked",
-  "submission.table": "set the table of",
-  "user.invite": "invited",
-  "user.access": "changed the access of",
-  "judging.open": "opened judging",
-  "judging.close": "closed judging",
-  "judging.distribute": "distributed judges",
-  "judging.assign": "assigned a judge",
-  "judging.revoke": "revoked an assignment",
-  "judging.reopen": "reopened an evaluation",
-  "judging.recuse": "handed back a team they know",
-  "judging.release": "released a judge's open teams",
-  "judging.present": "marked a judge present",
-  "judging.absent": "marked a judge absent",
-  "judging.pitch-order": "changed the pitch order",
-  "judging.withdraw": "withdrew a team from judging",
-  "judging.restore": "put a team back into judging",
-  "judging.reset-track": "reset the track round",
-  "submission.bulk-unlock": "unlocked teams in bulk",
-  "notice.post": "posted the notice",
-  "notice.clear": "cleared the notice",
-  "judging.finalists": "picked the finalists",
-  "judging.final": "started the final",
-  "judging.reset-final": "reset the final",
-  "results.publish": "published the results",
-  "results.unpublish": "unpublished the results",
-};
 
 function describe(entry: AuditEntry): string {
   const field = typeof entry.data?.field === "string" ? ` ${entry.data.field.split(".").at(-1)}` : "";
@@ -82,11 +53,11 @@ export function AuditList({ entries, linkTargets = false }: { entries: AuditEntr
         const detail = describe(entry);
         return (
           <li key={entry.id} className="flex min-h-9 items-baseline gap-3 py-2 text-sm">
-            <time dateTime={entry.createdAt.toISOString()} title={formatVienna(entry.createdAt)} className="w-20 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+            <time dateTime={entry.createdAt.toISOString()} title={formatVienna(entry.createdAt)} className="num w-24 shrink-0 text-xs text-muted-foreground">
               {relativeVienna(entry.createdAt, now)}
             </time>
             <p className="min-w-0 text-foreground">
-              {entry.actorName ?? "Someone"} {ACTIONS[entry.action] ?? entry.action}{" "}
+              {entry.actorName ?? "Someone"} {AUDIT_ACTIONS[entry.action] ?? entry.action}{" "}
               {target(entry, linkTargets)}
               {detail ? <span className="text-muted-foreground"> · {detail}</span> : null}
               {entry.reason ? <span className="text-muted-foreground"> · “{entry.reason}”</span> : null}

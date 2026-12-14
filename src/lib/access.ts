@@ -1,7 +1,8 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { ADMIN_USER_IDS } from "@/lib/auth";
-import { effectiveRoles, homeFor, isStaff, type Permissions, type Role, rolesAllow } from "@/lib/roles";
+import { effectiveRoles, homeFor, isStaff, type Permissions, previewRole, type Role, rolesAllow, type StaffRole } from "@/lib/roles";
 import { getSession } from "@/lib/session";
 
 export interface Viewer {
@@ -9,15 +10,31 @@ export interface Viewer {
   name: string;
   email: string;
   image: string | null;
+  /** What this request may see and do: the account's roles, or the one role it previews. */
   roles: Role[];
+  /** The account's own roles, preview or not. */
+  actualRoles: Role[];
+  viewingAs: StaffRole | null;
 }
+
+/** Names the role an account previews Backstage as; `previewRole` ignores any value it may not use. */
+export const VIEW_AS_COOKIE = "backstage-view-as";
 
 /** The signed-in user with effective roles (participants included), or null. Only this file and the sign-in page call it. */
 export const getViewer = cache(async (): Promise<Viewer | null> => {
   const session = await getSession();
   if (!session || session.user.banned) return null;
-  const roles = effectiveRoles(session.user.role, session.user.id, ADMIN_USER_IDS);
-  return { id: session.user.id, name: session.user.name, email: session.user.email, image: session.user.image ?? null, roles };
+  const actualRoles = effectiveRoles(session.user.role, session.user.id, ADMIN_USER_IDS);
+  const viewingAs = previewRole(actualRoles, (await cookies()).get(VIEW_AS_COOKIE)?.value);
+  return {
+    id: session.user.id,
+    name: session.user.name,
+    email: session.user.email,
+    image: session.user.image ?? null,
+    roles: viewingAs ? [viewingAs] : actualRoles,
+    actualRoles,
+    viewingAs,
+  };
 });
 
 export function can(viewer: Viewer, permissions: Permissions): boolean {

@@ -4,6 +4,7 @@ import { ShuffleIcon, UserPlusIcon } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { assignJudge, distributeJudges, reopenEvaluation, revokeEvaluation, setFinalists } from "@/app/backstage/(app)/admin/judging/actions";
 import { InlineConfirm, Outcome, useAction } from "@/components/dashboard/Actions";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -15,10 +16,10 @@ export function DistributeForm() {
   const [perTeam, setPerTeam] = useState("2");
   const { pending, result, run } = useAction();
   return (
-    <span className="flex flex-col items-end gap-1">
-      <span className="flex items-center gap-2">
+    <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-center gap-2">
         <Select value={perTeam} onValueChange={(value) => value && setPerTeam(value)}>
-          <SelectTrigger aria-label="Judges per team" size="sm" className="w-32">
+          <SelectTrigger aria-label="Judges per team" className="w-32">
             <SelectValue>{(value: string) => `${value} per team`}</SelectValue>
           </SelectTrigger>
           <SelectContent className="dark p-1 font-sans">
@@ -29,13 +30,14 @@ export function DistributeForm() {
             ))}
           </SelectContent>
         </Select>
-        <Button size="sm" disabled={pending} title="Fills gaps. Keeps existing scores." onClick={() => run(() => distributeJudges(Number(perTeam)))}>
+        <Button disabled={pending} onClick={() => run(() => distributeJudges(Number(perTeam)))}>
           {pending ? <Spinner data-icon="inline-start" /> : <ShuffleIcon data-icon="inline-start" />}
           Distribute
         </Button>
-      </span>
+        <span className="text-sm text-muted-foreground">Fills gaps, keeps existing scores.</span>
+      </div>
       <Outcome result={result} />
-    </span>
+    </div>
   );
 }
 
@@ -57,7 +59,7 @@ export function AssignForm({ judges, teams }: { judges: Option[]; teams: Option[
     <form onSubmit={submit} className="flex flex-col gap-2">
       <div className="flex flex-col gap-2 sm:flex-row">
         <Select value={judgeId} onValueChange={setJudgeId}>
-          <SelectTrigger aria-label="Judge" className="sm:w-56">
+          <SelectTrigger aria-label="Judge" className="w-full sm:w-56">
             <SelectValue>{(id: string | null) => label(judges, id, "Judge")}</SelectValue>
           </SelectTrigger>
           <SelectContent alignItemWithTrigger={false} className="dark p-1 font-sans">
@@ -69,7 +71,7 @@ export function AssignForm({ judges, teams }: { judges: Option[]; teams: Option[
           </SelectContent>
         </Select>
         <Select value={teamId} onValueChange={setTeamId}>
-          <SelectTrigger aria-label="Team" className="sm:w-72">
+          <SelectTrigger aria-label="Team" className="w-full sm:w-72">
             <SelectValue>{(id: string | null) => label(teams, id, "Team")}</SelectValue>
           </SelectTrigger>
           <SelectContent alignItemWithTrigger={false} className="dark max-h-80 p-1 font-sans">
@@ -110,6 +112,8 @@ export function AssignmentActions({ evaluationId, final }: { evaluationId: strin
 interface Candidate {
   id: string;
   label: string;
+  /** "88.0%", or null before any final score. */
+  score: string | null;
   track: string;
   rank: number | null;
   /** Not every judge has finalized: its rank may still move. */
@@ -143,29 +147,34 @@ export function FinalistsForm({ candidates, selected, locked, top }: FinalistsFo
           Clear
         </Button>
       </div>
-      <div className="grid gap-x-8 gap-y-4 desk:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-6 desk:grid-cols-2">
         {tracks.map((track) => (
-          <fieldset key={track} className="flex flex-col">
+          <fieldset key={track} className="flex min-w-0 flex-col">
             <legend className="mb-1 text-sm font-medium">{track}</legend>
             {candidates
               .filter((c) => c.track === track)
               .map((c) => (
-                <label key={c.id} className="flex h-9 items-center gap-2 border-b border-v-line text-[13px]">
+                <label key={c.id} className="flex min-h-10 items-center gap-2 border-b border-border text-[13px] last:border-b-0">
                   <Checkbox disabled={locked} checked={picked.includes(c.id)} onCheckedChange={(on) => setPicked(on ? [...picked, c.id] : picked.filter((id) => id !== c.id))} />
-                  <span className="w-6 text-right text-muted-foreground tabular-nums">{c.rank ?? "—"}</span>
+                  <span className="w-6 shrink-0 text-right text-muted-foreground num">{c.rank ?? "—"}</span>
                   <span className="min-w-0 flex-1 truncate">{c.label}</span>
-                  {c.partial ? <span className="text-muted-foreground">not fully scored</span> : null}
+                  {c.partial ? (
+                    <Badge variant="outline" className="text-muted-foreground" title="Not fully scored: its rank may still move">
+                      Partial
+                    </Badge>
+                  ) : null}
+                  <span className="w-12 shrink-0 text-right num">{c.score ?? "—"}</span>
                 </label>
               ))}
           </fieldset>
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button size="sm" disabled={pending || locked} onClick={() => run(() => setFinalists(picked))}>
+        <Button size="sm" variant={locked ? "outline" : "default"} disabled={pending || locked} onClick={() => run(() => setFinalists(picked))}>
           {pending ? <Spinner data-icon="inline-start" /> : null}
           Save
         </Button>
-        <span className="text-sm text-muted-foreground tabular-nums">{picked.length} selected</span>
+        <span className="text-sm text-muted-foreground num">{picked.length} selected</span>
         {partial ? <span className="text-sm text-destructive">{partial} picked {partial === 1 ? "team isn't" : "teams aren't"} fully scored</span> : null}
         <Outcome result={result} />
       </div>

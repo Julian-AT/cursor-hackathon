@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { REASON_MIN } from "@/lib/admin/submissions";
 import { type Field as FormField, otherAnswer, type Section } from "@/lib/submission/fields";
 import type { Answer } from "@/lib/submission/question";
+import { cn } from "@/lib/utils";
 
 interface CorrectAnswerDialogProps {
   /** The staff label of the question. */
@@ -23,6 +24,8 @@ interface CorrectAnswerDialogProps {
   section: Section;
   field: FormField;
   value: Answer | undefined;
+  /** Placement of the pencil trigger in the caller's layout. */
+  className?: string;
 }
 
 type Draft = string | string[];
@@ -39,7 +42,7 @@ function toRaw(field: FormField, draft: Draft): unknown {
   return draft;
 }
 
-export function CorrectAnswerDialog({ label, submissionId, section, field, value }: CorrectAnswerDialogProps) {
+export function CorrectAnswerDialog({ label, submissionId, section, field, value, className }: CorrectAnswerDialogProps) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(() => initialDraft(field, value));
   const [reason, setReason] = useState("");
@@ -72,7 +75,10 @@ export function CorrectAnswerDialog({ label, submissionId, section, field, value
             variant="ghost"
             size="icon-sm"
             title="Correct"
-            className="text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+            className={cn(
+              "text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100",
+              className,
+            )}
             aria-label={`Correct: ${label}`}
           />
         }

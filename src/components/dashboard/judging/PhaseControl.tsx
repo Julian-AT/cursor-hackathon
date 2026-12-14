@@ -10,7 +10,7 @@ export function PhaseControl({ next, canReopen }: { next: NextStep; canReopen: b
     <ConfirmDialog
       key="reopen"
       action={setJudgingOpen.bind(null, true)}
-      label="Reopen judging"
+      label="Reopen"
       title="Reopen judging?"
       consequence="Judges can change track scores again until you close it."
       variant="ghost"
@@ -25,7 +25,7 @@ export function PhaseControl({ next, canReopen }: { next: NextStep; canReopen: b
           <ConfirmDialog
             key="reopen-final"
             action={setJudgingOpen.bind(null, true)}
-            label="Reopen final scoring"
+            label="Reopen final"
             title="Reopen final scoring?"
             consequence="Judges can change final scores again until you close it."
             variant="ghost"

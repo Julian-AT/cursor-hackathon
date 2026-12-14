@@ -6,6 +6,8 @@ import { FieldError } from "@/components/ui/field";
 import { Item, ItemContent, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
+import { deadlineDay } from "@/lib/event-settings";
+import { clockVienna } from "@/lib/vienna-time";
 import { EnterHint } from "./EnterHint";
 import { EYEBROW, HEADING } from "./styles";
 
@@ -20,7 +22,7 @@ function GithubMark(props: React.ComponentProps<"svg">) {
   );
 }
 
-export function SignInScreen() {
+export function SignInScreen({ deadline }: { deadline: string }) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -73,7 +75,7 @@ export function SignInScreen() {
         <FieldError>{failed ? "GitHub sign-in didn't start. Try again." : null}</FieldError>
       </div>
       <p className="max-w-[52ch] text-sm text-muted-foreground">
-        One submission per team, open until 18:00 on Friday, December 18. GitHub asks for your public profile and email, never for
+        One submission per team, open until {clockVienna(new Date(deadline))} on {deadlineDay(deadline)}. GitHub asks for your public profile and email, never for
         access to private code.
       </p>
     </section>

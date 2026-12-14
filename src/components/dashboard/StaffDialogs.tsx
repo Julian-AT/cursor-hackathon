@@ -1,11 +1,12 @@
 "use client";
 
-import { EllipsisIcon, MailIcon, PencilIcon, UserPlusIcon } from "lucide-react";
+import { EllipsisIcon, MailIcon, PencilIcon, UserMinusIcon, UserPlusIcon } from "lucide-react";
 import { type FormEvent, useState, useTransition } from "react";
 import { inviteStaff, resendLink, updateStaff } from "@/app/backstage/(app)/admin/people/actions";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -156,10 +157,11 @@ interface PersonMenuProps {
   staff: boolean;
 }
 
-/** The row menu on People: send a sign-in link, edit access. */
+/** The row menu on Access: send a sign-in link, edit access, remove access. */
 export function PersonMenu({ userId, name, roles, tracks, githubLogin, staff }: PersonMenuProps) {
   const initial = (): Access => ({ roles, tracks, githubLogin: githubLogin ?? "" });
   const [open, setOpen] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [access, setAccess] = useState<Access>(initial);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -173,6 +175,13 @@ export function PersonMenu({ userId, name, roles, tracks, githubLogin, staff }: 
       else setError(result.error);
     });
   };
+
+  const remove = () =>
+    startTransition(async () => {
+      const result = await updateStaff(userId, [], tracks, githubLogin ?? "");
+      if (result.ok) setRemoving(false);
+      else setError(result.error);
+    });
 
   const send = () =>
     startTransition(async () => {
@@ -209,8 +218,41 @@ export function PersonMenu({ userId, name, roles, tracks, githubLogin, staff }: 
             <PencilIcon />
             Edit access
           </DropdownMenuItem>
+          {staff ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => {
+                  setError(null);
+                  setRemoving(true);
+                }}
+              >
+                <UserMinusIcon />
+                Remove access
+              </DropdownMenuItem>
+            </>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
+      <AlertDialog open={removing} onOpenChange={setRemoving}>
+        <AlertDialogContent className="dark font-sans">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove {name} from Backstage?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Takes away every staff role: they lose Backstage access on their next click and get no more sign-in links. Scores they gave stay. You can invite them again any time.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {error ? <FieldError>{error}</FieldError> : null}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+            <Button variant="destructive" disabled={pending} onClick={remove}>
+              {pending ? <Spinner data-icon="inline-start" /> : null}
+              Remove access
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="dark font-sans sm:max-w-lg">
           <form onSubmit={submit} className="flex flex-col gap-5">

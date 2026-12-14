@@ -26,19 +26,26 @@ function escapeHtml(value: string): string {
 }
 
 function strong(value: string): string {
-  return `<strong style="font-weight:600">${escapeHtml(value)}</strong>`;
+  return `<strong class="fg" style="font-weight:600;color:#000000">${escapeHtml(value)}</strong>`;
 }
 
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif";
-const FOOTER = "Cursor Hackathon Vienna · Friday, December 18, 2026 · WU Library &amp; Learning Center";
+const EVENT = "Cursor Hackathon Vienna · Friday, December 18, 2026 · WU Library &amp; Learning Center";
 
-// Light is the inline default; clients that honour prefers-color-scheme (Apple Mail, iOS, Outlook.com) switch to
-// the site's dark palette. Gmail ignores it and may invert, so the logo sits on its own dark tile either way.
+// No background anywhere: the email sits on the mail app's own surface, light or dark. Inline colours are the light
+// ones; apps that honour prefers-color-scheme (Apple Mail, iOS, Outlook.com via data-ogsc) switch the text to light.
+// Gmail ignores both and inverts on its own, which works because nothing fixes a background.
 const STYLE = `:root{color-scheme:light dark;supported-color-schemes:light dark}
-@media (prefers-color-scheme:dark){.bg{background:#0d0d0f!important}.card{background:#161618!important;border-color:#2a2a2d!important}
-.fg{color:#ededed!important}.muted{color:#9f9fa6!important}.rule{border-color:#2a2a2d!important}
-.btn{background:#ededed!important}.btn a{color:#0d0d0f!important}}
-@media (max-width:520px){.pad{padding:32px 24px 28px!important}}`;
+@media (prefers-color-scheme:dark){.fg{color:#ededed!important}.muted{color:#a1a1aa!important}.box,.rule{border-color:#2e2e32!important}
+.link{color:#7cb7ff!important}.btn{background:#ededed!important}.btn a{color:#0d0d0f!important}}
+[data-ogsc] .fg{color:#ededed!important}[data-ogsc] .muted{color:#a1a1aa!important}[data-ogsc] .link{color:#7cb7ff!important}`;
+
+export interface Inviter {
+  name: string;
+  email: string;
+  /** An https avatar URL; the avatar row is left out without one. */
+  image: string | null;
+}
 
 interface Page {
   title: string;
@@ -47,38 +54,49 @@ interface Page {
   heading: string;
   /** Trusted HTML, one paragraph each. */
   paragraphs: string[];
+  /** Inviter avatar → Cursor tile, as in an invitation. */
+  avatars?: { image: string; alt: string } | null;
   button: string;
   url: string;
-  note: string;
+  /** Trusted HTML for the small print under the rule. */
+  footer: string[];
 }
 
-function page({ title, preview, heading, paragraphs, button, url, note }: Page): string {
+function page({ title, preview, heading, paragraphs, avatars, button, url, footer }: Page): string {
   const href = escapeHtml(url);
-  const paragraph = (html: string) =>
-    `<p class="fg" style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#0d0d0f">${html}</p>`;
+  const text = (html: string) => `<p class="fg" style="margin:16px 0;font-size:14px;line-height:24px;color:#000000">${html}</p>`;
+  const small = (html: string) => `<p class="muted" style="margin:0 0 8px;font-size:12px;line-height:24px;color:#666666">${html}</p>`;
+  const tile = (size: number) =>
+    `<img src="${SITE_URL}/email/cursor-tile.png" width="${size}" height="${size}" alt="Cursor" style="display:block;border:0;border-radius:${Math.round(size / 4.4)}px">`;
+  const avatarRow = avatars
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0"><tr>
+<td align="right" width="45%"><img src="${escapeHtml(avatars.image)}" width="64" height="64" alt="${escapeHtml(avatars.alt)}" style="display:block;border:0;border-radius:50%"></td>
+<td align="center" width="10%" class="muted" style="font-size:18px;line-height:64px;color:#666666;font-family:${FONT}">&rarr;</td>
+<td align="left" width="45%">${tile(64)}</td>
+</tr></table>`
+    : "";
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
 <title>${escapeHtml(title)}</title><style>${STYLE}</style></head>
-<body class="bg" style="margin:0;padding:0;background:#f4f4f5;font-family:${FONT}">
+<body style="margin:0 auto;padding:0 8px;font-family:${FONT}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(preview)}</div>
-<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5"><tr><td align="center" style="padding:40px 16px">
-<table role="presentation" class="card" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e4e4e7;border-radius:12px">
-<tr><td class="pad" style="padding:40px 44px 32px;font-family:${FONT}">
-<div style="text-align:center;padding-bottom:24px"><img src="${SITE_URL}/email/cursor-tile.png" width="48" height="48" alt="Cursor" style="display:inline-block;border:0;border-radius:11px"></div>
-<h1 class="fg" style="margin:0 0 28px;text-align:center;font-size:24px;line-height:1.3;font-weight:400;letter-spacing:-0.01em;color:#0d0d0f">${heading}</h1>
-${paragraphs.map(paragraph).join("\n")}
-<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:28px auto"><tr>
-<td class="btn" style="background:#0d0d0f;border-radius:8px"><a href="${href}" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:600;color:#ededed;text-decoration:none;font-family:${FONT}">${escapeHtml(button)}</a></td>
+<table role="presentation" class="box" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:465px;margin:40px auto;border:1px solid #eaeaea;border-radius:4px;border-collapse:separate">
+<tr><td style="padding:20px;font-family:${FONT}">
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:32px auto 0"><tr><td>${tile(40)}</td></tr></table>
+<h1 class="fg" style="margin:30px 0;padding:0;text-align:center;font-size:24px;line-height:32px;font-weight:400;color:#000000">${heading}</h1>
+${paragraphs.map(text).join("\n")}
+${avatarRow}
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:32px auto"><tr>
+<td class="btn" style="background:#000000;border-radius:4px"><a href="${href}" style="display:inline-block;padding:12px 20px;font-size:12px;font-weight:600;line-height:16px;color:#ffffff;text-decoration:none;font-family:${FONT}">${escapeHtml(button)}</a></td>
 </tr></table>
-<p class="muted" style="margin:0 0 28px;font-size:13px;line-height:1.6;color:#52525b">or copy and paste this URL into your browser: <a href="${href}" class="fg" style="color:#0d0d0f;word-break:break-all">${href}</a></p>
-<hr class="rule" style="border:0;border-top:1px solid #e4e4e7;margin:0 0 20px">
-<p class="muted" style="margin:0 0 8px;font-size:12px;line-height:1.6;color:#71717a">${escapeHtml(note)}</p>
-<p class="muted" style="margin:0;font-size:12px;line-height:1.6;color:#71717a">${FOOTER}</p>
-</td></tr></table></td></tr></table></body></html>`;
+${text(`or copy and paste this URL into your browser: <a href="${href}" class="link" style="color:#2563eb;text-decoration:none;word-break:break-all">${href}</a>`)}
+<hr class="rule" style="width:100%;margin:26px 0;border:none;border-top:1px solid #eaeaea">
+${footer.map(small).join("\n")}
+</td></tr></table></body></html>`;
 }
 
-/** The sign-in link email: light by default, dark where the mail app follows the device. */
+/** The sign-in link email: the mail app's own background, light or dark text to match it. */
 export function magicLinkEmail(url: string): Omit<Email, "to"> {
   const note = "The link works once and expires in 15 minutes. If you didn't ask for it, you can ignore this email.";
   return {
@@ -88,40 +106,50 @@ export function magicLinkEmail(url: string): Omit<Email, "to"> {
       title: "Sign in to Backstage",
       preview: "Your sign-in link for Backstage. It works once and expires in 15 minutes.",
       heading: `Sign in to ${strong("Backstage")}`,
-      paragraphs: [`Use this link to sign in to Backstage, the staff tool of the ${strong("Cursor Hackathon Vienna")}.`],
-      button: "Sign in",
+      paragraphs: ["Hello,", `use this link to sign in to ${strong("Backstage")}, the staff tool of the ${strong("Cursor Hackathon Vienna")}.`],
+      button: "Sign in to Backstage",
       url,
-      note,
+      footer: [escapeHtml(note), EVENT],
     }),
   };
 }
 
 const ROLE_WORDS: Record<string, string> = { judge: "Judge", mentor: "Mentor", crew: "Crew", admin: "Organiser" };
 
-/** The first email a new staff member gets: what they are, when, and to sign in now on the device they'll use. */
-export function inviteEmail(name: string, roles: readonly string[], url: string): Omit<Email, "to"> {
+/**
+ * The first email a new staff member gets: who invited them, as what, when, and to sign in now on the device they'll
+ * use. With an inviter that has an avatar it shows inviter → Cursor, like a team invitation.
+ */
+export function inviteEmail(name: string, roles: readonly string[], url: string, inviter?: Inviter | null): Omit<Email, "to"> {
   const what = roles.map((role) => ROLE_WORDS[role] ?? role).join(" and ");
   const duty = roles.includes("judge")
     ? "Judging starts after the build ends at 18:00. You score your teams remotely from their submission, repo and demo; the finalists pitch live."
     : "Backstage shows the teams and what needs doing on the day.";
   const device = "Sign in now, on the device you'll use on the day, so you stay signed in.";
   const note = "The link works once and expires in 15 minutes. You can ask for a new one on the sign-in page any time.";
+  const invitedBy = inviter
+    ? `${strong(inviter.name)} (<a href="mailto:${escapeHtml(inviter.email)}" class="link" style="color:#2563eb;text-decoration:none">${escapeHtml(inviter.email)}</a>) has invited you`
+    : "You're invited";
+  const avatar = inviter?.image?.startsWith("https://") ? { image: inviter.image, alt: `${inviter.name}'s picture` } : null;
   return {
     subject: "You're on the Cursor Hackathon Vienna team · Backstage",
-    text: `Hi ${name}, you're on the team of the Cursor Hackathon Vienna on Friday, December 18 (WU Library & Learning Center) as ${what}.\n\n${duty}\n\n${device}\n\n${url}\n\n${note}`,
+    text: `Hi ${name}, ${inviter ? `${inviter.name} (${inviter.email}) has invited you` : "you're invited"} to the team of the Cursor Hackathon Vienna on Friday, December 18 (WU Library & Learning Center) as ${what}.\n\n${duty}\n\n${device}\n\n${url}\n\n${note}`,
     html: page({
       title: "Join the Cursor Hackathon Vienna team",
       preview: `You're on the team as ${what}. Sign in to Backstage on the device you'll use on the day.`,
-      heading: `Join the ${strong("Cursor Hackathon Vienna")} team`,
+      heading: `Join ${strong("Cursor Hackathon Vienna")} on ${strong("Backstage")}`,
       paragraphs: [
-        `Hi ${strong(name)},`,
-        `you're on the team for ${strong("Friday, December 18")} at the WU Library &amp; Learning Center as ${strong(what)}.`,
+        `Hello ${escapeHtml(name)},`,
+        `${invitedBy} to the ${strong("Cursor Hackathon Vienna")} team as ${strong(what)}, on ${strong("Friday, December 18")} at the WU Library &amp; Learning Center.`,
         escapeHtml(duty),
-        escapeHtml(device),
       ],
-      button: "Sign in to Backstage",
+      avatars: avatar,
+      button: "Join the team",
       url,
-      note,
+      footer: [
+        `This invitation was intended for <span class="fg" style="color:#000000">${escapeHtml(name)}</span>. ${escapeHtml(device)} ${escapeHtml(note)} If you were not expecting it, you can ignore this email.`,
+        EVENT,
+      ],
     }),
   };
 }

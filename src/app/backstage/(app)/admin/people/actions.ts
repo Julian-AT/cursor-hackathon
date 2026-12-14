@@ -9,6 +9,7 @@ import { auditLog, staffProfile, user } from "@/db/schema";
 import { assertStaff } from "@/lib/access";
 import { parseAccess, parseStaffInput, storedRoles } from "@/lib/admin/people";
 import { ADMIN_USER_IDS, auth } from "@/lib/auth";
+import type { Inviter } from "@/lib/email";
 import { effectiveRoles, isStaff } from "@/lib/roles";
 import type { ActionResult } from "@/lib/action-result";
 
@@ -20,7 +21,7 @@ function saveProfile(userId: string, tracks: string[], githubLogin: string | nul
     .onConflictDoUpdate({ target: staffProfile.userId, set: { tracks, githubLogin } });
 }
 
-async function sendLink(email: string, invite?: { name: string; roles: string[] }) {
+async function sendLink(email: string, invite?: { name: string; roles: string[]; inviter: Inviter }) {
   await auth.api.signInMagicLink({ body: { email, callbackURL: "/backstage", ...(invite ? { metadata: { invite } } : {}) }, headers: await headers() });
 }
 
@@ -44,9 +45,10 @@ export async function inviteStaff(input: unknown): Promise<ActionResult> {
     saveProfile(created.id, tracks, githubLogin),
     db.insert(auditLog).values({ actorId: admin.id, action: "user.invite", targetId: created.id, data: { email, roles, tracks, githubLogin } }),
   ]);
-  revalidatePath("/backstage/admin/people");
+  revalidatePath("/backstage/staff");
+  revalidatePath("/backstage/staff/access");
   try {
-    await sendLink(email, { name, roles });
+    await sendLink(email, { name, roles, inviter: { name: admin.name, email: admin.email, image: admin.image } });
   } catch (error) {
     // The account exists now; a retry of the invite would say so, so point at "Send link" instead.
     console.error(`[invite] sign-in link to ${email} failed`, error);
@@ -65,6 +67,9 @@ export async function updateStaff(userId: string, roles: unknown, tracks: unknow
   if (target.id === admin.id && !parsed.value.roles.includes("admin") && !ADMIN_USER_IDS.includes(admin.id)) {
     return { ok: false, error: "You can't remove your own admin role. Ask another admin." };
   }
+  if (ADMIN_USER_IDS.includes(target.id) && !parsed.value.roles.includes("admin")) {
+    return { ok: false, error: "This admin is set in the server config (ADMIN_USER_IDS). Remove them there." };
+  }
 
   const role = storedRoles(parsed.value.roles);
   await auth.api.setRole({ body: { userId: target.id, role }, headers: await headers() });
@@ -77,7 +82,8 @@ export async function updateStaff(userId: string, roles: unknown, tracks: unknow
       data: { before: target.role, after: role.join(","), tracks: parsed.value.tracks, githubLogin: parsed.value.githubLogin },
     }),
   ]);
-  revalidatePath("/backstage/admin/people");
+  revalidatePath("/backstage/staff");
+  revalidatePath("/backstage/staff/access");
   return { ok: true };
 }
 

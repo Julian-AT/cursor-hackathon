@@ -35,6 +35,8 @@ interface SubmitFlowProps {
   initiallySubmitted: boolean;
   initialSubmittedAt: string | null;
   open: boolean;
+  /** The effective deadline (ISO), which an admin may have moved. */
+  deadline: string;
 }
 
 /**
@@ -282,12 +284,13 @@ export function SubmitFlow(props: SubmitFlowProps) {
               submitting={submitting}
               submitted={submitted}
               error={error}
+              deadline={props.deadline}
             />
             <UserMenu name={userName} />
           </div>
         ) : null}
 
-        {activeId === DONE ? <DoneScreen projectName={projectName} submittedAt={submittedAt} onReview={() => go(REVIEW)} /> : null}
+        {activeId === DONE ? <DoneScreen projectName={projectName} submittedAt={submittedAt} onReview={() => go(REVIEW)} deadline={props.deadline} /> : null}
       </div>
     </SubmitShell>
   );

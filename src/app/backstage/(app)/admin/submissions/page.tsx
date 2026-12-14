@@ -1,4 +1,4 @@
-import { XIcon } from "lucide-react";
+import { DownloadIcon, XIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BulkUnlockDialog } from "@/components/dashboard/BulkUnlock";
@@ -10,6 +10,8 @@ import { Segmented } from "@/components/dashboard/Segmented";
 import { StatusDots } from "@/components/dashboard/StatusDots";
 import { TeamSearch } from "@/components/dashboard/SubmissionFilters";
 import { TeamFlags } from "@/components/dashboard/TeamFlags";
+import { buttonVariants } from "@/components/ui/button-variants";
+import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { can, requireStaff } from "@/lib/access";
 import { FLAG_LABELS, parseTeamView, type TeamView } from "@/lib/admin/flags";
@@ -49,15 +51,23 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader
-        title="Teams"
+        title="All teams"
         meta={rows.length === teams.length ? teams.length : `${rows.length} of ${teams.length}`}
         actions={
           <>
-            <Freshness seconds={20} renderedAt={now.toISOString()} />
+            <span className="hidden sm:contents">
+              <Freshness seconds={20} renderedAt={now.toISOString()} />
+            </span>
             {stats ? (
               <>
-                <Link href="/backstage/admin/judging/export?round=teams" className="text-xs text-muted-foreground underline underline-offset-4" prefetch={false}>
-                  CSV
+                <Link
+                  href="/backstage/admin/judging/export?round=teams"
+                  prefetch={false}
+                  aria-label="Download CSV"
+                  className={buttonVariants({ variant: "outline", size: "sm", className: "max-sm:w-8 max-sm:px-0" })}
+                >
+                  <DownloadIcon data-icon="inline-start" />
+                  <span className="hidden sm:inline">CSV</span>
                 </Link>
                 <BulkUnlockDialog drafts={stats.total("draft")} total={stats.started} />
               </>
@@ -66,7 +76,7 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
         }
       />
       <PageBody className="gap-4">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Segmented
             label="Status"
             items={[
@@ -106,41 +116,48 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
             )}
           </EmptyLine>
         ) : (
-          <Table className="text-[13px]">
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="pl-0">Project</TableHead>
-                {filters.track ? null : <TableHead className="w-24">Track</TableHead>}
-                {admin ? <TableHead className="w-24">Judges</TableHead> : null}
-                <TableHead>Flags</TableHead>
-                <TableHead className="w-24 pr-0 text-right">Updated</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((team) => (
-                <TableRow key={team.id} className={canOpen ? "relative h-10" : "h-10"}>
-                  <TableCell className="max-w-[28rem] truncate pl-0">
-                    {canOpen ? (
-                      <Link href={`${BASE}/${team.id}`} className="text-foreground after:absolute after:inset-0">
-                        {team.name ?? "Untitled"}
-                      </Link>
-                    ) : (
-                      <span className="text-foreground">{team.name ?? "Untitled"}</span>
-                    )}
-                    <span className="ml-2 font-mono text-xs text-muted-foreground">{team.repoFullName}</span>
-                  </TableCell>
-                  {filters.track ? null : <TableCell className="text-muted-foreground">{trackShort(team.track)}</TableCell>}
-                  {admin ? <TableCell>{team.status === "submitted" ? <StatusDots states={team.judges.states} /> : null}</TableCell> : null}
-                  <TableCell>
-                    <TeamFlags team={team} now={now} />
-                  </TableCell>
-                  <TableCell className="pr-0 text-right text-muted-foreground">
-                    <RelativeTime date={team.updatedAt} now={now} />
-                  </TableCell>
+          <Card className="gap-0 py-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="pl-4">Project</TableHead>
+                  {filters.track ? null : <TableHead className="hidden w-24 md:table-cell">Track</TableHead>}
+                  {admin ? <TableHead className="hidden w-24 md:table-cell">Judges</TableHead> : null}
+                  <TableHead className="pr-4 text-right md:pr-2 md:text-left">Flags</TableHead>
+                  <TableHead className="hidden w-28 pr-4 text-right md:table-cell">Updated</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {rows.map((team) => (
+                  <TableRow key={team.id} className={canOpen ? "relative h-12 md:h-10" : "h-12 md:h-10"}>
+                    <TableCell className="w-full max-w-0 pl-4 md:w-auto md:max-w-[28rem]">
+                      <div className="flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-2">
+                        {canOpen ? (
+                          <Link href={`${BASE}/${team.id}`} className="truncate font-medium text-foreground after:absolute after:inset-0">
+                            {team.name ?? "Untitled"}
+                          </Link>
+                        ) : (
+                          <span className="truncate font-medium text-foreground">{team.name ?? "Untitled"}</span>
+                        )}
+                        <span className="truncate text-xs text-muted-foreground">
+                          {filters.track ? null : <span className="md:hidden">{trackShort(team.track)} · </span>}
+                          <span className="font-mono">{team.repoFullName}</span>
+                        </span>
+                      </div>
+                    </TableCell>
+                    {filters.track ? null : <TableCell className="hidden text-muted-foreground md:table-cell">{trackShort(team.track)}</TableCell>}
+                    {admin ? <TableCell className="hidden md:table-cell">{team.status === "submitted" ? <StatusDots states={team.judges.states} /> : null}</TableCell> : null}
+                    <TableCell className="pr-4 md:pr-2">
+                      <TeamFlags team={team} now={now} />
+                    </TableCell>
+                    <TableCell className="hidden pr-4 text-right text-muted-foreground md:table-cell">
+                      <RelativeTime date={team.updatedAt} now={now} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
         )}
       </PageBody>
     </>

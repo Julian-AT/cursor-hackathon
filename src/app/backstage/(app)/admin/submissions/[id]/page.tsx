@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AuditList } from "@/components/dashboard/AuditList";
 import { CorrectAnswerDialog } from "@/components/dashboard/CorrectAnswerDialog";
+import { TeamNotes } from "@/components/dashboard/help/TeamNotes";
 import { EmptyLine } from "@/components/dashboard/EmptyLine";
 import { PageBody, PageHeader } from "@/components/dashboard/PageHeader";
 import { RelativeTime } from "@/components/dashboard/RelativeTime";
@@ -12,6 +13,7 @@ import { AssignmentActions } from "@/components/dashboard/JudgingAdmin";
 import { WithdrawControl } from "@/components/dashboard/judging/Withdraw";
 import { Dot } from "@/components/dashboard/StatusDots";
 import { UnlockControl } from "@/components/dashboard/UnlockControl";
+import { Badge } from "@/components/ui/badge";
 import { can, requireStaff } from "@/lib/access";
 import { getSubmission, recentAudit } from "@/lib/admin/queries";
 import { getEventState } from "@/lib/event-state";
@@ -39,19 +41,31 @@ export default async function SubmissionDetailPage({ params }: { params: Promise
   const analysis = row.analysis;
 
   const answerList = (section: "fixed" | "ai") => (
-    <dl className="flex flex-col divide-y divide-v-line border-y border-v-line">
+    <dl className="flex flex-col divide-y divide-v-line">
       {fields
         .filter((entry) => entry.section === section)
         .map(({ field }) => {
           const value = answers[answerKey(section, field.id)];
           const label = section === "fixed" ? staffLabel(field) : field.prompt;
           return (
-            <div key={field.id} className="group grid gap-1 py-2.5 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-4">
-              <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="text-sm whitespace-pre-wrap text-foreground">
+            <div
+              key={field.id}
+              className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-0.5 py-2.5 first:pt-0 last:pb-0 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-x-4"
+            >
+              <dt className="col-start-1 row-start-1 text-sm text-muted-foreground">{label}</dt>
+              <dd className="col-start-1 row-start-2 text-sm whitespace-pre-wrap text-foreground sm:col-start-2 sm:row-start-1">
                 {value === undefined ? <span className="text-muted-foreground">—</span> : formatAnswer(field, value)}
               </dd>
-              {admin ? <CorrectAnswerDialog label={label} submissionId={row.id} section={section} field={field} value={value} /> : null}
+              {admin ? (
+                <CorrectAnswerDialog
+                  label={label}
+                  submissionId={row.id}
+                  section={section}
+                  field={field}
+                  value={value}
+                  className="col-start-2 row-span-2 row-start-1 -my-1 sm:col-start-3 sm:row-span-1"
+                />
+              ) : null}
             </div>
           );
         })}
@@ -64,31 +78,23 @@ export default async function SubmissionDetailPage({ params }: { params: Promise
         title={name}
         meta={`${track ?? "No track"} · @${row.submitterLogin}`}
         actions={
-          <a href={`https://github.com/${row.repoFullName}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground">
-            {row.repoFullName}
-            <ExternalLinkIcon className="size-3.5" />
+          <a
+            href={`https://github.com/${row.repoFullName}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-w-0 items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground"
+          >
+            <span className="truncate">{row.repoFullName}</span>
+            <ExternalLinkIcon className="size-3.5 shrink-0" />
           </a>
         }
       />
-      <PageBody className="desk:grid desk:grid-cols-[minmax(0,1fr)_20rem] desk:items-start">
-        <div className="flex min-w-0 flex-col gap-8">
-          <Section title="Answers">{answerList("fixed")}</Section>
-          <Section title="AI summary" meta={analysis?.commitSha ? `${analysis.status} · ${analysis.commitSha.slice(0, 7)}` : analysis?.status}>
-            {analysis?.summary ? (
-              <p className="text-sm whitespace-pre-wrap text-foreground">{analysis.summary}</p>
-            ) : (
-              <EmptyLine>{analysis?.status === "running" ? "Still running." : analysis?.status === "failed" ? `Failed: ${analysis.error ?? "no details"}` : "None yet."}</EmptyLine>
-            )}
-          </Section>
-          <Section title="Repo Q&A">{row.payload.ai.questions.length > 0 ? answerList("ai") : <EmptyLine>None yet.</EmptyLine>}</Section>
-        </div>
-
-        <div className="flex flex-col gap-8">
+      <PageBody className="desk:grid desk:grid-cols-[minmax(0,1fr)_22rem] desk:grid-rows-[auto_1fr] desk:items-start">
+        <div className="flex min-w-0 flex-col gap-6 desk:col-start-2 desk:row-start-1">
           <Section title="Status">
-            <dl className="grid grid-cols-[6rem_1fr] gap-y-2 text-sm">
+            <dl className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 text-sm">
               <dt className="text-muted-foreground">State</dt>
               <dd>
-                {row.status === "submitted" ? "Handed in" : null}
                 <SubmissionStatus
                   status={row.status}
                   reopenedUntil={admin ? row.reopenedUntil : null}
@@ -96,6 +102,10 @@ export default async function SubmissionDetailPage({ params }: { params: Promise
                   now={now}
                 />
               </dd>
+              <dt className="text-muted-foreground">Track</dt>
+              <dd className="truncate">{track ?? "—"}</dd>
+              <dt className="text-muted-foreground">By</dt>
+              <dd className="truncate font-mono text-xs">@{row.submitterLogin}</dd>
               <dt className="text-muted-foreground">Handed in</dt>
               <dd>{row.submittedAt ? <RelativeTime date={row.submittedAt} now={now} /> : "—"}</dd>
               <dt className="text-muted-foreground">Updated</dt>
@@ -107,38 +117,62 @@ export default async function SubmissionDetailPage({ params }: { params: Promise
           {admin ? (
             <>
               <Section title="Judging" meta={judges.length ? `${judges.filter((j) => j.status === "final").length}/${judges.length} final` : null}>
-                {judges.length === 0 ? (
-                  <EmptyLine>No judge yet.</EmptyLine>
-                ) : (
-                  <ul className="flex flex-col divide-y divide-v-line border-y border-v-line text-sm">
-                    {judges.map((judge) => {
-                      const score = judge.status === "final" ? scorePercent(judge.scores) : null;
-                      return (
-                        <li key={judge.id} className="flex min-h-10 items-center gap-2 py-1">
-                          <Dot state={judge.status} />
-                          <span className="min-w-0 flex-1 truncate">
-                            {judge.judgeName}
-                            {judge.round === "final" ? <span className="text-muted-foreground"> · final</span> : null}
-                          </span>
-                          <span className="text-muted-foreground tabular-nums">{score === null ? "" : `${score.toFixed(0)}%`}</span>
-                          {judge.round === "final" || !state?.finalStartedAt ? <AssignmentActions evaluationId={judge.id} final={judge.status === "final"} /> : null}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-                {state && !state.finalStartedAt && !state.results ? <WithdrawControl submissionId={row.id} withdrawn={state.withdrawn.includes(row.id)} /> : null}
-                {state && (state.finalStartedAt || state.results) && state.withdrawn.includes(row.id) ? <p className="text-sm">Withdrawn from judging</p> : null}
+                <div className="flex flex-col gap-3">
+                  {judges.length === 0 ? (
+                    <EmptyLine>No judge yet.</EmptyLine>
+                  ) : (
+                    <ul className="flex flex-col divide-y divide-v-line text-sm">
+                      {judges.map((judge) => {
+                        const score = judge.status === "final" ? scorePercent(judge.scores) : null;
+                        return (
+                          <li key={judge.id} className="flex min-h-10 items-center gap-2 py-1 first:pt-0 last:pb-0">
+                            <Dot state={judge.status} />
+                            <span className="min-w-0 flex-1 truncate">
+                              {judge.judgeName}
+                              {judge.round === "final" ? <span className="text-muted-foreground"> · final</span> : null}
+                            </span>
+                            <span className="text-muted-foreground num">{score === null ? "" : `${score.toFixed(0)}%`}</span>
+                            {judge.round === "final" || !state?.finalStartedAt ? <AssignmentActions evaluationId={judge.id} final={judge.status === "final"} /> : null}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                  {state && !state.finalStartedAt && !state.results ? <WithdrawControl submissionId={row.id} withdrawn={state.withdrawn.includes(row.id)} /> : null}
+                  {state && (state.finalStartedAt || state.results) && state.withdrawn.includes(row.id) ? (
+                    <Badge variant="outline" className="font-normal">
+                      Withdrawn from judging
+                    </Badge>
+                  ) : null}
+                </div>
               </Section>
-              <Section title="Unlock">
+              <Section title="Unlock" description="Counted from the deadline, or from now if later.">
                 <UnlockControl submissionId={row.id} left={left} />
-              </Section>
-              <Section title="History">
-                <AuditList entries={history} />
               </Section>
             </>
           ) : null}
         </div>
+
+        <div className="flex min-w-0 flex-col gap-6 desk:col-start-1 desk:row-span-2 desk:row-start-1">
+          <Section title="Answers">{answerList("fixed")}</Section>
+          <Section title="AI summary" meta={analysis?.commitSha ? `${analysis.status} · ${analysis.commitSha.slice(0, 7)}` : analysis?.status}>
+            {analysis?.summary ? (
+              <p className="text-sm whitespace-pre-wrap text-foreground">{analysis.summary}</p>
+            ) : (
+              <EmptyLine>{analysis?.status === "running" ? "Still running." : analysis?.status === "failed" ? `Failed: ${analysis.error ?? "no details"}` : "None yet."}</EmptyLine>
+            )}
+          </Section>
+          <Section title="Repo Q&A">{row.payload.ai.questions.length > 0 ? answerList("ai") : <EmptyLine>None yet.</EmptyLine>}</Section>
+        </div>
+
+        <div className="min-w-0 desk:col-start-2">
+          <TeamNotes submissionId={row.id} />
+        </div>
+        {admin ? (
+          <Section title="History" className="desk:col-start-2 desk:row-start-2">
+            <AuditList entries={history} />
+          </Section>
+        ) : null}
       </PageBody>
     </>
   );

@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { submission } from "@/db/schema";
+import { submissionDeadline } from "@/lib/event-state";
 import { getContributorLogins, getFilePaths, getReadme, getRepo, parseRepoInput } from "@/lib/github";
 import { getGithubToken, getSession } from "@/lib/session";
 import { isSubmissionOpen } from "@/lib/submission/deadline";
@@ -98,9 +99,10 @@ export async function POST(request: Request): Promise<Response> {
   const session = await getSession();
   if (!session) return Response.json({ error: "Signed out" }, { status: 401 });
   // Every step that can run at once does: this route's latency is what the user waits for.
-  const [[first], token] = await Promise.all([
+  const [[first], token, deadline] = await Promise.all([
     db.select().from(submission).where(eq(submission.submitterId, session.user.id)),
     getGithubToken(),
+    submissionDeadline(),
   ]);
   if (first && sameRepo(first.repoFullName, target)) {
     const stored = first.payload.suggestions;
@@ -108,7 +110,7 @@ export async function POST(request: Request): Promise<Response> {
     if (state === "done" && stored) return once(stored.values);
     if (state === "running") return waitForOtherRun(first.id, first.repoFullName);
   }
-  if (aiDisabled() || !isSubmissionOpen(first?.reopenedUntil ?? null)) return once({});
+  if (aiDisabled() || !isSubmissionOpen(first?.reopenedUntil ?? null, new Date(), deadline)) return once({});
 
   const lookup = lookUp(target, token);
   const mine = await waitForPick(session.user.id, target, first);

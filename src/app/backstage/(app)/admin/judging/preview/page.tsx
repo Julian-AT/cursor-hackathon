@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { EyeIcon } from "lucide-react";
 import Link from "next/link";
 import { PageBody, PageHeader } from "@/components/dashboard/PageHeader";
 import { ResultsView } from "@/components/results/ResultsView";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { requireStaff } from "@/lib/access";
 import { currentResults } from "@/lib/judging/board";
@@ -17,7 +20,6 @@ export default async function PreviewPage() {
     <>
       <PageHeader
         title="Preview"
-        meta={state.results ? "a different version is live on /results" : "not public"}
         actions={
           <>
             <Link href="/backstage/mc" className={buttonVariants({ variant: "ghost", size: "sm" })}>
@@ -30,7 +32,14 @@ export default async function PreviewPage() {
         }
       />
       <PageBody className="max-w-4xl">
-        {ready.blocker || ready.summary ? <p className="text-sm text-muted-foreground">{ready.blocker ?? `${ready.summary}; these scores aren't in the preview.`}</p> : null}
+        <Alert role="status">
+          <EyeIcon />
+          <AlertTitle className="flex flex-wrap items-center gap-2">
+            What Publish would show now
+            {state.results ? <Badge>Another version is live</Badge> : <Badge variant="outline">Not public</Badge>}
+          </AlertTitle>
+          {ready.blocker || ready.summary ? <AlertDescription>{ready.blocker ?? `${ready.summary}; these scores aren't in the preview.`}</AlertDescription> : null}
+        </Alert>
         <ResultsView results={results} />
       </PageBody>
     </>

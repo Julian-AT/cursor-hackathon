@@ -7,6 +7,7 @@ import { auditLog, eventState, submission } from "@/db/schema";
 import { assertStaff } from "@/lib/access";
 import { getSubmission } from "@/lib/admin/queries";
 import { planBulkUnlock, planCorrection, unlockUntil } from "@/lib/admin/submissions";
+import { submissionDeadline } from "@/lib/event-state";
 import { jsonbPath } from "@/lib/submission/jsonb";
 import type { ActionResult } from "@/lib/action-result";
 
@@ -64,7 +65,7 @@ export async function setUnlock(submissionId: string, minutes: number): Promise<
   const admin = await assertStaff({ submission: ["unlock"] });
   const target = await getSubmission(submissionId);
   if (!target) return NOT_FOUND;
-  const until = minutes === 0 ? null : unlockUntil(minutes, new Date(), undefined, undefined, target.reopenedUntil);
+  const until = minutes === 0 ? null : unlockUntil(minutes, new Date(), await submissionDeadline(), undefined, target.reopenedUntil);
   if (minutes !== 0 && !until) return { ok: false, error: "Pick one of the offered durations." };
 
   const { rows } = await db.execute(sql`
@@ -89,7 +90,7 @@ export async function setUnlock(submissionId: string, minutes: number): Promise<
  */
 export async function bulkUnlock(scope: unknown, minutes: unknown, reason: unknown): Promise<ActionResult> {
   const admin = await assertStaff({ submission: ["unlock"] });
-  const plan = planBulkUnlock(scope, minutes, reason);
+  const plan = planBulkUnlock(scope, minutes, reason, new Date(), await submissionDeadline());
   if (!plan.ok) return plan;
   const until = utc(plan.until);
   // One statement: a draft handing in meanwhile isn't caught by "drafts", and the audit row lists exactly the teams changed.

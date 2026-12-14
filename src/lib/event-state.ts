@@ -1,7 +1,9 @@
-import { inArray, sql } from "drizzle-orm";
+import { count, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { eventState } from "@/db/schema";
+import { eventState, submission } from "@/db/schema";
+import { effectiveDeadline, type Prizes } from "@/lib/event-settings";
 import type { PublishedResults } from "@/lib/judging/results";
+import type { ScheduleItem } from "@/lib/schedule";
 
 /** Every event-wide switch with its default; rows exist only once an admin changes one. */
 export interface EventState {
@@ -19,6 +21,11 @@ export interface EventState {
   presentJudges: string[];
   /** Submissions taken out of judging (duplicates, test entries): no judges, no ranking, no results. */
   withdrawn: string[];
+  /** An admin's submission deadline (ISO); null keeps `SUBMISSION_DEADLINE`. Read it through `submissionDeadline()`. */
+  deadlineOverride: string | null;
+  /** An admin's run of show; null keeps `DEFAULT_RUN_OF_SHOW`. */
+  runOfShow: ScheduleItem[] | null;
+  prizes: Prizes;
 }
 
 export const NOTICE_MAX = 200;
@@ -29,7 +36,7 @@ export interface StaffNotice {
   at: string;
 }
 
-const DEFAULTS: EventState = { judgingOpen: false, judgingStartedAt: null, finalStartedAt: null, finalists: [], results: null, notice: null, presentJudges: [], withdrawn: [] };
+const DEFAULTS: EventState = { judgingOpen: false, judgingStartedAt: null, finalStartedAt: null, finalists: [], results: null, notice: null, presentJudges: [], withdrawn: [], deadlineOverride: null, runOfShow: null, prizes: {} };
 const KEYS = Object.keys(DEFAULTS) as (keyof EventState)[];
 
 export async function getEventState(): Promise<EventState> {
@@ -43,4 +50,16 @@ export function setEventState<K extends keyof EventState>(key: K, value: EventSt
   // Drizzle sends a JS null as SQL NULL; the column holds JSON, so "no value" is the JSON literal null.
   const json = value === null ? sql`'null'::jsonb` : value;
   return db.insert(eventState).values({ key, value: json }).onConflictDoUpdate({ target: eventState.key, set: { value: json } });
+}
+
+/** The effective submission deadline (ISO): the admin's override, else `SUBMISSION_DEADLINE`. One row read. */
+export async function submissionDeadline(): Promise<string> {
+  const [row] = await db.select({ value: eventState.value }).from(eventState).where(eq(eventState.key, "deadlineOverride" satisfies keyof EventState));
+  return effectiveDeadline(typeof row?.value === "string" ? row.value : null);
+}
+
+/** Teams that started but haven't handed in: the ones a deadline moved into the past would close. */
+export async function countDrafts(): Promise<number> {
+  const [row] = await db.select({ drafts: count() }).from(submission).where(eq(submission.status, "draft"));
+  return row?.drafts ?? 0;
 }
