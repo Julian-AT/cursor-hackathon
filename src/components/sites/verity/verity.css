@@ -138,7 +138,7 @@
   z-index: 1;
   padding: 1px;
   border-radius: inherit;
-  background: radial-gradient(300px circle at var(--mx) var(--my), color-mix(in oklab, #ededed 80%, transparent), color-mix(in oklab, #ededed 18%, transparent) 45%, transparent 75%);
+  background: radial-gradient(300px circle at var(--mx) var(--my), color-mix(in oklab, #ededed 28%, transparent), color-mix(in oklab, #ededed 8%, transparent) 45%, transparent 75%);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -158,7 +158,7 @@
 .v-spotlight-fill {
   position: absolute;
   inset: 0;
-  background: radial-gradient(320px circle at var(--mx) var(--my), color-mix(in oklab, #ededed 7%, transparent), transparent 65%);
+  background: radial-gradient(320px circle at var(--mx) var(--my), color-mix(in oklab, #ededed 3.5%, transparent), transparent 65%);
   opacity: 0;
   transition: opacity 400ms ease;
   pointer-events: none;
