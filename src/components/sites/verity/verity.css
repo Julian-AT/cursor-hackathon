@@ -124,3 +124,52 @@
     animation: none;
   }
 }
+
+/* Spotlight cards: a light that follows the cursor across the grid, drawn on every card's border and inside the hovered one. */
+.v-spotlight-card {
+  --mx: -1000px;
+  --my: -1000px;
+}
+
+.v-spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(300px circle at var(--mx) var(--my), color-mix(in oklab, #ededed 18%, transparent), color-mix(in oklab, #ededed 5.5%, transparent) 45%, transparent 75%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+
+.v-spotlight:hover .v-spotlight-card::before {
+  opacity: 1;
+}
+
+.v-spotlight-fill {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(320px circle at var(--mx) var(--my), color-mix(in oklab, #ededed 2.5%, transparent), transparent 65%);
+  opacity: 0;
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+
+.v-spotlight-card:hover .v-spotlight-fill {
+  opacity: 1;
+}
+
+.v-spotlight-card:focus-visible::before {
+  --mx: 50%;
+  --my: 0%;
+  opacity: 1;
+}
