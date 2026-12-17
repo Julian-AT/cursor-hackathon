@@ -7,6 +7,7 @@ import { Footer } from "./Footer";
 import { Hero } from "./Hero";
 import { HowItWorks } from "./HowItWorks";
 import { Integrations } from "./Integrations";
+import { Judges } from "./Judges";
 import { Nav } from "./Nav";
 import { Partners } from "./Partners";
 import { SmoothScroll } from "./SmoothScroll";
@@ -25,6 +26,8 @@ export function VerityPage() {
           <HowItWorks />
           <AsciiDivider />
           <Benefits />
+          <AsciiDivider />
+          <Judges />
           <AsciiDivider />
           <Integrations />
           <AsciiDivider />
