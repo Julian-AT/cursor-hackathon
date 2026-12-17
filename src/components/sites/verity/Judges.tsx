@@ -8,13 +8,18 @@ import { SectionHeading } from "./SectionHeading";
 interface Judge {
   name: string;
   affiliation: string;
-  linkedin?: string;
+  linkedin: string;
   /** File under /hackathon/judges, taken from the judge's LinkedIn profile photo. */
-  photo?: string;
+  photo: string;
 }
 
 const JUDGES: readonly Judge[] = [
-  { name: "Alex Naumov", affiliation: "Founder in Stealth, ex unreallabs.ai" },
+  {
+    name: "Alex Naumov",
+    affiliation: "Founder in Stealth, ex unreallabs.ai",
+    linkedin: "https://www.linkedin.com/in/aleksei-naumov-",
+    photo: "alex-naumov",
+  },
   {
     name: "Andrii Horiachko",
     affiliation: "Softermii / Coordwell",
@@ -27,7 +32,7 @@ const JUDGES: readonly Judge[] = [
     linkedin: "https://www.linkedin.com/in/christian-niedermueller-47080211",
     photo: "christian-niedermueller",
   },
-  { name: "Dmitry Kuznetsov", affiliation: "Philips / WU" },
+  { name: "Dmitry Kuznetsov", affiliation: "Philips / WU", linkedin: "https://www.linkedin.com/in/dm-k", photo: "dmitry-kuznetsov" },
   {
     name: "Dominik Fluch",
     affiliation: "TU Wien, Effractor",
@@ -67,51 +72,28 @@ const JUDGES: readonly Judge[] = [
   },
 ];
 
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("");
-}
-
 function JudgeCard({ judge }: { judge: Judge }) {
-  const body = (
-    <>
-      <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-v-card-3">
-        {judge.photo ? (
-          <Image
-            src={`/hackathon/judges/${judge.photo}.webp`}
-            alt=""
-            width={48}
-            height={48}
-            className="size-full object-cover grayscale transition-[filter] duration-300 group-hover/judge:grayscale-0"
-          />
-        ) : (
-          <span aria-hidden="true" className="flex size-full items-center justify-center font-mono text-sm text-v-muted">
-            {initials(judge.name)}
-          </span>
-        )}
-      </span>
+  return (
+    <a
+      href={judge.linkedin}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group/judge v-border v-shine relative flex w-full items-center gap-4 overflow-hidden rounded-[10px] bg-v-card p-5 transition-colors duration-150 hover:bg-v-card-2"
+    >
+      <Image
+        src={`/hackathon/judges/${judge.photo}.webp`}
+        alt=""
+        width={48}
+        height={48}
+        className="size-12 shrink-0 rounded-full bg-v-card-3 object-cover grayscale transition-[filter] duration-300 group-hover/judge:grayscale-0"
+      />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-base leading-[1.35] text-v-fg">{judge.name}</span>
         <span className="text-sm leading-[1.45] text-v-muted">{judge.affiliation}</span>
       </span>
-      {judge.linkedin ? (
-        <span className="ml-auto self-start text-v-faint transition-colors duration-150 group-hover/judge:text-v-fg">
-          <Icon icon={Linkedin01Icon} size={18} />
-        </span>
-      ) : null}
-    </>
-  );
-
-  const className =
-    "group/judge v-border v-shine relative flex w-full items-center gap-4 overflow-hidden rounded-[10px] bg-v-card p-5 transition-colors duration-150 hover:bg-v-card-2";
-
-  if (!judge.linkedin) return <div className={className}>{body}</div>;
-  return (
-    <a href={judge.linkedin} target="_blank" rel="noopener noreferrer" className={className}>
-      {body}
+      <span className="ml-auto self-start text-v-faint transition-colors duration-150 group-hover/judge:text-v-fg">
+        <Icon icon={Linkedin01Icon} size={18} />
+      </span>
     </a>
   );
 }
