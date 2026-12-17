@@ -11,7 +11,7 @@ import { clockVienna } from "@/lib/vienna-time";
 import { EnterHint } from "./EnterHint";
 import { EYEBROW, HEADING } from "./styles";
 
-const STEPS = ["Pick your team's public repo", "Answer seven questions about the project", "Three or four about how you built it with Cursor"] as const;
+const STEPS = ["Pick your team's public repo", "Answer seven questions about the project", "Three or four about how you built it with Grok Build"] as const;
 
 /** Lucide has no brand marks; this is GitHub's mark (simple-icons path). */
 function GithubMark(props: React.ComponentProps<"svg">) {

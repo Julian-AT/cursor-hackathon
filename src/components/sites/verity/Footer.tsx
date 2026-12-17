@@ -69,7 +69,7 @@ export function Footer() {
         </div>
         <div className="flex flex-col gap-2 border-t border-v-line pt-6 text-xs leading-5 text-v-faint">
           <p>
-            © 2026 Cursor Hackathon Vienna · Designed by{" "}
+            © 2026 Grok Build Hackathon Vienna · Designed by{" "}
             <a
               href="https://www.julianschmidt.cv/"
               className="underline underline-offset-2 hover:text-v-fg"

@@ -1,4 +1,4 @@
-import { CursorMark } from "@/components/sites/verity/Logo";
+import { GrokBuildMark } from "@/components/sites/verity/Logo";
 import { Reveal } from "@/components/sites/verity/Reveal";
 import { VenueAscii } from "@/components/sites/verity/VenueAscii";
 import { CountUp } from "../effects/CountUp";
@@ -26,7 +26,7 @@ export function IntroSlide({ count, durationSeconds, host }: { count: number; du
     >
       <Reveal onMount stagger={0.14} y={28} blur={8} duration={1.4} className="flex flex-col items-center">
         <p className="stage-eyebrow flex items-center gap-[0.6em]">
-          <CursorMark className="h-[1.3em] w-auto text-v-fg" />
+          <GrokBuildMark className="h-[1.3em] w-auto text-v-fg" />
           December 18 · WU Library
         </p>
         <h1 className="pd-shine stage-title mt-[1.5vh] pb-[0.08em]">The final</h1>
@@ -37,8 +37,8 @@ export function IntroSlide({ count, durationSeconds, host }: { count: number; du
       </Reveal>
       <div className="relative mt-[4vh] h-[24vh] w-[min(72vw,120vh)]">
         <VenueAscii
-          src="/hackathon/ascii/cursor-spacex.png"
-          label="Cursor × SpaceX in ASCII characters"
+          src="/hackathon/ascii/grok-build-spacex.png"
+          label="Grok Build × SpaceX in ASCII characters"
           color="#ededed"
           fit="contain"
           anchorY={0.5}

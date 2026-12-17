@@ -8,10 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Cursor Hackathon Vienna
+# Grok Build Hackathon Vienna
 
 ## What This Is
-The event site (`/`) and the project submission flow (`/submit`) for the Cursor Hackathon Vienna on December 18, 2026. Live at https://cursor.julianschmidt.cv. See `README.md` for setup and `docs/plans/` for decisions and open items.
+The event site (`/`) and the project submission flow (`/submit`) for the Grok Build Hackathon Vienna on December 18, 2026. Live at https://www.cursoraustria.com. See `README.md` for setup and `docs/plans/` for decisions and open items.
 
 ## Tech Stack
 - **Framework:** Next.js 16 (App Router, React 19, TypeScript strict)

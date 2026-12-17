@@ -26,7 +26,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { setViewAs } from "@/app/backstage/(app)/actions";
 import { CommandPaletteTrigger } from "@/components/dashboard/command/CommandPalette";
-import { CursorMark } from "@/components/sites/verity/Logo";
+import { GrokBuildMark } from "@/components/sites/verity/Logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -132,7 +132,7 @@ export function AppSidebar({ name, email, image, roles, phase, previewable, view
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link href={roles.includes("admin") ? "/backstage/admin/judging" : "/backstage"} />}>
               <span className="flex size-8 shrink-0 items-center justify-center">
-                <CursorMark className="h-7! w-auto! text-sidebar-foreground" />
+                <GrokBuildMark className="h-7! w-auto! text-sidebar-foreground" />
               </span>
               <span className="flex min-w-0 flex-col">
                 <span className="text-sm leading-5 font-medium">Backstage</span>

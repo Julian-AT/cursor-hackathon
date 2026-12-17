@@ -20,7 +20,7 @@ const FACTS: readonly { title: string; body: string; icon: IconSvgElement }[] = 
   { title: "Free tickets", body: "Hacker, Judge, Mentor or Volunteer. Every ticket is free and needs approval.", icon: Ticket01Icon },
   { title: "Solo or teams of up to 4", body: "Come with your crew or form one on-site.", icon: UserGroupIcon },
   { title: "Teams lock at 12:00", body: "Form your team before the build starts. After that, teams are locked.", icon: Clock01Icon },
-  { title: "Credits on-site", body: "For all Grok models, Cursor, Grok Bot and Mazed. Spend them all. That's the point.", icon: Coins01Icon },
+  { title: "Credits on-site", body: "For all Grok models, Grok Build, Grok Bot and Mazed. Spend them all. That's the point.", icon: Coins01Icon },
   { title: "300 seats", body: "When they're gone, it's the waitlist.", icon: UserMultipleIcon },
   { title: "Prizes", body: "The winning team gets a flying car. (Just kidding. Prizes to be revealed soon.)", icon: TrophyIcon },
 ];

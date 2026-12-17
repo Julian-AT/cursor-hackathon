@@ -48,9 +48,9 @@ export const FALLBACK_QUESTIONS: Question[] = [
   {
     id: "cursor_features",
     type: "multi",
-    prompt: "Which parts of Cursor did you lean on most?",
+    prompt: "Which parts of Grok Build did you lean on most?",
     help: null,
-    options: ["Agent", "Tab completions", "Plan mode", "Rules or AGENTS.md", "MCP servers", "Background agents"],
+    options: ["Plan mode", "Parallel subagents", "AGENTS.md or skills", "MCP servers", "Headless runs", "Editor integration"],
     min: null,
     max: null,
     required: true,
@@ -68,7 +68,7 @@ export const FALLBACK_QUESTIONS: Question[] = [
   {
     id: "cursor_moment",
     type: "longtext",
-    prompt: "What's one moment where Cursor saved you, or got in your way?",
+    prompt: "What's one moment where Grok Build saved you, or got in your way?",
     help: "A sentence or two is plenty.",
     options: null,
     min: null,
@@ -83,7 +83,7 @@ const ModelOutputSchema = z.object({
   questions: z
     .array(
       z.object({
-        id: z.string().describe("snake_case id, 2-40 characters, starting with a letter, e.g. cursor_rules_usage"),
+        id: z.string().describe("snake_case id, 2-40 characters, starting with a letter, e.g. subagent_usage"),
         type: z.enum(QUESTION_TYPES),
         prompt: z.string().describe("The question, at most 120 characters."),
         help: z.string().nullable().describe("One short line of context for answering, or null. Never how to answer: the form shows that."),
@@ -96,17 +96,17 @@ const ModelOutputSchema = z.object({
         required: z.boolean(),
       }),
     )
-    .describe("5 or 6 questions: first 2 or 3 about the agent or automation, then 3 about building it with Cursor."),
+    .describe("5 or 6 questions: first 2 or 3 about the agent or automation, then 3 about building it with Grok Build."),
 });
 
 const FIXED_PROMPTS = FIXED_FIELDS.map((field) => `- ${field.prompt}`).join("\n");
 
-const INSTRUCTIONS = `You write the follow-up questions for a project submission at the Cursor Hackathon Vienna: a one-day build on Friday, December 18, 2026, where teams build AI agents with Cursor. Tracks: ${TRACK_TITLES.join(", ")}.
+const INSTRUCTIONS = `You write the follow-up questions for a project submission at the Grok Build Hackathon Vienna: a one-day build on Friday, December 18, 2026, where teams build AI agents with Grok Build, xAI's coding agent. Tracks: ${TRACK_TITLES.join(", ")}.
 
 You get the team's repository, packed into one document. Write 5 or 6 short questions that only make sense for THIS repository, in two groups, in this order:
 
 1. Two or three about the agent or automation the team built, which is the point of the hackathon: what it does on its own from trigger to result, which decisions it makes without a person, which tools, APIs, data or other agents it uses, which models run it and why, how it handles failures or bad output, and where a human stays in the loop. Ask about the agent you can see in the code (its tools, prompts, loop, framework). If the repo has no agent or automation, ask what part of the work they hand to AI and what they'd automate next.
-2. Three about how they built it with Cursor: Agent, Tab completions, plan mode, rules files (.cursor/rules, AGENTS.md, CLAUDE.md), MCP servers, background agents, Bugbot, which models they used, and the notable technical choices you can see in the code.
+2. Three about how they built it with Grok Build: plan mode, parallel subagents, AGENTS.md and skills, MCP servers, hooks, headless runs, use from an editor, which models they used, and the notable technical choices you can see in the code.
 
 Point at concrete things in the repo (a file, a library, an integration, a prompt, a rules file or the lack of one) so the team can tell you actually read it.
 

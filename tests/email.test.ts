@@ -23,7 +23,7 @@ describe("email shell", () => {
 });
 
 describe("inviteEmail", () => {
-  it("names the inviter with a mail link and shows their avatar next to the Cursor tile", () => {
+  it("names the inviter with a mail link and shows their avatar next to the Grok Build tile", () => {
     const { html, text } = inviteEmail("Ada", ["judge"], "https://x.test/link", inviter);
     expect(html).toContain("Anna Admin");
     expect(html).toContain('href="mailto:anna@example.test"');

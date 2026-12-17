@@ -19,7 +19,7 @@ import type { RevealStep } from "@/lib/judging/results";
 import { cn } from "@/lib/utils";
 
 const PLACES = ["", "First place", "Second place", "Third place"];
-const LEADS = ["", "And the overall winner of Cursor Hackathon Vienna is", "In second place", "In third place"];
+const LEADS = ["", "And the overall winner of Grok Build Hackathon Vienna is", "In second place", "In third place"];
 const FINAL_TAB = "/backstage/admin/judging?tab=final";
 const IDLE_MS = 2000;
 const NO_FINALISTS: Finalist[] = [];

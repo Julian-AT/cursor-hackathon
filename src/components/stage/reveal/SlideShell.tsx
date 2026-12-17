@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useRef } from "react";
-import { CursorMark } from "@/components/sites/verity/Logo";
+import { GrokBuildMark } from "@/components/sites/verity/Logo";
 import { gsap, prefersReducedMotion } from "@/components/stage/effects/motion";
 import { useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
@@ -42,9 +42,9 @@ export function SlideShell({ kicker, host, background, children, className }: Sl
       {background}
       <header className="absolute inset-x-[5vw] top-[4.5vh] z-10 flex items-center justify-between gap-6 text-[clamp(0.875rem,0.4rem+0.9vw,1.5rem)] leading-none text-v-fg/75">
         <span className="flex min-w-0 items-center gap-[0.6em]">
-          <CursorMark className="h-[1.15em] w-auto shrink-0 text-v-fg" />
+          <GrokBuildMark className="h-[1.15em] w-auto shrink-0 text-v-fg" />
           <span className="truncate">
-            Cursor Hackathon Vienna
+            Grok Build Hackathon Vienna
             {kicker ? <span className="hidden tab:inline"> · {kicker}</span> : null}
           </span>
         </span>

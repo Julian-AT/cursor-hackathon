@@ -46,7 +46,7 @@ export function Hero() {
           className="flex w-full max-w-[420px] flex-col items-center text-center"
         >
           <h1 className="h-11">
-            <span className="sr-only">Cursor (Grok Build) Hackathon Vienna</span>
+            <span className="sr-only">Grok Build Hackathon Vienna</span>
             {/* cursor.com's lockup animation is black on white; a 95% invert turns the white into the page background (#0d0d0d). */}
             <video
               aria-hidden="true"

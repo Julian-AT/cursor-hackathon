@@ -30,7 +30,7 @@ const RIGHT = [
   },
   {
     question: "Which tools can we use?",
-    answer: "Credits for all Grok models, Cursor, Grok Bot and Mazed are distributed on-site during the event.",
+    answer: "Credits for all Grok models, Grok Build, Grok Bot and Mazed are distributed on-site during the event.",
   },
   {
     question: "How can we sponsor the event?",

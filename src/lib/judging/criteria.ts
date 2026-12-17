@@ -5,11 +5,11 @@ export interface Criterion {
   help: string;
 }
 
-/** The Cursor judging criteria, each scored 1–10. Weights sum to 100. */
+/** The judging criteria, each scored 1–10. Weights sum to 100. */
 export const CRITERIA: readonly Criterion[] = [
   { id: "agent", label: "Agent capability", weight: 30, help: "How much real work the agent does on its own, and how well it's built." },
   { id: "impact", label: "Usefulness & impact", weight: 25, help: "Would someone use this next week? How big is the problem?" },
-  { id: "cursor", label: "Use of Cursor", weight: 15, help: "How well the team used Cursor to build it." },
+  { id: "cursor", label: "Use of Grok Build", weight: 15, help: "How well the team used Grok Build to build it." },
   { id: "creativity", label: "Creativity", weight: 15, help: "Original idea or a fresh take on a known one." },
   { id: "demo", label: "Demo & pitch", weight: 15, help: "Clear story, working demo, honest about limits." },
 ];

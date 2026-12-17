@@ -25,7 +25,7 @@ const SuggestionSchema = z.object({
     .describe("A deployed app or demo video URL that appears in the homepage field or the README, else null. Never a GitHub, docs or badge link."),
 });
 
-const INSTRUCTIONS = `You pre-fill a project submission for the Cursor Hackathon Vienna (a one-day build on December 18, 2026) from the team's repository: its metadata, file list and README. The team sees your answers as suggestions and accepts or edits them, so be accurate and plain.
+const INSTRUCTIONS = `You pre-fill a project submission for the Grok Build Hackathon Vienna (a one-day build on December 18, 2026) from the team's repository: its metadata, file list and README. The team sees your answers as suggestions and accepts or edits them, so be accurate and plain.
 
 - Only state what the repository shows. Don't invent features, users or results.
 - Plain text, no Markdown, no emoji, no hype words ("revolutionary", "seamless", "cutting-edge").

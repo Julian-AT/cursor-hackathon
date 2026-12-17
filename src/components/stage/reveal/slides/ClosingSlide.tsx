@@ -1,4 +1,4 @@
-import { CursorMark } from "@/components/sites/verity/Logo";
+import { GrokBuildMark } from "@/components/sites/verity/Logo";
 import { PARTNERS, PartnerLogo } from "@/components/sites/verity/Partners";
 import { SlideShell } from "../SlideShell";
 
@@ -10,7 +10,7 @@ export function ClosingSlide({ host }: { host: string }) {
     <SlideShell host={host} kicker="Thank you">
       <div className="flex w-full flex-col items-center gap-[clamp(1rem,3.5vh,2.75rem)]">
         <span data-enter="">
-          <CursorMark className="h-[clamp(2.5rem,8vh,6rem)] w-auto text-v-fg" />
+          <GrokBuildMark className="h-[clamp(2.5rem,8vh,6rem)] w-auto text-v-fg" />
         </span>
         <h2 data-enter="" className="text-[clamp(3rem,min(8vw,14vh),11rem)] leading-[0.9] font-medium tracking-[-0.045em] text-v-fg">
           Thank you

@@ -1,7 +1,7 @@
 import { ArrowUpRight01Icon, GiftIcon, GithubIcon } from "@hugeicons/core-free-icons";
 import { AsciiDivider } from "@/components/sites/verity/AsciiDivider";
 import { Icon } from "@/components/sites/verity/Icon";
-import { CursorMark } from "@/components/sites/verity/Logo";
+import { GrokBuildMark } from "@/components/sites/verity/Logo";
 import { Reveal } from "@/components/sites/verity/Reveal";
 import { Card } from "@/components/sites/verity/Section";
 import { Eyebrow, SectionHeading } from "@/components/sites/verity/SectionHeading";
@@ -110,11 +110,11 @@ function FirstPlace({ teams, prize }: { teams: ResultTeam[]; prize: Prize | null
       <div className="r-glow overflow-hidden rounded-[14px] bg-v-card">
         {/* The swoosh's faint tail fills the right third of the art; shifting by 17.5% centres the cube, × and X. */}
         <div className="relative mx-auto mt-8 aspect-[1437/400] w-[70%] max-w-[520px] translate-x-[17.5%] tab:mt-12">
-          <VenueAscii src="/hackathon/ascii/cursor-spacex.png" label="Cursor × SpaceX in ASCII characters" color="#ededed" fit="contain" anchorY={0.5} minRows={12} />
+          <VenueAscii src="/hackathon/ascii/grok-build-spacex.png" label="Grok Build × SpaceX in ASCII characters" color="#ededed" fit="contain" anchorY={0.5} minRows={12} />
         </div>
         <div className="flex flex-col items-center gap-10 px-5 pt-8 pb-8 tab:px-12 tab:pt-10 tab:pb-12">
           <div className="flex items-center gap-2.5 font-mono text-xs leading-4 tracking-[0.06em] uppercase">
-            <CursorMark className="h-3.5 w-auto text-v-fg" />
+            <GrokBuildMark className="h-3.5 w-auto text-v-fg" />
             <span className="r-shiny">{placeLabel(1)}</span>
             {teams.length > 1 ? <Tied /> : null}
           </div>

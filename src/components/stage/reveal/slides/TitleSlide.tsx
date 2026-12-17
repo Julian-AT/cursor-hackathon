@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CursorMark } from "@/components/sites/verity/Logo";
+import { GrokBuildMark } from "@/components/sites/verity/Logo";
 import { VenueAscii } from "@/components/sites/verity/VenueAscii";
 import { RetroGrid } from "@/components/stage/effects/RetroGrid";
 import { SlideShell } from "../SlideShell";
@@ -10,14 +10,14 @@ interface TitleSlideProps {
   note: { text: string; href?: string } | null;
 }
 
-/** Opening slide: the event, "The winners" and the Cursor × SpaceX mark in ASCII over a scrolling floor grid. */
+/** Opening slide: the event, "The winners" and the Grok Build × SpaceX mark in ASCII over a scrolling floor grid. */
 export function TitleSlide({ host, note }: TitleSlideProps) {
   return (
     <SlideShell host={host} kicker="Award ceremony" background={<RetroGrid />}>
       <div className="flex w-full flex-col items-center gap-[clamp(1rem,3.5vh,2.75rem)]">
         <p data-enter="" className="flex items-center gap-[0.5em] text-[clamp(1.25rem,min(2.4vw,4.2vh),3rem)] leading-none tracking-[-0.01em] text-v-fg">
-          <CursorMark className="h-[1.1em] w-auto" />
-          Cursor Hackathon Vienna
+          <GrokBuildMark className="h-[1.1em] w-auto" />
+          Grok Build Hackathon Vienna
         </p>
         <h1 data-enter="" className="text-[clamp(3.5rem,min(12vw,21vh),17rem)] leading-[0.9] font-medium tracking-[-0.045em] text-v-fg">
           The winners
@@ -25,8 +25,8 @@ export function TitleSlide({ host, note }: TitleSlideProps) {
         {/* The swoosh's faint tail fills the right third of the art; shifting by 17.5% centres the cube, × and X. */}
         <div data-enter="" className="relative w-[min(70vw,92vh)] translate-x-[17.5%]">
           <VenueAscii
-            src="/hackathon/ascii/cursor-spacex.png"
-            label="Cursor × SpaceX in ASCII characters"
+            src="/hackathon/ascii/grok-build-spacex.png"
+            label="Grok Build × SpaceX in ASCII characters"
             color="#ededed"
             fit="contain"
             anchorY={0.5}

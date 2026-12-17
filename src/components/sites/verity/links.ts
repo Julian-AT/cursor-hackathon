@@ -2,7 +2,6 @@
 export const LUMA_URL = "https://luma.com/spacexai-vienna";
 export const SPONSOR_FORM_URL = "https://forms.gle/rB7AuYYwmv6L7LC2A";
 export const SUBMIT_PATH = "/submit";
-export const MARKETPLACE_URL = "https://cursor.com/marketplace";
 export const VENUE_URL = "https://www.wu.ac.at/bibliothek";
 export const CONTACT_URL = "https://www.linkedin.com/in/abdulbasitbanbhan/";
 
@@ -21,9 +20,8 @@ export const HOSTS = [
 ] as const;
 
 export const SOCIALS = [
-  { label: "Cursor on X", href: "https://x.com/cursor_ai" },
-  { label: "Cursor on YouTube", href: "https://youtube.com/@cursor_ai" },
-  { label: "Cursor on LinkedIn", href: "https://linkedin.com/company/cursorai" },
+  { label: "Grok on X", href: "https://x.com/grok" },
+  { label: "Grok Build", href: "https://grok.com/product/build" },
   { label: "SpaceXSI Vienna", href: "https://luma.com/spacexsi-vienna" },
 ] as const;
 

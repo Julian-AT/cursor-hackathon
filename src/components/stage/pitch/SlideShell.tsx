@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CursorMark } from "@/components/sites/verity/Logo";
+import { GrokBuildMark } from "@/components/sites/verity/Logo";
 import { cn } from "@/lib/utils";
 
 export interface SlideShellProps {
@@ -22,9 +22,9 @@ export function SlideShell({ title, host, background, footer, className, childre
       <div className="relative flex size-full flex-col px-[5vw] py-[5vh]">
         <header className="stage-meta flex items-center justify-between gap-6 text-v-muted">
           <p className="flex min-w-0 items-center gap-[0.6em]">
-            <CursorMark className="h-[1.25em] w-auto shrink-0 text-v-fg" />
+            <GrokBuildMark className="h-[1.25em] w-auto shrink-0 text-v-fg" />
             <span className="truncate">
-              <span className="text-v-fg">Cursor Hackathon Vienna</span>
+              <span className="text-v-fg">Grok Build Hackathon Vienna</span>
               <span aria-hidden="true" className="mx-[0.5em] text-v-faint">
                 /
               </span>

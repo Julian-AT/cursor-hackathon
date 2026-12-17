@@ -108,23 +108,6 @@
   }
 }
 
-/* Plugin rows: the track holds two copies, so sliding by -50% loops seamlessly. */
-.v-marquee {
-  animation: v-marquee var(--marquee-duration, 40s) linear infinite;
-}
-
-@keyframes v-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .v-marquee {
-    animation: none;
-  }
-}
-
 /* Spotlight cards: a light that follows the cursor across the grid, drawn on every card's border and inside the hovered one. */
 .v-spotlight-card {
   --mx: -1000px;

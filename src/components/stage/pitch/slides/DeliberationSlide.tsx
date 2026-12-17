@@ -1,4 +1,4 @@
-import { CursorMark } from "@/components/sites/verity/Logo";
+import { GrokBuildMark } from "@/components/sites/verity/Logo";
 import { Reveal } from "@/components/sites/verity/Reveal";
 import { Marquee } from "../effects/Marquee";
 import { Ripples } from "../effects/Ripples";
@@ -19,7 +19,7 @@ export function DeliberationSlide({ names, host }: { names: string[]; host: stri
     >
       <Reveal onMount stagger={0.2} y={24} blur={10} duration={1.6} className="flex flex-col items-center">
         <div className="pd-breathe">
-          <CursorMark className="h-[clamp(64px,14vh,160px)] w-auto text-v-fg" />
+          <GrokBuildMark className="h-[clamp(64px,14vh,160px)] w-auto text-v-fg" />
         </div>
         <h1 className="stage-title mt-[4vh] text-balance text-v-fg">
           The jury is deliberating

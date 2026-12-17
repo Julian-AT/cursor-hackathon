@@ -27,7 +27,7 @@ vi.mock("@ai-sdk/openai", () => ({
 const q = (overrides: Record<string, unknown> = {}) => ({
   id: "cursor_usage",
   type: "longtext",
-  prompt: "How did you use Cursor?",
+  prompt: "How did you use Grok Build?",
   help: null,
   options: null,
   min: null,

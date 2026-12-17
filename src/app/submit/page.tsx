@@ -20,9 +20,9 @@ import { clockVienna } from "@/lib/vienna-time";
 export const metadata: Metadata = {
   title: "Submit your project",
   description:
-    "Submit your Cursor Hackathon Vienna project: sign in with GitHub, pick your team's repo and answer a few short questions. Open until 18:00 on December 18, 2026.",
+    "Submit your Grok Build Hackathon Vienna project: sign in with GitHub, pick your team's repo and answer a few short questions. Open until 18:00 on December 18, 2026.",
   alternates: { canonical: "/submit" },
-  openGraph: { url: "/submit", title: "Submit your project — Cursor Hackathon Vienna" },
+  openGraph: { url: "/submit", title: "Submit your project — Grok Build Hackathon Vienna" },
 };
 
 export default async function SubmitPage() {

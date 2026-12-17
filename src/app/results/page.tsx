@@ -14,13 +14,13 @@ import "@/components/sites/verity/verity.css";
 export const dynamic = "force-dynamic";
 
 const eventState = cache(getEventState);
-const PENDING = "The winners of the Cursor Hackathon Vienna on December 18, 2026.";
+const PENDING = "The winners of the Grok Build Hackathon Vienna on December 18, 2026.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { results } = await eventState();
   const first = results?.overall.filter((entry) => entry.place === 1).map((entry) => entry.team.name) ?? [];
   const description = first.length
-    ? `${new Intl.ListFormat("en", { type: "conjunction" }).format(first)} won the Cursor Hackathon Vienna on December 18, 2026. Every winner, with their team and code.`
+    ? `${new Intl.ListFormat("en", { type: "conjunction" }).format(first)} won the Grok Build Hackathon Vienna on December 18, 2026. Every winner, with their team and code.`
     : PENDING;
   const title = results ? `The winners — ${SITE_NAME}` : `Results — ${SITE_NAME}`;
   // A page's openGraph and twitter replace the layout's whole objects, so the shared image is repeated here.

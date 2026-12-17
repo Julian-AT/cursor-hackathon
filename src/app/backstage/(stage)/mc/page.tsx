@@ -33,7 +33,7 @@ export default async function McSheetPage() {
 
       <header className="flex flex-col gap-1 border-b border-v-line pb-4 tab:flex-row tab:items-end tab:justify-between tab:gap-6 print:flex-row print:items-end print:justify-between print:border-black">
         <div className="flex flex-col gap-1">
-          <p className="text-xs tracking-[0.16em] text-muted-foreground uppercase print:text-black">Cursor Hackathon Vienna</p>
+          <p className="text-xs tracking-[0.16em] text-muted-foreground uppercase print:text-black">Grok Build Hackathon Vienna</p>
           <h1 className="text-2xl tracking-[-0.01em] tab:text-3xl">Final pitch order</h1>
         </div>
         <p className="text-sm whitespace-nowrap text-muted-foreground print:text-black">

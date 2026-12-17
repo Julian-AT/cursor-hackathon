@@ -74,7 +74,7 @@ describe("email html", () => {
     expect(email.html).not.toContain("<img src=x");
     expect(email.html).toContain("&#60;img src=x");
     expect(email.html.match(/href="https:\/\/x\.test\/link\?a=1&#38;b=2"/g)).toHaveLength(2);
-    expect(email.html).toContain("/email/cursor-tile.png");
+    expect(email.html).toContain("/email/grok-build-tile.png");
     expect(email.html).toContain("prefers-color-scheme:dark");
   });
 

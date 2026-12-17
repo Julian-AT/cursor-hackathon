@@ -68,7 +68,7 @@ export function ResultsHero({ results }: { results: PublishedResults | null }) {
         className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center px-5 pt-[52px] pb-[24svh] tab:pb-[26svh]"
       >
         <Reveal onMount y={16} blur={6} delay={0.3} duration={1.4} className="flex w-full max-w-[720px] flex-col items-center text-center">
-          <Eyebrow className="text-balance">Cursor Hackathon Vienna · December 18, 2026</Eyebrow>
+          <Eyebrow className="text-balance">Grok Build Hackathon Vienna · December 18, 2026</Eyebrow>
           <h1 className={`mt-5 ${TITLE}`}>{results ? "The winners" : "Results are coming."}</h1>
           <p className="mt-4 max-w-[46ch] text-base leading-6 text-balance text-v-muted">
             {results

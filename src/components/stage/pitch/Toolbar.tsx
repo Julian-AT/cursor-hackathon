@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactElement } from "react";
-import { CursorMark } from "@/components/sites/verity/Logo";
+import { GrokBuildMark } from "@/components/sites/verity/Logo";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Kbd } from "@/components/ui/kbd";
@@ -68,7 +68,7 @@ export function Toolbar({ index, total, hidden, onPrev, onNext, timer, durationS
         className="dark flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl border border-v-line-strong bg-v-card/85 p-1.5 text-foreground shadow-2xl shadow-black/50 backdrop-blur-xl [scrollbar-width:none]"
       >
         <div className="flex items-center gap-2 pr-1 pl-2">
-          <CursorMark className="h-4 w-auto shrink-0" />
+          <GrokBuildMark className="h-4 w-auto shrink-0" />
           <span className="stage-meta whitespace-nowrap">
             <span className="num">{index + 1}</span>
             <span className="text-muted-foreground"> / </span>

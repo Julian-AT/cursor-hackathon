@@ -42,7 +42,7 @@ export function AnalysisWaiting({ failed, onRetry, onSkip }: AnalysisWaitingProp
         <p className="max-w-[56ch] text-base text-muted-foreground">
           {failed
             ? "Something went wrong while reading the code. Try again, or answer a few general questions instead."
-            : "We're reading the code to ask a few questions about your agent and how you built it with Cursor. This usually takes under a minute."}
+            : "We're reading the code to ask a few questions about your agent and how you built it with Grok Build. This usually takes under a minute."}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">

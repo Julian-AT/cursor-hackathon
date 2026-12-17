@@ -30,7 +30,7 @@ function strong(value: string): string {
 }
 
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif";
-const EVENT = "Cursor Hackathon Vienna · Friday, December 18, 2026 · WU Library &amp; Learning Center";
+const EVENT = "Grok Build Hackathon Vienna · Friday, December 18, 2026 · WU Library &amp; Learning Center";
 
 // No background anywhere: the email sits on the mail app's own surface, light or dark. Inline colours are the light
 // ones; apps that honour prefers-color-scheme (Apple Mail, iOS, Outlook.com via data-ogsc) switch the text to light.
@@ -54,7 +54,7 @@ interface Page {
   heading: string;
   /** Trusted HTML, one paragraph each. */
   paragraphs: string[];
-  /** Inviter avatar → Cursor tile, as in an invitation. */
+  /** Inviter avatar → Grok Build tile, as in an invitation. */
   avatars?: { image: string; alt: string } | null;
   button: string;
   url: string;
@@ -67,7 +67,7 @@ function page({ title, preview, heading, paragraphs, avatars, button, url, foote
   const text = (html: string) => `<p class="fg" style="margin:16px 0;font-size:14px;line-height:24px;color:#000000">${html}</p>`;
   const small = (html: string) => `<p class="muted" style="margin:0 0 8px;font-size:12px;line-height:24px;color:#666666">${html}</p>`;
   const tile = (size: number) =>
-    `<img src="${SITE_URL}/email/cursor-tile.png" width="${size}" height="${size}" alt="Cursor" style="display:block;border:0;border-radius:${Math.round(size / 4.4)}px">`;
+    `<img src="${SITE_URL}/email/grok-build-tile.png" width="${size}" height="${size}" alt="Grok Build" style="display:block;border:0;border-radius:${Math.round(size / 4.4)}px">`;
   const avatarRow = avatars
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0"><tr>
 <td align="right" width="45%"><img src="${escapeHtml(avatars.image)}" width="64" height="64" alt="${escapeHtml(avatars.alt)}" style="display:block;border:0;border-radius:50%"></td>
@@ -100,13 +100,13 @@ ${footer.map(small).join("\n")}
 export function magicLinkEmail(url: string): Omit<Email, "to"> {
   const note = "The link works once and expires in 15 minutes. If you didn't ask for it, you can ignore this email.";
   return {
-    subject: "Your Backstage sign-in link · Cursor Hackathon Vienna",
-    text: `Sign in to Backstage, the staff tool of the Cursor Hackathon Vienna:\n\n${url}\n\n${note}`,
+    subject: "Your Backstage sign-in link · Grok Build Hackathon Vienna",
+    text: `Sign in to Backstage, the staff tool of the Grok Build Hackathon Vienna:\n\n${url}\n\n${note}`,
     html: page({
       title: "Sign in to Backstage",
       preview: "Your sign-in link for Backstage. It works once and expires in 15 minutes.",
       heading: `Sign in to ${strong("Backstage")}`,
-      paragraphs: ["Hello,", `use this link to sign in to ${strong("Backstage")}, the staff tool of the ${strong("Cursor Hackathon Vienna")}.`],
+      paragraphs: ["Hello,", `use this link to sign in to ${strong("Backstage")}, the staff tool of the ${strong("Grok Build Hackathon Vienna")}.`],
       button: "Sign in to Backstage",
       url,
       footer: [escapeHtml(note), EVENT],
@@ -118,7 +118,7 @@ const ROLE_WORDS: Record<string, string> = { judge: "Judge", mentor: "Mentor", c
 
 /**
  * The first email a new staff member gets: who invited them, as what, when, and to sign in now on the device they'll
- * use. With an inviter that has an avatar it shows inviter → Cursor, like a team invitation.
+ * use. With an inviter that has an avatar it shows inviter → Grok Build, like a team invitation.
  */
 export function inviteEmail(name: string, roles: readonly string[], url: string, inviter?: Inviter | null): Omit<Email, "to"> {
   const what = roles.map((role) => ROLE_WORDS[role] ?? role).join(" and ");
@@ -132,15 +132,15 @@ export function inviteEmail(name: string, roles: readonly string[], url: string,
     : "You're invited";
   const avatar = inviter?.image?.startsWith("https://") ? { image: inviter.image, alt: `${inviter.name}'s picture` } : null;
   return {
-    subject: "You're on the Cursor Hackathon Vienna team · Backstage",
-    text: `Hi ${name}, ${inviter ? `${inviter.name} (${inviter.email}) has invited you` : "you're invited"} to the team of the Cursor Hackathon Vienna on Friday, December 18 (WU Library & Learning Center) as ${what}.\n\n${duty}\n\n${device}\n\n${url}\n\n${note}`,
+    subject: "You're on the Grok Build Hackathon Vienna team · Backstage",
+    text: `Hi ${name}, ${inviter ? `${inviter.name} (${inviter.email}) has invited you` : "you're invited"} to the team of the Grok Build Hackathon Vienna on Friday, December 18 (WU Library & Learning Center) as ${what}.\n\n${duty}\n\n${device}\n\n${url}\n\n${note}`,
     html: page({
-      title: "Join the Cursor Hackathon Vienna team",
+      title: "Join the Grok Build Hackathon Vienna team",
       preview: `You're on the team as ${what}. Sign in to Backstage on the device you'll use on the day.`,
-      heading: `Join ${strong("Cursor Hackathon Vienna")} on ${strong("Backstage")}`,
+      heading: `Join ${strong("Grok Build Hackathon Vienna")} on ${strong("Backstage")}`,
       paragraphs: [
         `Hello ${escapeHtml(name)},`,
-        `${invitedBy} to the ${strong("Cursor Hackathon Vienna")} team as ${strong(what)}, on ${strong("Friday, December 18")} at the WU Library &amp; Learning Center.`,
+        `${invitedBy} to the ${strong("Grok Build Hackathon Vienna")} team as ${strong(what)}, on ${strong("Friday, December 18")} at the WU Library &amp; Learning Center.`,
         escapeHtml(duty),
       ],
       avatars: avatar,

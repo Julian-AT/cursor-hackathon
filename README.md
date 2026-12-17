@@ -1,6 +1,6 @@
-# Cursor Hackathon Vienna
+# Grok Build Hackathon Vienna
 
-> The event site and project submission for the Cursor Hackathon Vienna: 300 builders, one day, AI agents that work.
+> The event site and project submission for the Grok Build Hackathon Vienna: 300 builders, one day, AI agents that work.
 
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)
@@ -9,9 +9,9 @@
 ![AI SDK 7](https://img.shields.io/badge/AI_SDK-7-111111?style=flat-square&logo=vercel&logoColor=white)
 [![MIT License](https://img.shields.io/badge/license-MIT-ededed?style=flat-square)](LICENSE)
 
-[![The Cursor Hackathon Vienna homepage: the WU Library & Learning Center drawn in ASCII characters under the Grok Build logo](docs/assets/readme/hero.webp)](https://cursor.julianschmidt.cv)
+[![The Grok Build Hackathon Vienna homepage: the WU Library & Learning Center drawn in ASCII characters under the Grok Build logo](docs/assets/readme/hero.webp)](https://www.cursoraustria.com)
 
-The Cursor (Grok Build) Hackathon brings 300 builders to the WU Library &
+The Grok Build Hackathon brings 300 builders to the WU Library &
 Learning Center in Vienna on Friday, December 18, 2026, to build AI agents in
 one day across four tracks: business workflows, life sciences and biology,
 chemistry and engineering, and Web3. This repository holds the event page and
@@ -20,9 +20,9 @@ the form teams use to submit what they built.
 Teams submit at `/submit`: they sign in with GitHub, pick their repo, and answer
 a short form, one question per screen. While they answer, the repo is read in
 the background to suggest answers and to write a few questions about the agent
-they built and how they used Cursor.
+they built and how they used Grok Build.
 
-**Live site:** [cursor.julianschmidt.cv](https://cursor.julianschmidt.cv) · **Tickets:** [luma.com/spacexai-vienna](https://luma.com/spacexai-vienna)
+**Live site:** [www.cursoraustria.com](https://www.cursoraustria.com) · **Tickets:** [luma.com/spacexai-vienna](https://luma.com/spacexai-vienna)
 
 ## Workspace
 
@@ -45,7 +45,7 @@ they built and how they used Cursor.
 | 1 | Sign in with GitHub (Better Auth, default scopes, public repos only) |
 | 2 | Pick the team's repo by account or org, or paste a link to a teammate's repo |
 | 3 | Answer seven general questions; suggestions stream in from the repo's README, files and contributors, accepted with Tab |
-| 4 | Answer five or six questions written for this repo, about the agent and about Cursor, generated from the packed repo with [Repomix](https://github.com/yamadashy/repomix) |
+| 4 | Answer five or six questions written for this repo, about the agent and about Grok Build, generated from the packed repo with [Repomix](https://github.com/yamadashy/repomix) |
 | 5 | Review every answer, submit, and edit until the build ends at 18:00 |
 
 Each submission is stored as JSON with the exact wording of every question
