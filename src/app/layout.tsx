@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import {
@@ -66,7 +68,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${onest.variable} h-full bg-v-bg antialiased`}>
-      <body className="flex min-h-full flex-col bg-v-bg">{children}</body>
+      <body className="flex min-h-full flex-col bg-v-bg">
+        {children}
+        <Analytics />
+        <SpeedInsights />
+      </body>
     </html>
   );
 }
