@@ -78,22 +78,24 @@ function JudgeCard({ judge }: { judge: Judge }) {
       href={judge.linkedin}
       target="_blank"
       rel="noopener noreferrer"
-      className="group/judge v-border v-shine relative flex w-full items-center gap-4 overflow-hidden rounded-[10px] bg-v-card p-5 transition-colors duration-150 hover:bg-v-card-2"
+      className="group/judge v-border v-shine relative flex w-full flex-col justify-between gap-8 overflow-hidden rounded-[10px] bg-v-card p-5 transition-colors duration-150 hover:bg-v-card-2 tab:p-6"
     >
-      <Image
-        src={`/hackathon/judges/${judge.photo}.webp`}
-        alt=""
-        width={48}
-        height={48}
-        className="size-12 shrink-0 rounded-full bg-v-card-3 object-cover grayscale transition-[filter] duration-300 group-hover/judge:grayscale-0"
-      />
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-base leading-[1.35] text-v-fg">{judge.name}</span>
-        <span className="text-sm leading-[1.45] text-v-muted">{judge.affiliation}</span>
-      </span>
-      <span className="ml-auto self-start text-v-faint transition-colors duration-150 group-hover/judge:text-v-fg">
-        <Icon icon={Linkedin01Icon} size={18} />
-      </span>
+      <div className="flex items-start justify-between">
+        <Image
+          src={`/hackathon/judges/${judge.photo}.webp`}
+          alt=""
+          width={48}
+          height={48}
+          className="size-12 rounded-[8px] bg-v-card-3 object-cover grayscale transition-[filter] duration-300 group-hover/judge:grayscale-0"
+        />
+        <span className="text-v-muted transition-colors duration-150 group-hover/judge:text-v-fg">
+          <Icon icon={Linkedin01Icon} size={18} />
+        </span>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <h3 className="text-lg leading-[1.35] text-v-fg">{judge.name}</h3>
+        <p className="text-sm leading-[1.5] text-v-muted">{judge.affiliation}</p>
+      </div>
     </a>
   );
 }
@@ -102,7 +104,7 @@ export function Judges() {
   return (
     <Section id="judges">
       <SectionHeading eyebrow="Judges" title="Sixteen judges pick the winners." subtitle="Founders, engineers and researchers." />
-      <div className="grid grid-cols-1 gap-3 tab:grid-cols-2 desk:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 tab:grid-cols-4">
         {JUDGES.map((judge, i) => (
           <Reveal key={judge.name} y={32} scale={0.97} blur={6} duration={1.4} delay={0.05 + (i % 4) * 0.08} ease="tween" className="flex">
             <JudgeCard judge={judge} />
