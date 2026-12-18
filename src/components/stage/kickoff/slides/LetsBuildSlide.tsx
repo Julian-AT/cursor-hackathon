@@ -84,7 +84,7 @@ export function LetsBuildSlide({ host, startsAt, homeHref }: { host: string; sta
         <GrokBuildMark className="h-[max(36px,5vh)] w-auto text-v-fg" />
       </Reveal>
       <Reveal onMount y={20} blur={6} delay={0.2} duration={1.3}>
-        <h1 className="kd-display kd-shimmer mt-[3vh] pb-[0.1em]">Let&apos;s build.</h1>
+        <h1 className="kd-hero kd-shimmer mt-[3vh] pb-[0.1em]">Let&apos;s build.</h1>
       </Reveal>
       <Reveal onMount y={20} blur={6} delay={0.6} duration={1.3} className="mt-[5vh]">
         <Countdown startsAt={startsAt} homeHref={homeHref} />

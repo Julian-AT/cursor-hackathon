@@ -20,6 +20,7 @@ const onest = localFont({
   src: [
     { path: "../../public/sites/verity/fonts/onest-400.woff2", weight: "400", style: "normal" },
     { path: "../../public/sites/verity/fonts/onest-500.woff2", weight: "500", style: "normal" },
+    { path: "../../public/sites/verity/fonts/onest-800.woff2", weight: "800", style: "normal" },
   ],
   variable: "--font-onest",
   display: "swap",
