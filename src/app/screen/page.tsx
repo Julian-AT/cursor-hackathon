@@ -17,7 +17,7 @@ const roboto = localFont({
 
 export const metadata: Metadata = {
   title: "Olostep is hiring",
-  alternates: { canonical: "/olostep" },
+  alternates: { canonical: "/screen" },
   robots: { index: false, follow: false },
 };
 
