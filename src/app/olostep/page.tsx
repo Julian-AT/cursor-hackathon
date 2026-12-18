@@ -38,7 +38,7 @@ export default function OlostepPage() {
       <div className="relative h-[calc(1080*var(--u))] w-[calc(1920*var(--u))]">
         <div
           aria-hidden
-          className="absolute inset-x-0 top-[calc(50*var(--u))] h-[calc(1030*var(--u))] bg-[url(/sites/olostep/hero-bg.jpg)] bg-cover bg-center"
+          className="absolute inset-x-0 top-[calc(50*var(--u))] h-[calc(1030*var(--u))] bg-[url(/sites/olostep/hero-bg-clean.jpg)] bg-cover bg-center"
         />
         <section className="absolute inset-x-[calc(345*var(--u))] top-[calc(130*var(--u))] bottom-[calc(60*var(--u))] flex flex-col items-center justify-center text-center">
           <Image
