@@ -54,17 +54,17 @@ function Countdown({ startsAt, homeHref }: { startsAt: string; homeHref: string 
     if (sawRunning.current) window.location.assign(homeHref);
   }, [second, ended, homeHref]);
 
-  if (second === null) return <p className="kd-lead text-v-muted">&nbsp;</p>;
-  if (ended) return <p className="kd-lead text-v-muted">The kickoff has started.</p>;
+  if (second === null) return <p className="stage-lead text-v-muted">&nbsp;</p>;
+  if (ended) return <p className="stage-lead text-v-muted">The kickoff has started.</p>;
 
   const label = "The kickoff starts in";
   const left = formatCountdown(target - second * 1000);
   return (
     <div className="flex flex-col items-center">
-      <p className="kd-eyebrow">
+      <p className="stage-eyebrow">
         {label} <span className="text-v-muted">· {clockVienna(new Date(target))}</span>
       </p>
-      <p className="num mt-[1.5vh] text-[max(3.5rem,6.5vw)] leading-none tracking-[-0.03em] text-v-fg" role="timer" aria-label={`${label} ${left}`}>
+      <p className="stage-display num mt-[1.5vh] text-v-fg" role="timer" aria-label={`${label} ${left}`}>
         <Digits text={left} />
       </p>
     </div>
@@ -74,13 +74,15 @@ function Countdown({ startsAt, homeHref }: { startsAt: string; homeHref: string 
 export function LetsBuildSlide({ host, startsAt, homeHref }: { host: string; startsAt: string; homeHref: string }) {
   return (
     <SlideShell title="Let's build" host={host} background={<Ripples />} className="items-center justify-center text-center">
-      <Reveal onMount y={16} blur={6} duration={1.3}>
-        <GrokBuildMark className="h-[max(36px,5vh)] w-auto text-v-fg" />
+      <Reveal onMount y={20} blur={8} duration={1.4}>
+        <div className="pd-breathe">
+          <GrokBuildMark className="h-[clamp(48px,10vh,120px)] w-auto text-v-fg" />
+        </div>
       </Reveal>
-      <Reveal onMount y={20} blur={6} delay={0.2} duration={1.3}>
-        <h1 className="kd-title mt-[3vh] text-v-fg">Let&apos;s build.</h1>
+      <Reveal onMount y={28} blur={10} delay={0.2} duration={1.4}>
+        <h1 className="pd-shine stage-display mt-[4vh] pb-[0.08em]">Let&apos;s build.</h1>
       </Reveal>
-      <Reveal onMount y={20} blur={6} delay={0.6} duration={1.3} className="mt-[5vh]">
+      <Reveal onMount y={20} blur={6} delay={0.9} duration={1.3} className="mt-[6vh]">
         <Countdown startsAt={startsAt} homeHref={homeHref} />
       </Reveal>
     </SlideShell>
