@@ -5,6 +5,7 @@ import { GrokBuildMark } from "@/components/sites/verity/Logo";
 import { Reveal } from "@/components/sites/verity/Reveal";
 import { cn } from "@/lib/utils";
 import { clockVienna } from "@/lib/vienna-time";
+import { AnimatedGrid } from "../../effects/AnimatedGrid";
 import { Ripples } from "../../pitch/effects/Ripples";
 import { SlideShell } from "../../pitch/SlideShell";
 import { formatCountdown } from "../countdown";
@@ -73,12 +74,17 @@ function Countdown({ startsAt, homeHref }: { startsAt: string; homeHref: string 
 
 export function LetsBuildSlide({ host, startsAt, homeHref }: { host: string; startsAt: string; homeHref: string }) {
   return (
-    <SlideShell title="Let's build" host={host} background={<Ripples />} className="items-center justify-center text-center">
+    <SlideShell title="Let's build" host={host} background={
+        <>
+          <AnimatedGrid className="opacity-80" />
+          <Ripples />
+        </>
+      } className="items-center justify-center text-center">
       <Reveal onMount y={16} blur={6} duration={1.3}>
         <GrokBuildMark className="h-[max(36px,5vh)] w-auto text-v-fg" />
       </Reveal>
       <Reveal onMount y={20} blur={6} delay={0.2} duration={1.3}>
-        <h1 className="kd-title mt-[3vh] text-v-fg">Let&apos;s build.</h1>
+        <h1 className="kd-display kd-shimmer mt-[3vh] pb-[0.1em]">Let&apos;s build.</h1>
       </Reveal>
       <Reveal onMount y={20} blur={6} delay={0.6} duration={1.3} className="mt-[5vh]">
         <Countdown startsAt={startsAt} homeHref={homeHref} />

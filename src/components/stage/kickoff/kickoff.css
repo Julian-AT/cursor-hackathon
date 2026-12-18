@@ -61,3 +61,37 @@
   line-height: 1.04;
   letter-spacing: -0.03em;
 }
+
+/* "Thinking" shimmer: a light band sweeps through the letters on a loop. */
+@keyframes kd-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+.kd-shimmer {
+  color: transparent;
+  background-image: linear-gradient(
+    100deg,
+    color-mix(in oklab, #ededed 55%, transparent) 0%,
+    color-mix(in oklab, #ededed 55%, transparent) 38%,
+    #ffffff 50%,
+    color-mix(in oklab, #ededed 55%, transparent) 62%,
+    color-mix(in oklab, #ededed 55%, transparent) 100%
+  );
+  background-size: 300% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: kd-shimmer 2.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-shimmer {
+    animation: none;
+    color: #ededed;
+    background: none;
+  }
+}
