@@ -16,3 +16,48 @@
     animation: none;
   }
 }
+
+/*
+ * Kickoff type scale: calmer than the shared stage scale, close to the homepage's proportions. Sizes follow the viewport
+ * width so 1280 and 1920 wide projectors match; at 1920: eyebrow 14, meta 17, body 20, lead 27, title 46, display 77 px.
+ */
+.kd-eyebrow,
+.kd-meta,
+.kd-body,
+.kd-lead,
+.kd-title,
+.kd-display {
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+.kd-eyebrow {
+  font-family: var(--font-mono);
+  font-size: max(0.75rem, 0.72vw);
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-v-accent);
+}
+.kd-meta {
+  font-size: max(0.8125rem, 0.88vw);
+  line-height: 1.45;
+}
+.kd-body {
+  font-size: max(0.9375rem, 1.05vw);
+  line-height: 1.5;
+}
+.kd-lead {
+  font-size: max(1.125rem, 1.4vw);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.kd-title {
+  font-size: max(1.75rem, 2.4vw);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.kd-display {
+  font-size: max(2.5rem, 4vw);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}

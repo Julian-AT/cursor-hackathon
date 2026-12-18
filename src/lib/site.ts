@@ -31,6 +31,8 @@ export const VENUE = "WU Library & Learning Center";
 
 /** Event times in Vienna (CET, UTC+1), from the Luma schedule. */
 export const EVENT_START = "2026-12-18T10:00:00+01:00";
+/** The kickoff talk; the kickoff deck counts down to it, then hands the screen back to the homepage. */
+export const KICKOFF_START = "2026-12-18T11:30:00+01:00";
 export const EVENT_END = "2026-12-18T21:30:00+01:00";
 
 /** Browsers keep the dark page colour; Discord uses the last `theme-color` as the embed accent. */

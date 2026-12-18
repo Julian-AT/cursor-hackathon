@@ -12,32 +12,39 @@ export function RulesSlide({ host, deadline }: { host: string; deadline: string 
   const rules = FACTS.filter((fact) => (RULE_TITLES as readonly string[]).includes(fact.title));
 
   return (
-    <SlideShell title="Rules" host={host} background={<GridPattern className="opacity-30" />} className="justify-center">
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-[5vw]">
-        <Reveal onMount stagger={0.14} y={24} blur={6} duration={1.2} className="flex flex-col gap-[5vh]">
+    <SlideShell title="Rules" host={host} background={<GridPattern className="opacity-20" />} className="justify-center">
+      <Reveal onMount y={16} blur={6} duration={1.2}>
+        <p className="kd-eyebrow">Rules</p>
+        <h1 className="kd-title mt-[1.6vh] text-v-fg">
+          Build together. <span className="text-v-muted">Submit by {clockVienna(new Date(deadline))}.</span>
+        </h1>
+      </Reveal>
+      <div className="mt-[6vh] grid grid-cols-2 gap-[4vw]">
+        <Reveal onMount stagger={0.12} y={20} blur={6} delay={0.25} duration={1.1} className="flex flex-col">
           {rules.map((rule) => (
-            <div key={rule.title} className="flex flex-col gap-[1vh] border-t border-v-line pt-[2.5vh]">
-              <h2 className="stage-title text-v-fg">{rule.title}</h2>
-              <p className="stage-body text-pretty text-v-muted">{rule.body}</p>
+            <div key={rule.title} className="flex flex-col gap-[0.8vh] border-t border-v-line py-[2.4vh]">
+              <h2 className="kd-lead text-v-fg">{rule.title}</h2>
+              <p className="kd-body text-pretty text-v-muted">{rule.body}</p>
             </div>
           ))}
         </Reveal>
-        <Reveal onMount y={32} scale={0.97} blur={8} delay={0.35} duration={1.3}>
-          <div className="flex flex-col gap-[3vh] rounded-[1.2vw] border border-v-line-strong bg-v-card/80 p-[2.5vw]">
-            <p className="stage-eyebrow">Submit by {clockVienna(new Date(deadline))}</p>
-            <div className="flex flex-col gap-[1vh]">
-              <h2 className="stage-title text-v-fg">Sign in with GitHub.</h2>
-              <p className="stage-lead break-words text-v-muted">{host}/submit</p>
+        <Reveal onMount y={20} blur={6} delay={0.4} duration={1.1}>
+          <div className="flex flex-col gap-[2.2vh] rounded-[0.7vw] border border-v-line bg-v-card/70 p-[2vw]">
+            <div className="flex flex-col gap-[0.6vh]">
+              <p className="kd-eyebrow">How to submit</p>
+              <h2 className="kd-lead text-v-fg">
+                {host}/submit <span className="text-v-muted">· sign in with GitHub</span>
+              </h2>
             </div>
-            <ol className="flex flex-col border-t border-v-line">
+            <ol className="flex flex-col">
               {STEPS.map((step, index) => (
-                <li key={step} className="stage-body flex items-baseline gap-[1em] border-b border-v-line py-[1.4vh]">
+                <li key={step} className="kd-body flex items-baseline gap-[1em] border-t border-v-line py-[1.1vh]">
                   <span className="num w-[1em] shrink-0 text-v-faint">{index + 1}</span>
                   <span className="text-v-fg/85">{step}</span>
                 </li>
               ))}
             </ol>
-            <p className="stage-meta text-v-muted">One submission per team.</p>
+            <p className="kd-meta text-v-muted">One submission per team.</p>
           </div>
         </Reveal>
       </div>

@@ -1,13 +1,13 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { GrokBuildMark } from "@/components/sites/verity/Logo";
 import { Reveal } from "@/components/sites/verity/Reveal";
 import { cn } from "@/lib/utils";
 import { clockVienna } from "@/lib/vienna-time";
 import { Ripples } from "../../pitch/effects/Ripples";
 import { SlideShell } from "../../pitch/SlideShell";
-import { countdownTarget, formatCountdown } from "../countdown";
+import { formatCountdown } from "../countdown";
 
 const TICK_MS = 250;
 
@@ -38,41 +38,50 @@ function Digits({ text }: { text: string }) {
   );
 }
 
-function Countdown({ buildStart, deadline }: { buildStart: string; deadline: string }) {
+function Countdown({ startsAt, homeHref }: { startsAt: string; homeHref: string }) {
   const second = useSecond();
-  if (second === null) return <p className="stage-lead text-v-muted">&nbsp;</p>;
+  const target = new Date(startsAt).getTime();
+  const sawRunning = useRef(false);
+  const ended = second !== null && second * 1000 >= target;
 
-  const now = second * 1000;
-  const target = countdownTarget(now, new Date(buildStart).getTime(), new Date(deadline).getTime());
-  if (target.kind === "closed") return <p className="stage-lead text-v-muted">Submissions are closed.</p>;
+  // Only a countdown that ran out on screen hands over to the homepage; opening the slide later just says it started.
+  useEffect(() => {
+    if (second === null) return;
+    if (!ended) {
+      sawRunning.current = true;
+      return;
+    }
+    if (sawRunning.current) window.location.assign(homeHref);
+  }, [second, ended, homeHref]);
 
-  const label = target.kind === "build" ? "The build starts in" : "Submissions close in";
-  const left = formatCountdown(target.at - now);
+  if (second === null) return <p className="kd-lead text-v-muted">&nbsp;</p>;
+  if (ended) return <p className="kd-lead text-v-muted">The kickoff has started.</p>;
+
+  const label = "The kickoff starts in";
+  const left = formatCountdown(target - second * 1000);
   return (
     <div className="flex flex-col items-center">
-      <p className="stage-eyebrow">
-        {label} <span className="text-v-muted">· {clockVienna(new Date(target.at))}</span>
+      <p className="kd-eyebrow">
+        {label} <span className="text-v-muted">· {clockVienna(new Date(target))}</span>
       </p>
-      <p className="stage-display num mt-[1.5vh] text-v-fg" role="timer" aria-label={`${label} ${left}`}>
+      <p className="num mt-[1.5vh] text-[max(3.5rem,6.5vw)] leading-none tracking-[-0.03em] text-v-fg" role="timer" aria-label={`${label} ${left}`}>
         <Digits text={left} />
       </p>
     </div>
   );
 }
 
-export function LetsBuildSlide({ host, buildStart, deadline }: { host: string; buildStart: string; deadline: string }) {
+export function LetsBuildSlide({ host, startsAt, homeHref }: { host: string; startsAt: string; homeHref: string }) {
   return (
     <SlideShell title="Let's build" host={host} background={<Ripples />} className="items-center justify-center text-center">
-      <Reveal onMount y={20} blur={8} duration={1.4}>
-        <div className="pd-breathe">
-          <GrokBuildMark className="h-[clamp(48px,10vh,120px)] w-auto text-v-fg" />
-        </div>
+      <Reveal onMount y={16} blur={6} duration={1.3}>
+        <GrokBuildMark className="h-[max(36px,5vh)] w-auto text-v-fg" />
       </Reveal>
-      <Reveal onMount y={28} blur={10} delay={0.2} duration={1.4}>
-        <h1 className="pd-shine stage-display mt-[4vh] pb-[0.08em]">Let&apos;s build.</h1>
+      <Reveal onMount y={20} blur={6} delay={0.2} duration={1.3}>
+        <h1 className="kd-title mt-[3vh] text-v-fg">Let&apos;s build.</h1>
       </Reveal>
-      <Reveal onMount y={20} blur={6} delay={0.9} duration={1.3} className="mt-[6vh]">
-        <Countdown buildStart={buildStart} deadline={deadline} />
+      <Reveal onMount y={20} blur={6} delay={0.6} duration={1.3} className="mt-[5vh]">
+        <Countdown startsAt={startsAt} homeHref={homeHref} />
       </Reveal>
     </SlideShell>
   );

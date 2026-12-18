@@ -26,8 +26,10 @@ export interface KickoffDeckProps {
   initialSlide: number;
   /** Shown top right on every slide. */
   host: string;
-  /** ISO times the closing countdown runs to: the build start, then the submission deadline. */
-  buildStart: string;
+  /** ISO time the closing countdown runs to; when it runs out on screen the deck opens `homeHref`. */
+  kickoffAt: string;
+  homeHref: string;
+  /** ISO submission deadline, shown on the rules slide. */
   deadline: string;
   exitHref: string;
 }
@@ -45,7 +47,7 @@ function isControl(target: EventTarget | null): boolean {
 }
 
 /** The projector deck that opens the event. Arrow keys, Space or a click advance; F toggles fullscreen. */
-export function KickoffDeck({ initialSlide, host, buildStart, deadline, exitHref }: KickoffDeckProps) {
+export function KickoffDeck({ initialSlide, host, kickoffAt, homeHref, deadline, exitHref }: KickoffDeckProps) {
   const [index, setIndex] = useState(() => Math.min(Math.max(initialSlide, 0), LAST));
   const [idle, setIdle] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -140,7 +142,7 @@ export function KickoffDeck({ initialSlide, host, buildStart, deadline, exitHref
       {slide === "judging" ? <JudgingSlide key={index} host={host} /> : null}
       {slide === "judges" ? <JudgesSlide key={index} host={host} /> : null}
       {slide === "credits" ? <CreditsSlide key={index} host={host} /> : null}
-      {slide === "build" ? <LetsBuildSlide key={index} host={host} buildStart={buildStart} deadline={deadline} /> : null}
+      {slide === "build" ? <LetsBuildSlide key={index} host={host} startsAt={kickoffAt} homeHref={homeHref} /> : null}
       <Toolbar
         index={index}
         total={SLIDES.length}
