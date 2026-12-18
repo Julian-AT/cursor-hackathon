@@ -15,14 +15,17 @@ import { Card, Section } from "./Section";
 import { SectionHeading } from "./SectionHeading";
 import { VenueAscii } from "./VenueAscii";
 
+/** What the on-site credits cover. */
+export const CREDIT_TOOLS = ["Grok models", "Grok Build", "Grok Bot", "Mazed"] as const;
+
 /** Facts from the Luma event page. */
-const FACTS: readonly { title: string; body: string; icon: IconSvgElement }[] = [
+export const FACTS: readonly { title: string; body: string; icon: IconSvgElement }[] = [
   { title: "Free tickets", body: "Hacker, Judge, Mentor or Volunteer. Every ticket is free and needs approval.", icon: Ticket01Icon },
   { title: "Solo or teams of up to 4", body: "Come with your crew or form one on-site.", icon: UserGroupIcon },
   { title: "Teams lock at 12:00", body: "Form your team before the build starts. After that, teams are locked.", icon: Clock01Icon },
-  { title: "Credits on-site", body: "For all Grok models, Grok Build, Grok Bot and Mazed. Spend them all. That's the point.", icon: Coins01Icon },
+  { title: "Credits on-site", body: `For all ${CREDIT_TOOLS.slice(0, -1).join(", ")} and ${CREDIT_TOOLS.at(-1)}. Spend them all. That's the point.`, icon: Coins01Icon },
   { title: "300 seats", body: "When they're gone, it's the waitlist.", icon: UserMultipleIcon },
-  { title: "Prizes", body: "The winning team gets a flying car. (Just kidding. Prizes to be revealed soon.)", icon: TrophyIcon },
+  { title: "EUR 4,000 in prizes", body: "Plus EUR 500 in Mazed credits: 1st place by SpaceXSI and the Mazed, Imploa and Crypto challenges.", icon: TrophyIcon },
 ];
 
 export function Benefits() {

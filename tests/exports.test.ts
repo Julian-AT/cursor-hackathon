@@ -7,7 +7,7 @@ describe("teamsCsvRows", () => {
       {
         id: "s1",
         name: "Agent",
-        track: "Web3 & beyond",
+        track: "Crypto challenge",
         status: "submitted",
         repoFullName: "a/agent",
         submitterLogin: "lead",
@@ -17,7 +17,7 @@ describe("teamsCsvRows", () => {
       },
     ]);
     expect(rows[0]).toEqual(["team", "track", "status", "members", "repo", "demo", "one_liner", "submitter_email", "submission_id"]);
-    expect(rows[1]).toEqual(["Agent", "Web3 & beyond", "handed in", "lead, m1, m2", "https://github.com/a/agent", "https://demo.test", "=HYPERLINK()", "lead@x.test", "s1"]);
+    expect(rows[1]).toEqual(["Agent", "Crypto challenge", "handed in", "lead, m1, m2", "https://github.com/a/agent", "https://demo.test", "=HYPERLINK()", "lead@x.test", "s1"]);
   });
 
   it("marks withdrawn teams and drafts", () => {

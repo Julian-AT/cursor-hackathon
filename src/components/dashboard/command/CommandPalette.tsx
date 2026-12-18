@@ -51,7 +51,7 @@ export function CommandPaletteTrigger({ className }: { className?: string }) {
 
 /**
  * Search and jump: ⌘K / Ctrl+K or `openCommandPalette()` opens it. Lists the `pages` the viewer may open, and loads
- * teams and people from the server on first open (a judge gets only their own teams).
+ * teams and people from the server on first open.
  */
 export function CommandPalette({ pages }: { pages: PalettePage[] }) {
   const router = useRouter();

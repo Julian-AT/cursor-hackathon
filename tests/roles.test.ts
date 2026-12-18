@@ -88,8 +88,13 @@ const MATRIX: [string, Permissions, Role[]][] = [
   ["reset final", { evaluation: ["manage"], results: ["publish"] }, ["admin"]],
   ["correct", { submission: ["correct"] }, ["admin"]],
   ["unlock", { submission: ["unlock"] }, ["admin"]],
-  ["team directory", { team: ["read"] }, ["mentor", "crew", "admin"]],
-  ["read answers", { submission: ["read"] }, ["mentor", "admin"]],
+  ["team directory", { team: ["read"] }, ["judge", "mentor", "crew", "admin"]],
+  ["unlock state", { team: ["unlocks"] }, ["judge", "admin"]],
+  ["read answers", { submission: ["read"] }, ["judge", "mentor", "admin"]],
+  ["participant emails", { participant: ["email"] }, ["judge", "admin"]],
+  ["read notes", { note: ["read"] }, ["mentor", "admin"]],
+  ["write notes", { note: ["write"] }, ["mentor", "admin"]],
+  ["handle help", { help: ["handle"] }, ["mentor", "admin"]],
   ["read notice", { notice: ["read"] }, ["judge", "mentor", "crew", "admin"]],
   ["write notice", { notice: ["write"] }, ["admin"]],
   ["invite", { user: ["create", "set-role"] }, ["admin"]],
@@ -115,7 +120,25 @@ describe("rolesAllow", () => {
   });
 
   it("grants when any one of several roles allows it", () => {
-    expect(rolesAllow(["judge", "crew"], { team: ["read"] })).toBe(true);
+    expect(rolesAllow(["judge", "mentor"], { note: ["read"] })).toBe(true);
+  });
+
+  it("lets judges read teams, team pages and participants like admins, but not act, read notes or see other judges' scores", () => {
+    expect(rolesAllow(["judge"], { team: ["read", "unlocks"], submission: ["read"], participant: ["email"] })).toBe(true);
+    const refused: Permissions[] = [
+      { evaluation: ["manage"] },
+      { results: ["publish"] },
+      { submission: ["correct"] },
+      { submission: ["unlock"] },
+      { note: ["read"] },
+      { note: ["write"] },
+      { help: ["handle"] },
+      { notice: ["write"] },
+      { user: ["list"] },
+      { user: ["create"] },
+      { user: ["set-role"] },
+    ];
+    for (const permissions of refused) expect(rolesAllow(["judge"], permissions), JSON.stringify(permissions)).toBe(false);
   });
 
   it("requires every requested action", () => {

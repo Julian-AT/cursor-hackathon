@@ -3,12 +3,12 @@ import { parseAccess, parseStaffInput, storedRoles } from "@/lib/admin/people";
 import { inviteEmail, magicLinkEmail } from "@/lib/email";
 
 describe("parseStaffInput", () => {
-  const valid = { email: "  Judge@Example.COM ", name: " Ada  Lovelace ", roles: ["judge", "mentor"], tracks: ["Web3 & beyond"] };
+  const valid = { email: "  Judge@Example.COM ", name: " Ada  Lovelace ", roles: ["judge", "mentor"], tracks: ["Crypto challenge"] };
 
   it("lowercases the email, tidies the name and keeps known staff roles and tracks", () => {
     expect(parseStaffInput(valid)).toEqual({
       ok: true,
-      value: { email: "judge@example.com", name: "Ada Lovelace", roles: ["judge", "mentor"], tracks: ["Web3 & beyond"], githubLogin: null },
+      value: { email: "judge@example.com", name: "Ada Lovelace", roles: ["judge", "mentor"], tracks: ["Crypto challenge"], githubLogin: null },
     });
   });
 
@@ -22,8 +22,8 @@ describe("parseStaffInput", () => {
   });
 
   it("dedupes roles and tracks", () => {
-    const parsed = parseStaffInput({ ...valid, roles: ["judge", "judge"], tracks: ["Web3 & beyond", "Web3 & beyond"] });
-    expect(parsed).toMatchObject({ ok: true, value: { roles: ["judge"], tracks: ["Web3 & beyond"] } });
+    const parsed = parseStaffInput({ ...valid, roles: ["judge", "judge"], tracks: ["Crypto challenge", "Crypto challenge"] });
+    expect(parsed).toMatchObject({ ok: true, value: { roles: ["judge"], tracks: ["Crypto challenge"] } });
   });
 
   it("rejects a bad email, an empty name, no staff role, or unknown roles and tracks", () => {
@@ -40,7 +40,7 @@ describe("parseStaffInput", () => {
 describe("parseAccess", () => {
   it("rejects roles or tracks that aren't lists, instead of treating them as none", () => {
     expect(parseAccess("judge", [], null)).toEqual({ ok: false, error: "Unknown role." });
-    expect(parseAccess(["judge"], "Web3 & beyond", null)).toEqual({ ok: false, error: "Unknown track." });
+    expect(parseAccess(["judge"], "Crypto challenge", null)).toEqual({ ok: false, error: "Unknown track." });
     expect(parseAccess(["judge", 3], [], null)).toEqual({ ok: false, error: "Unknown role." });
   });
 

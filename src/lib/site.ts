@@ -27,6 +27,8 @@ export const SITE_KEYWORDS = [
   "Grok Build",
 ] as const;
 
+export const VENUE = "WU Library & Learning Center";
+
 /** Event times in Vienna (CET, UTC+1), from the Luma schedule. */
 export const EVENT_START = "2026-12-18T10:00:00+01:00";
 export const EVENT_END = "2026-12-18T21:30:00+01:00";

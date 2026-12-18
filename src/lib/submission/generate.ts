@@ -101,7 +101,7 @@ const ModelOutputSchema = z.object({
 
 const FIXED_PROMPTS = FIXED_FIELDS.map((field) => `- ${field.prompt}`).join("\n");
 
-const INSTRUCTIONS = `You write the follow-up questions for a project submission at the Grok Build Hackathon Vienna: a one-day build on Friday, December 18, 2026, where teams build AI agents with Grok Build, xAI's coding agent. Tracks: ${TRACK_TITLES.join(", ")}.
+const INSTRUCTIONS = `You write the follow-up questions for a project submission at the Grok Build Hackathon Vienna: a one-day build on Friday, December 18, 2026, where teams build AI agents with Grok Build, xAI's coding agent. Every team competes for 1st place and may take on a sponsor challenge: ${TRACK_TITLES.slice(1).join(", ")}.
 
 You get the team's repository, packed into one document. Write 5 or 6 short questions that only make sense for THIS repository, in two groups, in this order:
 

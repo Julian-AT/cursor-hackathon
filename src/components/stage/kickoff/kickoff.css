@@ -1,0 +1,18 @@
+@keyframes kd-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.kd-grow {
+  animation: kd-grow 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-grow {
+    animation: none;
+  }
+}

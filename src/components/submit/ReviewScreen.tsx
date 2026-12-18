@@ -7,6 +7,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { SUBMISSION_DEADLINE } from "@/lib/site";
 import { answerKey, type Answers, formatAnswer, type SectionField } from "@/lib/submission/fields";
 import { clockVienna } from "@/lib/vienna-time";
+import { CryptoHubCallToAction, CryptoHubNote } from "./CryptoHub";
 import { EnterHint } from "./EnterHint";
 import { HEADING } from "./styles";
 
@@ -23,6 +24,8 @@ interface ReviewScreenProps {
   error: string | null;
   /** The effective deadline (ISO). */
   deadline?: string;
+  /** The project is in the Crypto challenge, so it must also be submitted on the sponsor's hub. */
+  cryptoHub?: boolean;
 }
 
 interface Row {
@@ -33,7 +36,7 @@ interface Row {
 }
 
 /** Every answer, grouped like the form, each with its own Edit; then Submit. */
-export function ReviewScreen({ repoFullName, fields, answers, onEdit, onEditRepo, onSubmit, submitting, submitted, error, deadline = SUBMISSION_DEADLINE }: ReviewScreenProps) {
+export function ReviewScreen({ repoFullName, fields, answers, onEdit, onEditRepo, onSubmit, submitting, submitted, error, deadline = SUBMISSION_DEADLINE, cryptoHub = false }: ReviewScreenProps) {
   const row = ({ section, field }: SectionField, index: number): Row => ({
     key: answerKey(section, field.id),
     prompt: field.prompt,
@@ -62,6 +65,8 @@ export function ReviewScreen({ repoFullName, fields, answers, onEdit, onEditRepo
         </p>
       </div>
       <div className="-mx-1 flex min-h-0 flex-col gap-6 overflow-y-auto overscroll-contain px-1 pb-4 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]">
+        {cryptoHub && submitted ? <CryptoHubCallToAction /> : null}
+        {cryptoHub && !submitted ? <CryptoHubNote /> : null}
         {groups.map((group) => (
           <section key={group.title} aria-label={group.title} className="flex flex-col gap-2">
             <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{group.title}</h3>

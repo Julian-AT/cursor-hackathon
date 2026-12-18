@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { SignInPanel } from "@/components/dashboard/SignInPanel";
 import { SubmitShell } from "@/components/submit/SubmitShell";
 import { getViewer } from "@/lib/access";
-import { isStaff } from "@/lib/roles";
+import { homeFor, isStaff } from "@/lib/roles";
 
 export const metadata: Metadata = {
   title: "Sign in to Backstage",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ error?: string | string[] }> }) {
   const viewer = await getViewer();
-  if (viewer) redirect(isStaff(viewer.roles) ? "/backstage" : "/submit");
+  if (viewer) redirect(isStaff(viewer.roles) ? homeFor(viewer.roles) : "/submit");
   const { error } = await searchParams;
   return (
     <SubmitShell>

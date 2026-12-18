@@ -1,6 +1,6 @@
 import type { Role } from "@/lib/roles";
 
-export type NavIcon = "now" | "insights" | "score" | "stats" | "control" | "mc" | "pitch" | "reveal" | "teams" | "participants" | "help" | "staff" | "access" | "activity" | "settings";
+export type NavIcon = "now" | "insights" | "score" | "stats" | "control" | "kickoff" | "mc" | "pitch" | "reveal" | "teams" | "participants" | "help" | "staff" | "access" | "activity" | "settings";
 
 export interface NavItem {
   href: string;
@@ -26,7 +26,7 @@ export const NAV: readonly NavGroup[] = [
   {
     label: "Overview",
     items: [
-      { href: "/backstage", label: "Now", icon: "now", roles: ["admin", "crew"] },
+      { href: "/backstage", label: "Now", icon: "now", roles: ["admin", "crew", "judge"] },
       { href: "/backstage/insights", label: "Insights", icon: "insights", roles: STAFF },
     ],
   },
@@ -40,8 +40,8 @@ export const NAV: readonly NavGroup[] = [
   {
     label: "Teams",
     items: [
-      { href: "/backstage/admin/submissions", label: "All teams", icon: "teams", roles: ["admin", "mentor", "crew"] },
-      { href: "/backstage/participants", label: "Participants", icon: "participants", roles: ["admin", "mentor", "crew"] },
+      { href: "/backstage/admin/submissions", label: "All teams", icon: "teams", roles: STAFF },
+      { href: "/backstage/participants", label: "Participants", icon: "participants", roles: STAFF },
       { href: "/backstage/help", label: "Help queue", icon: "help", roles: ["admin", "mentor"] },
     ],
   },
@@ -50,6 +50,7 @@ export const NAV: readonly NavGroup[] = [
     admin: true,
     items: [
       { href: "/backstage/admin/judging", label: "Judging control", icon: "control", roles: ADMIN },
+      { href: "/backstage/kickoff", label: "Kickoff deck", icon: "kickoff", roles: ADMIN, external: true },
       { href: "/backstage/mc", label: "MC sheet", icon: "mc", roles: ADMIN, external: true },
       { href: "/backstage/pitch", label: "Pitch deck", icon: "pitch", roles: ADMIN, external: true },
       { href: "/backstage/reveal", label: "Reveal", icon: "reveal", roles: ADMIN, external: true },
@@ -72,6 +73,11 @@ export function navFor(roles: readonly Role[]): NavGroup[] {
   return NAV.map((group) => ({ ...group, items: group.items.filter((item) => item.roles.some((role) => roles.includes(role))) })).filter(
     (group) => group.items.length > 0,
   );
+}
+
+/** Whether the nav offers this page to these roles; for pages gated by role rather than by a permission, such as Now. */
+export function navAllows(roles: readonly Role[], href: string): boolean {
+  return navFor(roles).some((group) => group.items.some((item) => item.href === href));
 }
 
 /** The entry for a path: the longest href that prefixes it, so detail pages light up their list. */

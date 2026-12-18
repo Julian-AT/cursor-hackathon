@@ -14,7 +14,9 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { can, requireStaff } from "@/lib/access";
+import { flagAccess } from "@/lib/admin/flags";
 import { loadTeams } from "@/lib/admin/teams";
+import { navAllows } from "@/lib/backstage-nav";
 import { RunOfShow } from "@/components/dashboard/RunOfShow";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { effectiveDeadline } from "@/lib/event-settings";
@@ -43,11 +45,10 @@ interface AttentionRow {
 
 export default async function NowPage() {
   const viewer = await requireStaff();
-  const home = homeFor(viewer.roles);
-  if (home !== "/backstage") redirect(home);
+  if (!navAllows(viewer.roles, "/backstage")) redirect(homeFor(viewer.roles));
   const now = new Date();
   const admin = can(viewer, { evaluation: ["manage"] });
-  const [state, { teams, evaluations }] = await Promise.all([getEventState(), loadTeams({ q: "", track: null }, admin, now)]);
+  const [state, { teams, evaluations }] = await Promise.all([getEventState(), loadTeams({ q: "", track: null }, flagAccess(viewer.roles), now)]);
   const phase = eventPhase(state, now);
   const buildLeft = timeLeft(new Date(effectiveDeadline(state.deadlineOverride)), now);
 

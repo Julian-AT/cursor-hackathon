@@ -15,7 +15,7 @@ interface Phase {
   offset: string;
 }
 
-const PHASES: readonly Phase[] = [
+export const PHASES: readonly Phase[] = [
   {
     time: "10:00",
     title: "Arrive & form teams",

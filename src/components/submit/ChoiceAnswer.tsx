@@ -90,6 +90,7 @@ export function ChoiceAnswer({
         return;
       }
       if (event.key === "Enter") {
+        if (event.target instanceof HTMLElement && event.target.closest("a")) return;
         if (!multiple && !picked[0] && !otherOn) return;
         event.preventDefault();
         submit();

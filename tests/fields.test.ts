@@ -110,7 +110,7 @@ describe("firstIncomplete", () => {
   });
 
   it("skips optional questions and returns -1 when done", () => {
-    const answers = { "fixed:name": "X", "fixed:pitch": "Y", "fixed:track": "Web3 & beyond", "fixed:what": "Z" };
+    const answers = { "fixed:name": "X", "fixed:pitch": "Y", "fixed:track": "Crypto challenge", "fixed:what": "Z" };
     expect(firstIncomplete(fields, answers)).toBe(-1);
   });
 });

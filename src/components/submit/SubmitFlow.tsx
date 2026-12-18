@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, useTransition } from "react"
 import { CircleAlertIcon } from "lucide-react";
 import { saveAnswer, submitSubmission } from "@/app/submit/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { needsHubSubmission } from "@/lib/challenges";
 import type { RepoPicker } from "@/lib/github";
 import type { AnalysisView } from "@/lib/submission/analysis";
 import { answerKey, type Answers, firstIncomplete, formFields, type SectionField, validateAnswer } from "@/lib/submission/fields";
@@ -11,6 +12,7 @@ import type { Answer } from "@/lib/submission/question";
 import type { Suggestions } from "@/lib/submission/suggestions";
 import { AnalysisWaiting } from "./AnalysisWaiting";
 import { ChoiceAnswer } from "./ChoiceAnswer";
+import { CryptoHubNote } from "./CryptoHub";
 import { DoneScreen } from "./DoneScreen";
 import { QuestionShell } from "./QuestionShell";
 import { RepoStep } from "./RepoStep";
@@ -186,6 +188,9 @@ export function SubmitFlow(props: SubmitFlowProps) {
   const totalLabel = `${totalQuestions}${aiQuestions ? "" : "+"}`;
   const nameAnswer = answers[answerKey("fixed", "name")];
   const projectName = typeof nameAnswer === "string" ? nameAnswer : "";
+  const trackKey = answerKey("fixed", "track");
+  const cryptoHub = needsHubSubmission(answers[trackKey]);
+  const cryptoHubNote = activeId === trackKey && needsHubSubmission(draft === undefined ? answers[trackKey] : draft);
 
   const isAi = current?.section === "ai";
   const step = activeId === REPO ? `1 / ${totalLabel}` : current ? `${currentIndex + 2} / ${totalLabel}` : undefined;
@@ -258,8 +263,13 @@ export function SubmitFlow(props: SubmitFlowProps) {
               value={answers[activeId]}
               suggestion={current.section === "fixed" ? suggestions[current.field.id] : undefined}
               onChange={setDraft}
-              onSubmit={(raw) => commit(current, raw)}
+              onSubmit={(raw) => {
+                // Picking an option moves straight on, so a fresh Crypto pick stays put once for the hub note to be read.
+                if (activeId === trackKey && needsHubSubmission(raw) && !cryptoHubNote) return;
+                commit(current, raw);
+              }}
             />
+            {cryptoHubNote ? <CryptoHubNote /> : null}
           </QuestionShell>
         ) : null}
 
@@ -285,12 +295,13 @@ export function SubmitFlow(props: SubmitFlowProps) {
               submitted={submitted}
               error={error}
               deadline={props.deadline}
+              cryptoHub={cryptoHub}
             />
             <UserMenu name={userName} />
           </div>
         ) : null}
 
-        {activeId === DONE ? <DoneScreen projectName={projectName} submittedAt={submittedAt} onReview={() => go(REVIEW)} deadline={props.deadline} /> : null}
+        {activeId === DONE ? <DoneScreen projectName={projectName} submittedAt={submittedAt} onReview={() => go(REVIEW)} deadline={props.deadline} cryptoHub={cryptoHub} /> : null}
       </div>
     </SubmitShell>
   );

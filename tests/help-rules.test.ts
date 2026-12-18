@@ -87,34 +87,34 @@ describe("helpStatusLine", () => {
 });
 
 describe("queue filter", () => {
-  const mine = ["Business workflows", "Web3 & beyond"];
+  const mine = ["Open (1st place only)", "Crypto challenge"];
 
   it("starts mentors with tracks on their tracks and everyone else on all", () => {
     expect(parseQueueFilter(undefined, mine)).toBe("mine");
     expect(parseQueueFilter(undefined, [])).toBe("all");
     expect(parseQueueFilter("mine", [])).toBe("all");
     expect(parseQueueFilter("all", mine)).toBe("all");
-    expect(parseQueueFilter("Web3 & beyond", [])).toBe("Web3 & beyond");
+    expect(parseQueueFilter("Crypto challenge", [])).toBe("Crypto challenge");
     expect(parseQueueFilter("Nonsense", mine)).toBe("mine");
   });
 
   it("matches tracks, and leaves teams without a track out of 'mine'", () => {
-    expect(matchesQueueFilter("Business workflows", "mine", mine)).toBe(true);
+    expect(matchesQueueFilter("Open (1st place only)", "mine", mine)).toBe(true);
     expect(matchesQueueFilter(null, "mine", mine)).toBe(false);
     expect(matchesQueueFilter(null, "all", mine)).toBe(true);
-    expect(matchesQueueFilter("Web3 & beyond", "Business workflows", mine)).toBe(false);
+    expect(matchesQueueFilter("Crypto challenge", "Open (1st place only)", mine)).toBe(false);
   });
 
   it("counts every segment, 'My tracks' only for mentors with tracks", () => {
-    const tracks = ["Business workflows", "Business workflows", "Chemistry & engineering", null];
+    const tracks = ["Open (1st place only)", "Open (1st place only)", "Imploa: Beyond the Terminal", null];
     const segments = queueSegments(tracks, mine);
     expect(segments.map((segment) => [segment.label, segment.count])).toEqual([
       ["My tracks", 2],
       ["All", 4],
-      ["Business", 2],
-      ["Life sci", 0],
-      ["Chem", 1],
-      ["Web3", 0],
+      ["Open", 2],
+      ["Mazed", 0],
+      ["Imploa", 1],
+      ["Crypto", 0],
     ]);
     expect(queueSegments(tracks, [])[0].label).toBe("All");
   });

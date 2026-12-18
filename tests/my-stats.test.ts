@@ -23,7 +23,7 @@ function e(judgeId: string, submissionId: string, status: StatsEvaluation["statu
     judgeId,
     submissionId,
     teamName: `Team ${submissionId}`,
-    track: "Business workflows",
+    track: "Open (1st place only)",
     status,
     scores: status === "assigned" ? {} : all(score),
     finalizedAt: status === "final" ? new Date(now.getTime() - minutesAgo * MIN) : null,
@@ -165,7 +165,7 @@ describe("myScoredTeams", () => {
 
   it("gives only the direction against the team's other final judges once revealed", () => {
     const teams = Object.fromEntries(myScoredTeams(rows, "me", true).map((team) => [team.teamName, team]));
-    expect(teams["Team a"]).toEqual({ id: expect.any(String), teamName: "Team a", track: "Business workflows", score: 80, versus: "higher" });
+    expect(teams["Team a"]).toEqual({ id: expect.any(String), teamName: "Team a", track: "Open (1st place only)", score: 80, versus: "higher" });
     expect(teams["Team b"].versus).toBe("lower");
     expect(teams["Team c"].versus).toBe("in line");
     expect(teams["Team d"].versus).toBeNull();

@@ -14,7 +14,7 @@ function person(id: string, overrides: Partial<ParticipantUserRow> = {}): Partic
 }
 
 function team(id: string, submitterId: string, submitterLogin: string, teammates: unknown = [], overrides: Partial<ParticipantTeamRow> = {}): ParticipantTeamRow {
-  return { id, name: `Team ${id}`, track: "Business workflows", status: "submitted", submitterId, submitterLogin, teammates, ...overrides };
+  return { id, name: `Team ${id}`, track: "Open (1st place only)", status: "submitted", submitterId, submitterLogin, teammates, ...overrides };
 }
 
 describe("buildParticipants", () => {
@@ -60,11 +60,11 @@ describe("buildParticipants", () => {
 
 describe("filters and stats", () => {
   const users = [person("ann", { signedInNow: true }), person("bob"), person("idle", { email: "secret@x.test" })];
-  const teams = [team("t1", "ann", "ann", ["cat"]), team("t2", "bob", "bob", [], { status: "draft", track: "Web3 & beyond", name: "Bobcoin" })];
+  const teams = [team("t1", "ann", "ann", ["cat"]), team("t2", "bob", "bob", [], { status: "draft", track: "Crypto challenge", name: "Bobcoin" })];
   const rows = buildParticipants(users, teams, []);
 
   it("parses only known values from the URL", () => {
-    expect(parseParticipantFilters({ q: "  x ", track: "Web3 & beyond", status: "none" })).toEqual({ q: "x", track: "Web3 & beyond", status: "none" });
+    expect(parseParticipantFilters({ q: "  x ", track: "Crypto challenge", status: "none" })).toEqual({ q: "x", track: "Crypto challenge", status: "none" });
     expect(parseParticipantFilters({ track: "Mars", status: "gone", q: ["a"] })).toEqual({ q: "", track: null, status: null });
   });
 
@@ -76,7 +76,7 @@ describe("filters and stats", () => {
   });
 
   it("filters by track and status, with 'none' for people without a team", () => {
-    expect(filterParticipants(rows, { q: "", track: "Web3 & beyond", status: null }).map((r) => r.key)).toEqual(["bob"]);
+    expect(filterParticipants(rows, { q: "", track: "Crypto challenge", status: null }).map((r) => r.key)).toEqual(["bob"]);
     expect(filterParticipants(rows, { q: "", track: null, status: "none" }).map((r) => r.key)).toEqual(["idle"]);
     expect(filterParticipants(rows, { q: "", track: null, status: "submitted" }).map((r) => r.key)).toEqual(["ann", "handle:cat"]);
   });
@@ -91,6 +91,6 @@ describe("filters and stats", () => {
     const [header, ...body] = participantsCsvRows(rows);
     expect(header).toContain("email");
     expect(body).toHaveLength(rows.length);
-    expect(body[2]).toEqual([null, "cat", null, "Team t1", "Business workflows", "teammate", "Handed in", "listed by handle", "no", null, "t1"]);
+    expect(body[2]).toEqual([null, "cat", null, "Team t1", "Open (1st place only)", "teammate", "Handed in", "listed by handle", "no", null, "t1"]);
   });
 });

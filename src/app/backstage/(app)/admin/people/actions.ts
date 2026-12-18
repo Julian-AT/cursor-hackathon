@@ -22,7 +22,7 @@ function saveProfile(userId: string, tracks: string[], githubLogin: string | nul
 }
 
 async function sendLink(email: string, invite?: { name: string; roles: string[]; inviter: Inviter }) {
-  await auth.api.signInMagicLink({ body: { email, callbackURL: "/backstage", ...(invite ? { metadata: { invite } } : {}) }, headers: await headers() });
+  await auth.api.signInMagicLink({ body: { email, callbackURL: "/backstage/sign-in", ...(invite ? { metadata: { invite } } : {}) }, headers: await headers() });
 }
 
 /** Creates a staff account (no password), stores its tracks, and emails it a sign-in link. */

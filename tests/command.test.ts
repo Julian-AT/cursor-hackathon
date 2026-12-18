@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { judgeEntries, matchScore, pageEntries, type PaletteEntry, searchPalette, staffEntries, teamEntries } from "@/components/dashboard/command/search";
+import { matchScore, pageEntries, type PaletteEntry, searchPalette, staffEntries, teamEntries } from "@/components/dashboard/command/search";
+import { type Role, rolesAllow } from "@/lib/roles";
 
 const PAGES = pageEntries([
   { href: "/backstage", label: "Now", group: "Overview" },
@@ -10,7 +11,7 @@ const PAGES = pageEntries([
 
 const TEAMS = teamEntries(
   [
-    { id: "t1", name: "Zürich Rail", repoFullName: "anna/rail-bot", track: "Business workflows", submitterLogin: "anna-dev", tableLabel: "12" },
+    { id: "t1", name: "Zürich Rail", repoFullName: "anna/rail-bot", track: "Open (1st place only)", submitterLogin: "anna-dev", tableLabel: "12" },
     { id: "t2", name: null, repoFullName: "ben/untitled", track: null, submitterLogin: "benb", tableLabel: null },
     { id: "t3", name: "Acme Judging Helper", repoFullName: "carla/acme", track: null, submitterLogin: "carla", tableLabel: null },
   ],
@@ -23,21 +24,10 @@ const labels = (entries: PaletteEntry[]) => entries.map((entry) => entry.label);
 
 describe("entries", () => {
   it("links teams to their detail page, or to the filtered list without submission access", () => {
-    expect(TEAMS[0]).toMatchObject({ group: "Teams", label: "Zürich Rail", hint: "Table 12 · Business · anna/rail-bot", href: "/backstage/admin/submissions/t1" });
+    expect(TEAMS[0]).toMatchObject({ group: "Teams", label: "Zürich Rail", hint: "Table 12 · Open · anna/rail-bot", href: "/backstage/admin/submissions/t1" });
     expect(TEAMS[1]).toMatchObject({ label: "ben/untitled", hint: "ben/untitled" });
     const [crewView] = teamEntries([{ id: "t1", name: "X", repoFullName: "a/b c", track: null, submitterLogin: "a", tableLabel: null }], false);
     expect(crewView.href).toBe("/backstage/admin/submissions?q=a%2Fb%20c");
-  });
-
-  it("sends a judge to their own scoring pages and marks the final round", () => {
-    const entries = judgeEntries([
-      { id: "e1", round: "track", teamName: "Rail", track: "Business workflows" },
-      { id: "e2", round: "final", teamName: "Rail", track: "Business workflows" },
-    ]);
-    expect(entries.map((entry) => [entry.href, entry.hint])).toEqual([
-      ["/backstage/judging/e1", "Business"],
-      ["/backstage/judging/e2", "Final · Business"],
-    ]);
   });
 
   it("links staff to the access list filtered by their email", () => {
@@ -61,7 +51,7 @@ describe("matchScore", () => {
   it("ignores case and accents, and finds repo, login, track and table", () => {
     expect(matchScore("ZÜRICH", rail)).toBeGreaterThan(0);
     expect(matchScore("rail-bot", rail)).toBeGreaterThan(0);
-    expect(matchScore("business", rail)).toBeGreaterThan(0);
+    expect(matchScore("open", rail)).toBeGreaterThan(0);
     expect(matchScore("table 12", rail)).toBeGreaterThan(0);
   });
 
@@ -95,12 +85,10 @@ describe("searchPalette", () => {
     expect(searchPalette("team", many, 3)).toHaveLength(3);
   });
 
-  it("gives a judge nothing beyond their pages and own teams", () => {
-    const judgeIndex = [
-      ...pageEntries([{ href: "/backstage/judging", label: "Score teams", group: "Judging" }]),
-      ...judgeEntries([{ id: "e1", round: "track", teamName: "Zürich Rail", track: "Business workflows" }]),
-    ];
-    expect(labels(searchPalette("acme", judgeIndex))).toEqual([]);
-    expect(searchPalette("rail", judgeIndex).map((entry) => entry.href)).toEqual(["/backstage/judging/e1"]);
+  it("links judges to team pages like admins and mentors, and crew to the filtered list", () => {
+    const rail = [{ id: "t1", name: "Rail", repoFullName: "a/rail", track: null, submitterLogin: "a", tableLabel: null }];
+    const hrefFor = (role: Role) => teamEntries(rail, rolesAllow([role], { submission: ["read"] }))[0].href;
+    for (const role of ["judge", "mentor", "admin"] as const) expect(hrefFor(role), role).toBe("/backstage/admin/submissions/t1");
+    expect(hrefFor("crew")).toBe("/backstage/admin/submissions?q=a%2Frail");
   });
 });

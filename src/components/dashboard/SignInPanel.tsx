@@ -17,6 +17,9 @@ function GithubMark(props: React.ComponentProps<"svg">) {
   );
 }
 
+/** The sign-in page sends a signed-in viewer on to their home, so judges reach Scoring rather than Now. */
+const SIGNED_IN = "/backstage/sign-in";
+
 const LINK_ERRORS: Record<string, string> = {
   INVALID_TOKEN: "That sign-in link isn't valid any more. Ask for a new one.",
   EXPIRED_TOKEN: "That sign-in link has expired. Ask for a new one.",
@@ -34,7 +37,7 @@ export function SignInPanel({ error }: { error: string | null }) {
   const signInWithGithub = async () => {
     setGithubPending(true);
     setGithubFailed(false);
-    const { error: failure } = await authClient.signIn.social({ provider: "github", callbackURL: "/backstage" });
+    const { error: failure } = await authClient.signIn.social({ provider: "github", callbackURL: SIGNED_IN });
     if (!failure) return;
     setGithubPending(false);
     setGithubFailed(true);
@@ -45,7 +48,7 @@ export function SignInPanel({ error }: { error: string | null }) {
     setEmailState("sending");
     const { error: failure } = await authClient.signIn.magicLink({
       email: email.trim(),
-      callbackURL: "/backstage",
+      callbackURL: SIGNED_IN,
       errorCallbackURL: "/backstage/sign-in",
     });
     setEmailState(failure ? "failed" : "sent");

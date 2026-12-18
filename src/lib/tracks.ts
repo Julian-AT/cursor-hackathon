@@ -1,12 +1,15 @@
-/** Track names from the Luma event page, shared by the homepage and the submission form. */
-export const TRACK_TITLES = ["Business workflows", "Life sciences & biology", "Chemistry & engineering", "Web3 & beyond"] as const;
+/**
+ * What a team picks when it submits, shared by the homepage, the submission form and judging. Every team competes for
+ * 1st place; "Open" is for teams that take on none of the sponsor challenges.
+ */
+export const TRACK_TITLES = ["Open (1st place only)", "Mazed challenge", "Imploa: Beyond the Terminal", "Crypto challenge"] as const;
 
 /** Short names for tables and filters. */
 export const TRACK_SHORT: Record<(typeof TRACK_TITLES)[number], string> = {
-  "Business workflows": "Business",
-  "Life sciences & biology": "Life sci",
-  "Chemistry & engineering": "Chem",
-  "Web3 & beyond": "Web3",
+  "Open (1st place only)": "Open",
+  "Mazed challenge": "Mazed",
+  "Imploa: Beyond the Terminal": "Imploa",
+  "Crypto challenge": "Crypto",
 };
 
 /** The short name of a stored track, or the stored text when it isn't a known track. */

@@ -14,7 +14,7 @@ interface Judge {
   photo: string;
 }
 
-const JUDGES: readonly Judge[] = [
+export const JUDGES: readonly Judge[] = [
   {
     name: "Alex Naumov",
     affiliation: "Founder in Stealth, ex unreallabs.ai",

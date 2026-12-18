@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SubmissionPayload } from "@/db/schema";
-import { completeness, matchesView, parseTeamView, teamFlags, visibleFlags } from "@/lib/admin/flags";
+import { completeness, flagAccess, matchesView, parseTeamView, teamFlags, visibleFlags } from "@/lib/admin/flags";
 
 const deadline = "2026-12-18T18:00:00+01:00";
 const build = new Date("2026-12-18T15:00:00+01:00");
@@ -43,22 +43,32 @@ describe("teamFlags", () => {
   });
 });
 
+const ALL = ["draft", "analysis-failed", "unlocked", "unjudged"] as const;
+
 describe("visibleFlags", () => {
-  it("keeps judging and unlock flags for admins only", () => {
-    expect(visibleFlags(["draft", "analysis-failed", "unlocked", "unjudged"], true)).toEqual(["draft", "analysis-failed", "unlocked", "unjudged"]);
-    expect(visibleFlags(["draft", "analysis-failed", "unlocked", "unjudged"], false)).toEqual(["draft", "analysis-failed"]);
+  it("shows judge coverage to admins only, and unlocks to admins and judges", () => {
+    expect(visibleFlags(ALL, flagAccess(["admin"]))).toEqual(["draft", "analysis-failed", "unlocked", "unjudged"]);
+    expect(visibleFlags(ALL, flagAccess(["judge"]))).toEqual(["draft", "analysis-failed", "unlocked"]);
+    expect(visibleFlags(ALL, flagAccess(["mentor"]))).toEqual(["draft", "analysis-failed"]);
+    expect(visibleFlags(ALL, flagAccess(["crew"]))).toEqual(["draft", "analysis-failed"]);
   });
 });
 
 describe("parseTeamView and matchesView", () => {
   it("reads status and flag, dropping unknown values", () => {
-    expect(parseTeamView({ status: "attention", flag: "unjudged" }, true)).toEqual({ status: "attention", flag: "unjudged" });
-    expect(parseTeamView({ status: "nope", flag: "nope" }, true)).toEqual({ status: null, flag: null });
+    expect(parseTeamView({ status: "attention", flag: "unjudged" }, flagAccess(["admin"]))).toEqual({ status: "attention", flag: "unjudged" });
+    expect(parseTeamView({ status: "nope", flag: "nope" }, flagAccess(["admin"]))).toEqual({ status: null, flag: null });
   });
 
   it("drops admin-only flags for mentors and crew", () => {
-    expect(parseTeamView({ flag: "unjudged" }, false)).toEqual({ status: null, flag: null });
-    expect(parseTeamView({ flag: "draft" }, false)).toEqual({ status: null, flag: "draft" });
+    expect(parseTeamView({ flag: "unjudged" }, flagAccess(["mentor"]))).toEqual({ status: null, flag: null });
+    expect(parseTeamView({ flag: "unlocked" }, flagAccess(["crew"]))).toEqual({ status: null, flag: null });
+    expect(parseTeamView({ flag: "draft" }, flagAccess(["crew"]))).toEqual({ status: null, flag: "draft" });
+  });
+
+  it("lets judges filter by unlocks but not by judge coverage", () => {
+    expect(parseTeamView({ flag: "unlocked" }, flagAccess(["judge"]))).toEqual({ status: null, flag: "unlocked" });
+    expect(parseTeamView({ flag: "unjudged" }, flagAccess(["judge"]))).toEqual({ status: null, flag: null });
   });
 
   it("matches a flag exactly, and 'attention' on any flag", () => {
@@ -74,7 +84,7 @@ describe("parseTeamView and matchesView", () => {
 describe("completeness", () => {
   const payload: SubmissionPayload = {
     version: 1,
-    fixed: { name: "Agent", pitch: "One line", track: "Web3 & beyond", what: "" },
+    fixed: { name: "Agent", pitch: "One line", track: "Crypto challenge", what: "" },
     ai: {
       questions: [
         { id: "q1", type: "single", prompt: "?", help: null, options: ["a", "b"], min: null, max: null, required: true },

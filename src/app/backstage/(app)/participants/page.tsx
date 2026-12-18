@@ -44,6 +44,7 @@ export default async function ParticipantsPage({ searchParams }: { searchParams:
   const filters = parseParticipantFilters(await searchParams);
   const admin = can(viewer, { evaluation: ["manage"] });
   const canOpen = can(viewer, { submission: ["read"] });
+  const emails = can(viewer, { participant: ["email"] });
   const now = new Date();
   const everyone = await loadParticipants(ADMIN_USER_IDS);
   const rows = filterParticipants(everyone, filters);
@@ -127,7 +128,7 @@ export default async function ParticipantsPage({ searchParams }: { searchParams:
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="pl-4">Name</TableHead>
-                  {admin ? <TableHead className="hidden lg:table-cell">Email</TableHead> : null}
+                  {emails ? <TableHead className="hidden lg:table-cell">Email</TableHead> : null}
                   <TableHead className="hidden md:table-cell">Team</TableHead>
                   <TableHead className="hidden w-24 md:table-cell">Role</TableHead>
                   <TableHead className="pr-4 text-right md:pr-2 md:text-left">Status</TableHead>
@@ -149,7 +150,7 @@ export default async function ParticipantsPage({ searchParams }: { searchParams:
                         </span>
                       </div>
                     </TableCell>
-                    {admin ? <TableCell className="hidden max-w-[16rem] truncate text-muted-foreground lg:table-cell">{row.email ?? "—"}</TableCell> : null}
+                    {emails ? <TableCell className="hidden max-w-[16rem] truncate text-muted-foreground lg:table-cell">{row.email ?? "—"}</TableCell> : null}
                     <TableCell className="hidden max-w-[16rem] md:table-cell">
                       <div className="flex min-w-0 flex-col">
                         <span className="truncate">

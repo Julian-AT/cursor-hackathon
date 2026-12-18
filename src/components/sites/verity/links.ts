@@ -6,7 +6,7 @@ export const VENUE_URL = "https://www.wu.ac.at/bibliothek";
 export const CONTACT_URL = "https://www.linkedin.com/in/abdulbasitbanbhan/";
 
 export const NAV_LINKS = [
-  { label: "Tracks", href: "/#tracks" },
+  { label: "Challenges", href: "/#tracks" },
   { label: "Schedule", href: "/#schedule" },
   { label: "Tickets", href: "/#tickets" },
   { label: "FAQ", href: "/#faq" },

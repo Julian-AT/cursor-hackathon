@@ -2,15 +2,13 @@
 
 import { db } from "@/db";
 import { submission } from "@/db/schema";
-import { judgeEntries, type PaletteEntry, type SearchIndex, staffEntries, teamEntries } from "@/components/dashboard/command/search";
+import { type PaletteEntry, type SearchIndex, staffEntries, teamEntries } from "@/components/dashboard/command/search";
 import { can, staffViewer, type Viewer } from "@/lib/access";
 import { listPeople, SUBMISSION_NAME, SUBMISSION_TRACK, TEAM_ORDER } from "@/lib/admin/queries";
 import { ADMIN_USER_IDS } from "@/lib/auth";
 import { staffRolesOf } from "@/lib/insights/staff";
-import { judgeQueue } from "@/lib/judging/queries";
 
 async function teamsFor(viewer: Viewer): Promise<PaletteEntry[]> {
-  if (!can(viewer, { team: ["read"] })) return judgeEntries(await judgeQueue(viewer.id));
   const rows = await db
     .select({
       id: submission.id,
@@ -32,11 +30,11 @@ async function staffFor(viewer: Viewer): Promise<PaletteEntry[]> {
 }
 
 /**
- * The command palette's teams and people for the viewer: every team for staff who may read the directory, only their
- * own assignments for judges, and staff for admins. Pages come from the layout, not from here.
+ * The command palette's teams and people for the viewer: every team for staff who may read the directory, linking to
+ * its page for those who may open it, and staff for admins. Pages come from the layout, not from here.
  */
 export async function loadSearchIndex(): Promise<SearchIndex> {
-  const viewer = (await staffViewer({ team: ["read"] })) ?? (await staffViewer({ evaluation: ["score"] }));
+  const viewer = await staffViewer({ team: ["read"] });
   if (!viewer) throw new Error("Not allowed");
   const [teams, staff] = await Promise.all([teamsFor(viewer), staffFor(viewer)]);
   return { teams, staff };

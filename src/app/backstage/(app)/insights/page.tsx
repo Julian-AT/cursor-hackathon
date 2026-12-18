@@ -77,7 +77,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   );
 }
 
-/** `teamsList` is the Teams page for roles that may open it; judges get figures without links. */
+/** `teamsList` is the Teams page for roles that may open it; without it the figures have no links. */
 async function SubmissionsTab({ teamsList }: { teamsList: string | null }) {
   const teams = await insightTeams();
   const handedIn = teams.filter((team) => team.status === "submitted").length;

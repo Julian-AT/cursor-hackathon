@@ -23,12 +23,12 @@ interface TrackArt {
   label: string;
 }
 
-/** The homepage's track animations, by stored track name. */
+/** The homepage's challenge animations, by stored track name. */
 const TRACK_ART: Record<string, TrackArt> = {
-  [TRACK_TITLES[0]]: { src: "/hackathon/ascii/track-business.webp", frames: 24, fps: 12, label: "ASCII animation of two meshing gears turning" },
-  [TRACK_TITLES[1]]: { src: "/hackathon/ascii/track-life.webp", frames: 48, fps: 8, label: "ASCII animation of a spinning DNA double helix" },
-  [TRACK_TITLES[2]]: { src: "/hackathon/ascii/track-chem.webp", frames: 24, fps: 12, label: "ASCII animation of a lab flask with rising bubbles" },
-  [TRACK_TITLES[3]]: { src: "/hackathon/ascii/track-web3.webp", frames: 64, fps: 8, label: "ASCII animation of a moon orbiting a ringed planet" },
+  [TRACK_TITLES[0]]: { src: "/hackathon/ascii/track-spacexsi.webp", frames: 64, fps: 8, label: "The SpaceX X mark in ASCII characters, with stars drifting behind it and a Starlink satellite train crossing" },
+  [TRACK_TITLES[1]]: { src: "/hackathon/ascii/track-mazed.webp", frames: 32, fps: 12, label: "ASCII animation of a voice waveform pulsing as someone speaks" },
+  [TRACK_TITLES[2]]: { src: "/hackathon/ascii/track-imploa.webp", frames: 64, fps: 14, label: "ASCII animation of a big terminal prompt breaking into a grid of workspace cards and reassembling" },
+  [TRACK_TITLES[3]]: { src: "/hackathon/ascii/track-crypto.webp", frames: 40, fps: 16, label: "ASCII animation of a thick coin with a raised triangle spinning on its edge" },
 };
 
 const LINK = "transition-colors duration-150 hover:text-v-fg focus-visible:text-v-fg focus-visible:outline-none";

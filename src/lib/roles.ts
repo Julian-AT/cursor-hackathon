@@ -4,12 +4,18 @@ import { defaultStatements, userAc } from "better-auth/plugins/admin/access";
 const statement = {
   ...defaultStatements,
   submission: ["read", "correct", "unlock"],
-  /** The team directory: names, tracks, repos and hand-in status, without answers or scores. */
-  team: ["read"],
+  /**
+   * `read`: the team directory: names, tracks, repos and hand-in status, without answers or scores.
+   * `unlocks`: which teams are unlocked past the deadline, and until when.
+   */
+  team: ["read", "unlocks"],
+  /** Participants' email addresses on the Participants page. */
+  participant: ["email"],
   notice: ["read", "write"],
   evaluation: ["score", "manage"],
   help: ["request", "handle"],
-  note: ["write"],
+  /** Staff notes on a team, which a team never sees. Judges don't read them, so help a team got can't sway a score. */
+  note: ["read", "write"],
   results: ["publish"],
 } as const;
 
@@ -17,18 +23,19 @@ export const ac = createAccessControl(statement);
 
 export const roles = {
   user: ac.newRole({ ...userAc.statements }),
-  judge: ac.newRole({ evaluation: ["score"], notice: ["read"] }),
-  mentor: ac.newRole({ submission: ["read"], team: ["read"], notice: ["read"], help: ["handle"], note: ["write"] }),
+  judge: ac.newRole({ evaluation: ["score"], submission: ["read"], team: ["read", "unlocks"], participant: ["email"], notice: ["read"] }),
+  mentor: ac.newRole({ submission: ["read"], team: ["read"], notice: ["read"], help: ["handle"], note: ["read", "write"] }),
   crew: ac.newRole({ team: ["read"], notice: ["read"] }),
   admin: ac.newRole({
     // Only what the dashboard's server actions call (createUser with roles, setRole).
     user: ["create", "list", "set-role"],
     submission: ["read", "correct", "unlock"],
-    team: ["read"],
+    team: ["read", "unlocks"],
+    participant: ["email"],
     notice: ["read", "write"],
     evaluation: ["score", "manage"],
     help: ["request", "handle"],
-    note: ["write"],
+    note: ["read", "write"],
     results: ["publish"],
   }),
 };
@@ -76,7 +83,7 @@ export function homeFor(userRoles: readonly Role[]): string {
   return "/backstage";
 }
 
-/** Judges with no other staff role: Scoring is all they have, so phones show it without the sidebar. */
+/** Judges with no other staff role: they spend the event on Scoring, so phones offer sign-out there without the sidebar. */
 export function isJudgeOnly(userRoles: readonly Role[]): boolean {
   return userRoles.includes("judge") && STAFF_ROLES.every((role) => role === "judge" || !userRoles.includes(role));
 }

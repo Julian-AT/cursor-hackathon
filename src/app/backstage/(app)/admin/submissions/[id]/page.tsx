@@ -27,6 +27,7 @@ export const metadata: Metadata = { title: "Team" };
 export default async function SubmissionDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const viewer = await requireStaff({ submission: ["read"] });
   const admin = can(viewer, { submission: ["correct"] });
+  const unlocks = can(viewer, { team: ["unlocks"] });
   const { id } = await params;
   const row = await getSubmission(id);
   if (!row) notFound();
@@ -97,7 +98,7 @@ export default async function SubmissionDetailPage({ params }: { params: Promise
               <dd>
                 <SubmissionStatus
                   status={row.status}
-                  reopenedUntil={admin ? row.reopenedUntil : null}
+                  reopenedUntil={unlocks ? row.reopenedUntil : null}
                   analysis={analysis?.error === "skipped" || analysis?.error === "disabled" ? "fallback" : (analysis?.status ?? null)}
                   now={now}
                 />
@@ -165,9 +166,11 @@ export default async function SubmissionDetailPage({ params }: { params: Promise
           <Section title="Repo Q&A">{row.payload.ai.questions.length > 0 ? answerList("ai") : <EmptyLine>None yet.</EmptyLine>}</Section>
         </div>
 
-        <div className="min-w-0 desk:col-start-2">
-          <TeamNotes submissionId={row.id} />
-        </div>
+        {can(viewer, { note: ["read"] }) ? (
+          <div className="min-w-0 desk:col-start-2">
+            <TeamNotes submissionId={row.id} />
+          </div>
+        ) : null}
         {admin ? (
           <Section title="History" className="desk:col-start-2 desk:row-start-2">
             <AuditList entries={history} />

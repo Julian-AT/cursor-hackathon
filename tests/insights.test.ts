@@ -7,7 +7,7 @@ import { bucketLabels, countBy, countPerBucket, cumulative, median, timeBuckets,
 const at = (clock: string) => new Date(`2026-12-18T${clock}:00+01:00`);
 
 function team(overrides: Partial<InsightTeam> = {}): InsightTeam {
-  return { track: "Business workflows", status: "draft", createdAt: at("10:00"), submittedAt: null, teammates: 0, analysis: null, ...overrides };
+  return { track: "Open (1st place only)", status: "draft", createdAt: at("10:00"), submittedAt: null, teammates: 0, analysis: null, ...overrides };
 }
 
 describe("timeBuckets", () => {
@@ -94,7 +94,7 @@ describe("handInTimeline", () => {
 describe("team breakdowns", () => {
   it("splits status per track and adds a row for teams without a known track", () => {
     const rows = statusByTrack([team({ status: "submitted" }), team(), team({ track: null })]);
-    expect(rows[0]).toEqual({ track: "Business", handedIn: 1, draft: 1 });
+    expect(rows[0]).toEqual({ track: "Open", handedIn: 1, draft: 1 });
     expect(rows.at(-1)).toEqual({ track: "No track", handedIn: 0, draft: 1 });
     expect(rows).toHaveLength(5);
   });

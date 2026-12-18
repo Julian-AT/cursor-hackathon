@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { SUBMISSION_DEADLINE } from "@/lib/site";
+import { CryptoHubCallToAction } from "./CryptoHub";
 import { EYEBROW, HEADING } from "./styles";
 
 const TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Vienna" });
@@ -11,9 +12,11 @@ interface DoneScreenProps {
   onReview: () => void;
   /** The effective deadline (ISO). */
   deadline?: string;
+  /** The project is in the Crypto challenge, so it must also be submitted on the sponsor's hub. */
+  cryptoHub?: boolean;
 }
 
-export function DoneScreen({ projectName, submittedAt, onReview, deadline = SUBMISSION_DEADLINE }: DoneScreenProps) {
+export function DoneScreen({ projectName, submittedAt, onReview, deadline = SUBMISSION_DEADLINE, cryptoHub = false }: DoneScreenProps) {
   return (
     <section aria-labelledby="done-heading" className="flex flex-col items-start gap-8">
       <div className="flex flex-col gap-2">
@@ -26,6 +29,7 @@ export function DoneScreen({ projectName, submittedAt, onReview, deadline = SUBM
           You can change your answers until {TIME.format(new Date(deadline))}. Good luck with the demo.
         </p>
       </div>
+      {cryptoHub ? <CryptoHubCallToAction /> : null}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="lg" onClick={onReview}>
           Review answers

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { activeItem, navFor } from "@/lib/backstage-nav";
-import { homeFor, type Role } from "@/lib/roles";
+import { activeItem, NAV, navAllows, navFor } from "@/lib/backstage-nav";
+import { homeFor, type Permissions, type Role, rolesAllow, STAFF_ROLES } from "@/lib/roles";
 
 const labels = (roles: Role[]) => navFor(roles).map((group) => `${group.label}: ${group.items.map((item) => item.label).join(", ")}`);
 
 describe("navFor", () => {
-  it("gives a judge Insights and the judging pages", () => {
-    expect(labels(["judge"])).toEqual(["Overview: Insights", "Judging: Score teams, My stats"]);
+  it("gives a judge Now, Insights, the judging pages and the team directory, without the help queue or admin pages", () => {
+    expect(labels(["judge"])).toEqual(["Overview: Now, Insights", "Judging: Score teams, My stats", "Teams: All teams, Participants"]);
   });
 
   it("gives a mentor Insights and the team directory", () => {
@@ -21,7 +21,7 @@ describe("navFor", () => {
     expect(labels(["admin"])).toEqual([
       "Overview: Now, Insights",
       "Teams: All teams, Participants, Help queue",
-      "Admin · Judging: Judging control, MC sheet, Pitch deck, Reveal",
+      "Admin · Judging: Judging control, Kickoff deck, MC sheet, Pitch deck, Reveal",
       "Admin · Staff & event: Staff & Mentors, Access, Activity, Settings",
     ]);
   });
@@ -47,6 +47,47 @@ describe("navFor", () => {
   });
 });
 
+/** Pages whose server check is a permission: the nav must offer them to exactly the roles that hold it. */
+const PAGE_PERMISSIONS: [string, Permissions][] = [
+  ["/backstage/admin/submissions", { team: ["read"] }],
+  ["/backstage/participants", { team: ["read"] }],
+  ["/backstage/help", { help: ["handle"] }],
+  ["/backstage/admin/judging", { evaluation: ["manage"] }],
+  ["/backstage/admin/activity", { evaluation: ["manage"] }],
+  ["/backstage/admin/settings", { evaluation: ["manage"] }],
+  ["/backstage/mc", { results: ["publish"] }],
+  ["/backstage/pitch", { results: ["publish"] }],
+  ["/backstage/kickoff", { results: ["publish"] }],
+  ["/backstage/reveal", { results: ["publish"] }],
+  ["/backstage/staff", { user: ["list", "set-role"] }],
+  ["/backstage/staff/access", { user: ["list", "set-role"] }],
+];
+
+describe("navAllows", () => {
+  it("opens Now to admins, crew and judges, not to mentors", () => {
+    expect(navAllows(["admin"], "/backstage")).toBe(true);
+    expect(navAllows(["crew"], "/backstage")).toBe(true);
+    expect(navAllows(["judge"], "/backstage")).toBe(true);
+    expect(navAllows(["mentor"], "/backstage")).toBe(false);
+  });
+
+  it.each(PAGE_PERMISSIONS)("%s: the nav and the page's permission agree for every staff role", (href, permissions) => {
+    for (const role of STAFF_ROLES) expect(navAllows([role], href), role).toBe(rolesAllow([role], permissions));
+  });
+
+  it("covers every nav page except those listed by role: Now, Insights and the judges-only scoring pages", () => {
+    const covered = new Set(PAGE_PERMISSIONS.map(([href]) => href));
+    const rest = NAV.flatMap((group) => group.items.map((item) => item.href)).filter((href) => !covered.has(href));
+    expect(rest).toEqual(["/backstage", "/backstage/insights", "/backstage/judging", "/backstage/judging/stats"]);
+  });
+
+  it("keeps judges out of judging control, the stage pages and every other admin page", () => {
+    const adminOnly = NAV.filter((group) => group.admin).flatMap((group) => group.items.map((item) => item.href));
+    expect(adminOnly.length).toBeGreaterThan(0);
+    for (const href of [...adminOnly, "/backstage/help"]) expect(navAllows(["judge"], href), href).toBe(false);
+  });
+});
+
 describe("activeItem", () => {
   it("matches the longest prefix, so Access wins over the staff overview", () => {
     expect(activeItem("/backstage/staff/access")?.item.label).toBe("Access");
@@ -57,6 +98,10 @@ describe("activeItem", () => {
     const found = activeItem("/backstage/admin/submissions/123");
     expect(found?.group.label).toBe("Teams");
     expect(found?.item.label).toBe("All teams");
+  });
+
+  it("gives a judge on a team page the All teams breadcrumb, as their nav holds it", () => {
+    expect(activeItem("/backstage/admin/submissions/123", navFor(["judge"]))?.item.label).toBe("All teams");
   });
 
   it("does not treat a shared prefix without a slash as a match", () => {

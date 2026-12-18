@@ -4,7 +4,7 @@ import { type HelpStatRequest, helpStats } from "@/lib/help/stats";
 const at = (clock: string) => new Date(`2026-12-18T${clock}:00+01:00`);
 
 function request(overrides: Partial<HelpStatRequest> = {}): HelpStatRequest {
-  return { track: "Business workflows", status: "open", createdAt: at("12:00"), claimedAt: null, closedAt: null, ...overrides };
+  return { track: "Open (1st place only)", status: "open", createdAt: at("12:00"), claimedAt: null, closedAt: null, ...overrides };
 }
 
 describe("helpStats", () => {
@@ -56,11 +56,11 @@ describe("helpStats", () => {
   });
 
   it("counts per track, teams without one as 'No track'", () => {
-    const stats = helpStats([request(), request(), request({ track: "Web3 & beyond" }), request({ track: null })], at("13:00"));
+    const stats = helpStats([request(), request(), request({ track: "Crypto challenge" }), request({ track: null })], at("13:00"));
     expect(stats.perTrack).toEqual([
-      { track: "Business workflows", n: 2 },
+      { track: "Open (1st place only)", n: 2 },
+      { track: "Crypto challenge", n: 1 },
       { track: "No track", n: 1 },
-      { track: "Web3 & beyond", n: 1 },
     ]);
   });
 

@@ -7,7 +7,7 @@ import { teamNotes } from "@/lib/help/queries";
 
 /** Staff notes on a team, newest first, with a form for those who may write them. The team never sees these. */
 export async function TeamNotes({ submissionId }: { submissionId: string }) {
-  const viewer = await requireStaff({ team: ["read"] });
+  const viewer = await requireStaff({ note: ["read"] });
   const notes = await teamNotes(submissionId);
   const now = new Date();
   return (

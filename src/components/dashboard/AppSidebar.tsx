@@ -17,6 +17,7 @@ import {
   type LucideIcon,
   MicIcon,
   PresentationIcon,
+  RocketIcon,
   SlidersHorizontalIcon,
   SparklesIcon,
   UsersIcon,
@@ -53,7 +54,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { activeItem, type NavGroup, type NavIcon, type NavItem, navFor } from "@/lib/backstage-nav";
 import type { EventPhase } from "@/lib/phase";
-import { ROLE_LABELS, type Role, STAFF_ROLES, type StaffRole } from "@/lib/roles";
+import { homeFor, ROLE_LABELS, type Role, STAFF_ROLES, type StaffRole } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
@@ -62,6 +63,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   score: GavelIcon,
   stats: ChartNoAxesColumnIcon,
   control: SlidersHorizontalIcon,
+  kickoff: RocketIcon,
   mc: MicIcon,
   pitch: PresentationIcon,
   reveal: SparklesIcon,
@@ -104,7 +106,8 @@ export function AppSidebar({ name, email, image, roles, phase, previewable, view
     startSwitch(async () => {
       const result = await setViewAs(value === "self" ? null : value);
       if (!result.ok) return;
-      router.push("/backstage");
+      const previewed = previewable.find((role) => role === value);
+      router.push(previewed ? homeFor([previewed]) : "/backstage");
       router.refresh();
     });
   const roleLine = STAFF_ROLES.filter((role) => roles.includes(role))
@@ -130,7 +133,7 @@ export function AppSidebar({ name, email, image, roles, phase, previewable, view
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href={roles.includes("admin") ? "/backstage/admin/judging" : "/backstage"} />}>
+            <SidebarMenuButton size="lg" render={<Link href={roles.includes("admin") ? "/backstage/admin/judging" : homeFor(roles)} />}>
               <span className="flex size-8 shrink-0 items-center justify-center">
                 <GrokBuildMark className="h-7! w-auto! text-sidebar-foreground" />
               </span>

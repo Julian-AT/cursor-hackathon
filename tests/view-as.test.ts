@@ -6,7 +6,7 @@ describe("previewableRoles", () => {
     expect(previewableRoles(["admin"])).toEqual(["judge", "mentor", "crew"]);
   });
 
-  it("never offers a role that would widen access: a judge can't preview mentor (full submissions) or crew (team directory)", () => {
+  it("lets nobody but admins preview: a judge can't preview mentor or crew", () => {
     expect(previewableRoles(["judge"])).toEqual([]);
   });
 

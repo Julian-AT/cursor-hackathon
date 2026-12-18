@@ -15,22 +15,22 @@ describe("cleanPrizes", () => {
   it("keeps named prizes, trims them and drops empty slots", () => {
     expect(
       cleanPrizes({
-        "Business workflows": { name: "  Golden Keyboard ", description: " A mechanical keyboard " },
-        "Web3 & beyond": { name: " ", description: "" },
+        "Open (1st place only)": { name: "  Golden Keyboard ", description: " A mechanical keyboard " },
+        "Crypto challenge": { name: " ", description: "" },
         "Overall winner": { name: "Grand prize" },
       }),
     ).toEqual({
       ok: true,
-      value: { "Business workflows": { name: "Golden Keyboard", description: "A mechanical keyboard" }, "Overall winner": { name: "Grand prize", description: "" } },
+      value: { "Open (1st place only)": { name: "Golden Keyboard", description: "A mechanical keyboard" }, "Overall winner": { name: "Grand prize", description: "" } },
     });
   });
 
   it("refuses unknown slots, a description without a name, long text and malformed input", () => {
     expect(cleanPrizes({ "Best hat": { name: "Hat" } })).toEqual({ ok: false, error: "Unknown prize." });
-    expect(cleanPrizes({ "Web3 & beyond": { name: "", description: "Ledger" } })).toEqual({ ok: false, error: "Give the Web3 & beyond prize a name." });
-    expect(cleanPrizes({ "Web3 & beyond": { name: "x".repeat(81) } }).ok).toBe(false);
-    expect(cleanPrizes({ "Web3 & beyond": { name: "Ledger", description: "x".repeat(201) } }).ok).toBe(false);
-    expect(cleanPrizes({ "Web3 & beyond": { name: 5 } }).ok).toBe(false);
+    expect(cleanPrizes({ "Crypto challenge": { name: "", description: "Ledger" } })).toEqual({ ok: false, error: "Give the Crypto challenge prize a name." });
+    expect(cleanPrizes({ "Crypto challenge": { name: "x".repeat(81) } }).ok).toBe(false);
+    expect(cleanPrizes({ "Crypto challenge": { name: "Ledger", description: "x".repeat(201) } }).ok).toBe(false);
+    expect(cleanPrizes({ "Crypto challenge": { name: 5 } }).ok).toBe(false);
     expect(cleanPrizes([]).ok).toBe(false);
     expect(cleanPrizes(null).ok).toBe(false);
   });
@@ -38,9 +38,9 @@ describe("cleanPrizes", () => {
 
 describe("prizeFor", () => {
   it("finds a track's prize and ignores unknown or missing tracks", () => {
-    const prizes = { "Business workflows": { name: "Golden Keyboard", description: "" } };
-    expect(prizeFor(prizes, "Business workflows")?.name).toBe("Golden Keyboard");
-    expect(prizeFor(prizes, "Web3 & beyond")).toBeNull();
+    const prizes = { "Open (1st place only)": { name: "Golden Keyboard", description: "" } };
+    expect(prizeFor(prizes, "Open (1st place only)")?.name).toBe("Golden Keyboard");
+    expect(prizeFor(prizes, "Crypto challenge")).toBeNull();
     expect(prizeFor(prizes, "toString")).toBeNull();
     expect(prizeFor(prizes, null)).toBeNull();
   });

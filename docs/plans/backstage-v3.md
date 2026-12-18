@@ -107,3 +107,25 @@ Production data (2026-12-14):
   - Run on the venue projector, the clicker and the venue laptop at the Dec 17 rehearsal; frame rate there is unknown.
   - Set `RESEND_API_KEY`, `EMAIL_FROM` and `ADMIN_USER_IDS` in Vercel Production.
   - Remove the `Julian-AT/medlyn` test submission on prod.
+
+## Judges see teams (branch `feat/judges-see-teams`, 2026-12-18)
+- **Done:** judges hold `team: ["read"]` and get Now, All teams and Participants in the sidebar, breadcrumbs and ⌘K, with the same view as crew.
+- **Decided:**
+  - Now is gated by the nav's role list (`navAllows`), not by `team: read`, so mentors still don't get it.
+  - `/backstage` is no longer the landing dispatcher. Sign-in, invite links and the GitHub and magic-link callbacks go to `/backstage/sign-in`, which sends a signed-in viewer to `homeFor`. Judges still land on Scoring.
+  - ⌘K and the crew-level view for judges: superseded by "Judges get the admin view" below.
+- **Verified:** lint, typecheck, tests and the build pass. Not checked in a browser: that needs a database and a staff sign-in.
+- **Open:** sign in once as a judge on dev and open Now, All teams, Participants and ⌘K.
+
+## Judges get the admin view (branch `feat/judges-admin-view`, 2026-12-18)
+- **Done:** judges see All teams, team pages, Participants and Now as admins do, read-only. ⌘K links every team to its team page.
+- **Decided:**
+  - Judges hold `submission: read`, so they open team pages (answers, AI summary, repo Q&A, status) and gain the Insights Repos tab (languages, commits, stalled repos; no scores). Every action and write on those pages sits behind `submission: correct`/`unlock`, `evaluation: manage`, `note: write` or `results: publish`, which judges don't hold.
+  - New actions, held by judges and admins only, so mentors' view doesn't change: `team: unlocks` (the "Unlocked" flag and its time left, on the list and the team page) and `participant: email` (the Email column on Participants).
+  - `note: read` (mentors, admins) gates staff notes on team pages. Judges don't see them, so help a team got can't sway a score.
+  - Kept from judges: the Judges column, "Fewer than N judges" flag, the Judging section on team pages (other judges' names and scores, assignment and withdraw controls), History (corrections, unlocks, withdrawals with reasons), Unlock, answer corrections, CSV exports, bulk unlock, and on Now the judging figures, admin attention rows, notice form and run-of-show edit link.
+  - ⌘K: no role scores without `submission: read` any more, so the judge-queue entries were removed; a judge's own teams open their team page, and scoring is under Score teams.
+- **Verified:** `npm run check` (lint, typecheck, tests, build) passes. Not checked in a browser: that needs a database and a staff sign-in.
+- **Open:**
+  - Confirm judges may see participants' emails; drop `participant: ["email"]` from the judge role to undo.
+  - Sign in as a judge on dev and open All teams, a team page, Participants, Now and ⌘K.

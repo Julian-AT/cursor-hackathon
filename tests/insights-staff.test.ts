@@ -29,14 +29,14 @@ describe("staffByRole", () => {
 });
 
 describe("trackCoverage", () => {
-  const teams = [{ track: "Business workflows" }, { track: "Business workflows" }, { track: "Business workflows" }, { track: "Web3 & beyond" }, { track: null }];
+  const teams = [{ track: "Open (1st place only)" }, { track: "Open (1st place only)" }, { track: "Open (1st place only)" }, { track: "Crypto challenge" }, { track: null }];
 
   it("counts track judges plus every-track judges against the teams in each track", () => {
-    const rows = trackCoverage([person("a", "judge"), person("b", "judge", ["Business workflows"]), person("c", "mentor", ["Web3 & beyond"])], teams, []);
-    const business = rows.find((row) => row.track === "Business");
-    const web3 = rows.find((row) => row.track === "Web3");
-    expect(business).toEqual({ track: "Business", teams: 3, judges: 2, mentors: 0, teamsPerJudge: 1.5 });
-    expect(web3).toEqual({ track: "Web3", teams: 1, judges: 1, mentors: 1, teamsPerJudge: 1 });
+    const rows = trackCoverage([person("a", "judge"), person("b", "judge", ["Open (1st place only)"]), person("c", "mentor", ["Crypto challenge"])], teams, []);
+    const business = rows.find((row) => row.track === "Open");
+    const web3 = rows.find((row) => row.track === "Crypto");
+    expect(business).toEqual({ track: "Open", teams: 3, judges: 2, mentors: 0, teamsPerJudge: 1.5 });
+    expect(web3).toEqual({ track: "Crypto", teams: 1, judges: 1, mentors: 1, teamsPerJudge: 1 });
   });
 
   it("has no ratio for a track without judges", () => {

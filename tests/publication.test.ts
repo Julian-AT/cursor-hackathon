@@ -75,16 +75,16 @@ describe("preflight", () => {
   ];
 
   it("checks capacity against two judges per handed-in team, counting present judges", () => {
-    const checks = preflight({ judges, present: ["j1", "j2"], teams: Array.from({ length: 13 }, (_, i) => ({ id: `t${i}`, track: "Web3 & beyond" })) });
+    const checks = preflight({ judges, present: ["j1", "j2"], teams: Array.from({ length: 13 }, (_, i) => ({ id: `t${i}`, track: "Crypto challenge" })) });
     expect(checks.capacity).toMatchObject({ ok: false, judges: 2, needed: 26, possible: 24 });
   });
 
   it("counts every judge while nobody is marked present", () => {
-    expect(preflight({ judges, present: [], teams: [{ id: "t", track: "Web3 & beyond" }] }).capacity).toMatchObject({ ok: true, judges: 3 });
+    expect(preflight({ judges, present: [], teams: [{ id: "t", track: "Crypto challenge" }] }).capacity).toMatchObject({ ok: true, judges: 3 });
   });
 
   it("lists judges without a GitHub login and teams without a known track", () => {
-    const checks = preflight({ judges, present: [], teams: [{ id: "t1", track: null }, { id: "t2", track: "Cooking" }, { id: "t3", track: "Web3 & beyond" }] });
+    const checks = preflight({ judges, present: [], teams: [{ id: "t1", track: null }, { id: "t2", track: "Cooking" }, { id: "t3", track: "Crypto challenge" }] });
     expect(checks.noLogin).toEqual(["j2"]);
     expect(checks.noTrack).toEqual(["t1", "t2"]);
   });

@@ -21,7 +21,7 @@ export interface PaletteEntry {
   href: string;
 }
 
-/** What the search action returns for the viewer: teams they may see (a judge's own only) and, for admins, staff. */
+/** What the search action returns for the viewer: every team and, for admins, staff. */
 export interface SearchIndex {
   teams: PaletteEntry[];
   staff: PaletteEntry[];
@@ -52,25 +52,6 @@ export function teamEntries(teams: readonly DirectoryTeam[], canOpen: boolean): 
     hint: [team.tableLabel ? `Table ${team.tableLabel}` : null, team.track ? trackShort(team.track) : null, team.repoFullName].filter(Boolean).join(" · "),
     keywords: [team.repoFullName, team.submitterLogin, team.track ?? "", team.tableLabel ? `table ${team.tableLabel}` : ""].filter(Boolean),
     href: canOpen ? `/backstage/admin/submissions/${team.id}` : `/backstage/admin/submissions?q=${encodeURIComponent(team.repoFullName)}`,
-  }));
-}
-
-export interface QueuedTeam {
-  id: string;
-  round: "track" | "final";
-  teamName: string | null;
-  track: string | null;
-}
-
-/** A judge's own assignments, each to its scoring page; a team in both rounds shows twice, marked by round. */
-export function judgeEntries(queue: readonly QueuedTeam[]): PaletteEntry[] {
-  return queue.map((item) => ({
-    id: `evaluation:${item.id}`,
-    group: "Teams",
-    label: item.teamName ?? "Untitled team",
-    hint: [item.round === "final" ? "Final" : null, item.track ? trackShort(item.track) : null].filter(Boolean).join(" · "),
-    keywords: [item.track ?? "", item.round === "final" ? "final" : ""].filter(Boolean),
-    href: `/backstage/judging/${item.id}`,
   }));
 }
 

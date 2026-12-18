@@ -84,15 +84,15 @@ describe("revealSteps", () => {
       { place: 3, team: team("bronze") },
     ],
     tracks: [
-      { track: "Business workflows", winners: [team("biz")] },
-      { track: "Web3 & beyond", winners: [] },
+      { track: "Open (1st place only)", winners: [team("biz")] },
+      { track: "Crypto challenge", winners: [] },
     ],
   };
 
   it("reveals the track winners, then third, second and first, ties together", () => {
     expect(revealSteps(results).map((step) => (step.kind === "track" ? `track:${step.track}` : `place:${step.place}:${step.teams.map((t) => t.name).join("+")}`))).toEqual([
-      "track:Business workflows",
-      "track:Web3 & beyond",
+      "track:Open (1st place only)",
+      "track:Crypto challenge",
       "place:3:bronze",
       "place:2:silver-a+silver-b",
       "place:1:gold",

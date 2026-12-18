@@ -52,7 +52,15 @@ export const FIXED_FIELDS: readonly Field[] = [
     max: 140,
     required: true,
   },
-  { ...base, id: "track", type: "single", prompt: "Which track are you in?", options: [...TRACK_TITLES], required: true },
+  {
+    ...base,
+    id: "track",
+    type: "single",
+    prompt: "Which challenge are you taking on?",
+    help: "Every project competes for 1st place. Pick Open if you take on none of the sponsor challenges.",
+    options: [...TRACK_TITLES],
+    required: true,
+  },
   {
     ...base,
     id: "teammates",

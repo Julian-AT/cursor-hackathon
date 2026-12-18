@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { buildSlides, lastRevealIndex } from "@/components/stage/reveal/model";
 import type { ResultTeam, RevealStep } from "@/lib/judging/results";
 
-const team = (id: string, track = "Business workflows"): ResultTeam => ({ submissionId: id, name: `Team ${id}`, repoFullName: `o/${id}`, track, members: [`${id}-lead`] });
+const team = (id: string, track = "Open (1st place only)"): ResultTeam => ({ submissionId: id, name: `Team ${id}`, repoFullName: `o/${id}`, track, members: [`${id}-lead`] });
 
 const steps: RevealStep[] = [
-  { kind: "track", track: "Business workflows", winners: [team("a")] },
-  { kind: "track", track: "Web3 & beyond", winners: [] },
+  { kind: "track", track: "Open (1st place only)", winners: [team("a")] },
+  { kind: "track", track: "Crypto challenge", winners: [] },
   { kind: "place", place: 3, teams: [team("c")] },
   { kind: "place", place: 2, teams: [team("b")] },
   { kind: "place", place: 1, teams: [team("a")] },
@@ -17,10 +17,10 @@ describe("buildSlides", () => {
     const kinds = buildSlides(steps, [{ submissionId: "a", name: "Team a", track: null }]).map((slide) => slide.id);
     expect(kinds).toEqual([
       "title",
-      "track-intro:Business workflows",
-      "track-reveal:Business workflows",
-      "track-intro:Web3 & beyond",
-      "track-reveal:Web3 & beyond",
+      "track-intro:Open (1st place only)",
+      "track-reveal:Open (1st place only)",
+      "track-intro:Crypto challenge",
+      "track-reveal:Crypto challenge",
       "finalists",
       "place:3",
       "place:2",

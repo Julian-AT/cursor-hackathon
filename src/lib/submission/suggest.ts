@@ -17,7 +17,11 @@ const limit = (id: string) => FIXED_FIELDS.find((field) => field.id === id)?.max
 const SuggestionSchema = z.object({
   name: z.string().describe("The project's name as the team would write it: the README title if there is one, else the repo name made readable."),
   pitch: z.string().describe("One sentence, at most 140 characters, that says what it is and who it's for."),
-  track: z.enum(TRACK_TITLES).describe("The hackathon track the project fits best."),
+  track: z
+    .enum(TRACK_TITLES)
+    .describe(
+      `The sponsor challenge the project fits: ${TRACK_TITLES[1]} (a voice or video call agent powered by Mazed), ${TRACK_TITLES[2]} (a shared workspace where a team and its AI coding agents run a client project without a terminal), ${TRACK_TITLES[3]} (crypto, on-chain). ${TRACK_TITLES[0]} when it fits none.`,
+    ),
   what: z.string().describe("Two to four plain sentences: what it does, then how it works (main pieces and stack)."),
   demo: z
     .string()

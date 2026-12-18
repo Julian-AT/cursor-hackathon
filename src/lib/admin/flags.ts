@@ -1,5 +1,6 @@
 import type { SubmissionPayload } from "@/db/schema";
 import { JUDGES_PER_TEAM } from "@/lib/judging/progress";
+import { type Role, rolesAllow } from "@/lib/roles";
 import { SUBMISSION_DEADLINE } from "@/lib/site";
 import { answerKey, formFields, payloadAnswers } from "@/lib/submission/fields";
 
@@ -38,11 +39,23 @@ export function teamFlags(team: FlagInput, now: Date, deadline: string = SUBMISS
   return flags;
 }
 
-/** Flags mentors and crew may see: judging and unlocks are the organisers' business. */
-const PUBLIC_FLAGS: readonly TeamFlag[] = ["draft", "analysis-failed"];
+/** Which restricted flags a viewer sees: unlocks with `team: unlocks`, judge coverage only with `evaluation: manage`. */
+export interface FlagAccess {
+  unlocks: boolean;
+  judging: boolean;
+}
 
-export function visibleFlags(flags: readonly TeamFlag[], admin: boolean): TeamFlag[] {
-  return admin ? [...flags] : flags.filter((flag) => PUBLIC_FLAGS.includes(flag));
+const FLAG_NEEDS: Partial<Record<TeamFlag, keyof FlagAccess>> = { unlocked: "unlocks", unjudged: "judging" };
+
+export function flagAccess(roles: readonly Role[]): FlagAccess {
+  return { unlocks: rolesAllow(roles, { team: ["unlocks"] }), judging: rolesAllow(roles, { evaluation: ["manage"] }) };
+}
+
+export function visibleFlags(flags: readonly TeamFlag[], access: FlagAccess): TeamFlag[] {
+  return flags.filter((flag) => {
+    const need = FLAG_NEEDS[flag];
+    return need === undefined || access[need];
+  });
 }
 
 export type StatusView = "submitted" | "draft" | "attention";
@@ -57,10 +70,10 @@ function single(value: string | string[] | undefined): string {
 }
 
 /** The Teams status and flag from the URL; anything unknown, or a flag the viewer may not see, means "no filter". */
-export function parseTeamView(params: Record<string, string | string[] | undefined>, admin: boolean): TeamView {
+export function parseTeamView(params: Record<string, string | string[] | undefined>, access: FlagAccess): TeamView {
   const status = single(params.status);
   const flag = single(params.flag);
-  const allowed = visibleFlags(TEAM_FLAGS, admin);
+  const allowed = visibleFlags(TEAM_FLAGS, access);
   return {
     status: status === "submitted" || status === "draft" || status === "attention" ? status : null,
     flag: (allowed as string[]).includes(flag) ? (flag as TeamFlag) : null,

@@ -12,12 +12,17 @@ interface Partner {
   label?: string;
 }
 
-/** Logos taken from each partner's own website; WU Ignite Ventures publishes no logo, so it is set as text. */
+/** Logos taken from each partner's own website; Red Bull and WU Ignite Ventures are set as text. */
 export const PARTNERS: readonly Partner[] = [
   { name: "SpaceXSI", href: "https://spacexsi.com", logo: { file: "spacexsi", aspect: 783 / 96 } },
   { name: "Mazed", href: "https://www.mazed.ai", logo: { file: "mazed", aspect: 488 / 96 } },
+  { name: "Crypto Club Vienna", href: "https://www.linkedin.com/company/crypto-club-vienna/", logo: { file: "crypto-club-vienna", aspect: 157 / 35 } },
   { name: "Imploa AI", href: "https://imploa.ai", logo: { file: "imploa", aspect: 371 / 96 } },
+  { name: "Avalanche Team1", href: "https://team1.network", logo: { file: "team1", aspect: 143 / 40 } },
   { name: "Apify", href: "https://apify.com", logo: { file: "apify", aspect: 350 / 96 } },
+  { name: "Olostep", href: "https://www.olostep.com", logo: { file: "olostep", aspect: 135 / 40 } },
+  { name: "LabLabs", href: "https://lablab.ai", logo: { file: "lablabs", aspect: 161 / 27 } },
+  { name: "Red Bull", href: "https://www.redbull.com", label: "Red Bull" },
   { name: "ABC Research", href: "https://abc-research.at", logo: { file: "abc-research", aspect: 1 }, label: "ABC Research" },
   { name: "Daytona", href: "https://www.daytona.io", logo: { file: "daytona", aspect: 432 / 96 } },
   { name: "Langfuse", href: "https://langfuse.com", logo: { file: "langfuse", aspect: 495 / 96 } },
@@ -26,9 +31,10 @@ export const PARTNERS: readonly Partner[] = [
     href: "https://www.wu.ac.at/universitaet/news-und-events/news/details-news/detail/wu-ignite-ventures",
     label: "WU Ignite Ventures",
   },
+  { name: "brutkasten", href: "https://brutkasten.com", logo: { file: "brutkasten", aspect: 205 / 25 } },
 ];
 
-const ROWS = [PARTNERS.slice(0, 4), PARTNERS.slice(4)] as const;
+const ROWS = [PARTNERS.slice(0, 5), PARTNERS.slice(5, 9), PARTNERS.slice(9)] as const;
 
 /** Logos start 24px low inside a 48px clip, so the ticker copies sit at exactly 50% visibility. */
 const TICKER_THRESHOLD = 0.4;

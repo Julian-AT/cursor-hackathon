@@ -6,7 +6,7 @@ import { jsonbPath } from "@/lib/submission/jsonb";
 
 const payload: SubmissionPayload = {
   version: 1,
-  fixed: { name: "Agent Smith", pitch: "Agents that file your taxes.", track: "Business workflows", teammates: ["octo"] },
+  fixed: { name: "Agent Smith", pitch: "Agents that file your taxes.", track: "Open (1st place only)", teammates: ["octo"] },
   ai: {
     questions: [{ id: "stack", type: "single", prompt: "Which model?", help: null, options: ["GPT", "Grok"], min: null, max: null, required: true }],
     answers: { stack: "Grok" },
@@ -15,7 +15,7 @@ const payload: SubmissionPayload = {
 
 describe("parseSubmissionFilters", () => {
   it("keeps known tracks and trims the search", () => {
-    expect(parseSubmissionFilters({ q: "  agent ", track: "Web3 & beyond" })).toEqual({ q: "agent", track: "Web3 & beyond" });
+    expect(parseSubmissionFilters({ q: "  agent ", track: "Crypto challenge" })).toEqual({ q: "agent", track: "Crypto challenge" });
   });
 
   it("drops unknown values and repeated params", () => {
@@ -31,11 +31,11 @@ describe("planCorrection", () => {
   const reason = "Team asked at the desk";
 
   it("returns the jsonb path and the before and after values", () => {
-    expect(planCorrection(payload, "fixed", "track", "Web3 & beyond", reason)).toEqual({
+    expect(planCorrection(payload, "fixed", "track", "Crypto challenge", reason)).toEqual({
       ok: true,
       path: ["fixed", "track"],
-      before: "Business workflows",
-      after: "Web3 & beyond",
+      before: "Open (1st place only)",
+      after: "Crypto challenge",
       reason,
     });
   });
