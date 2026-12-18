@@ -76,7 +76,7 @@ export default function OlostepPage() {
           alt="QR code linking to olostep.com/careers"
           width={37}
           height={37}
-          className="absolute right-[calc(48*var(--u))] bottom-[calc(48*var(--u))] size-[calc(300*var(--u))] drop-shadow-[0_calc(3*var(--u))_calc(4*var(--u))_rgba(10,37,64,0.3)]"
+          className="absolute right-[calc(48*var(--u))] bottom-[calc(48*var(--u))] size-[calc(280*var(--u))] rounded-[calc(24*var(--u))] border-[calc(1.5*var(--u))] border-[#E5E5E5] bg-[#FAF9F7] p-[calc(8*var(--u))]"
         />
       </div>
     </main>
